@@ -272,7 +272,7 @@ pub fn build(media: &Path) -> Result<Editor> {
     )?;
 
     // 2 to 9. The lesson
-    let mut t = INTRO;
+    let (mut t, mut quiet) = (INTRO, (0.0, 0.0));
     for p in PARTS {
         let rel = format!("video/tutorial/{}.mp4", p.n);
         let m = k.media(&rel)?;
@@ -300,7 +300,9 @@ pub fn build(media: &Path) -> Result<Editor> {
         voice(&mut k, p.n, t + p.voice, p.lines)?;
         t += p.len;
         if p.n == 6 {
+            let from = t;
             t = sounds(&mut k, t)?;
+            quiet = (from, t);
         }
     }
 
@@ -371,7 +373,10 @@ pub fn build(media: &Path) -> Result<Editor> {
         );
         duck.set("sidechain", ParamValue::Track(Some(guide)));
         s.audio[1].mix.effects.push(duck);
-        s.audio[1].mix.volume_db = (-4.0).into();
+        // And almost leaves while the effects are heard.
+        let (a, b) = quiet;
+        s.audio[1].mix.volume_db =
+            keys(Interp::Smooth, &[(a - 0.5, -4.0), (a + 0.5, -20.0), (b - 0.5, -20.0), (b + 0.8, -4.0)]);
         s.master.effects.push(fx("limiter", &[("ceiling", -1.0)]));
     });
     Ok(k.ed)
@@ -465,7 +470,7 @@ fn sounds(k: &mut Kit, from: f64) -> Result<f64> {
                     // Open for the first sentence, so that the noise is heard.
                     e.set(
                         "threshold",
-                        ParamValue::Float(keys(Interp::Hold, &[(0.0, -90.0), (len * 0.4, -30.0)])),
+                        ParamValue::Float(keys(Interp::Hold, &[(0.0, -90.0), (len * 0.42, -15.0)])),
                     );
                     e
                 }

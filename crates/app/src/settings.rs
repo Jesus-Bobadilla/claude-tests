@@ -24,6 +24,8 @@ pub struct Settings {
     pub looping: bool,
     /// Guides for titles over the picture.
     pub safe_area: bool,
+    /// Decode videos with the graphics chip for the preview.
+    pub chip_decoding: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -35,6 +37,7 @@ impl Default for Settings {
             autosave: true,
             looping: false,
             safe_area: false,
+            chip_decoding: false,
         }
     }
 }

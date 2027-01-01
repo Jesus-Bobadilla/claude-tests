@@ -1,11 +1,11 @@
 {
-  "next_id": 1425,
+  "next_id": 173,
   "project": {
     "version": 1,
     "name": "Tutorial",
     "media": [
       {
-        "id": 1258,
+        "id": 6,
         "name": "efectos.m4a",
         "path": "../media/audio/voz/efectos.m4a",
         "kind": "Audio",
@@ -27,7 +27,7 @@
         "proxy": null
       },
       {
-        "id": 1259,
+        "id": 7,
         "name": "eq.m4a",
         "path": "../media/audio/voz/eq.m4a",
         "kind": "Audio",
@@ -49,7 +49,7 @@
         "proxy": null
       },
       {
-        "id": 1260,
+        "id": 8,
         "name": "compressor.m4a",
         "path": "../media/audio/voz/compressor.m4a",
         "kind": "Audio",
@@ -71,7 +71,7 @@
         "proxy": null
       },
       {
-        "id": 1261,
+        "id": 9,
         "name": "gate.m4a",
         "path": "../media/audio/voz/gate.m4a",
         "kind": "Audio",
@@ -93,7 +93,7 @@
         "proxy": null
       },
       {
-        "id": 1262,
+        "id": 10,
         "name": "reverb.m4a",
         "path": "../media/audio/voz/reverb.m4a",
         "kind": "Audio",
@@ -115,7 +115,7 @@
         "proxy": null
       },
       {
-        "id": 1263,
+        "id": 11,
         "name": "delay.m4a",
         "path": "../media/audio/voz/delay.m4a",
         "kind": "Audio",
@@ -137,7 +137,7 @@
         "proxy": null
       },
       {
-        "id": 1264,
+        "id": 12,
         "name": "pitch_grave.m4a",
         "path": "../media/audio/voz/pitch_grave.m4a",
         "kind": "Audio",
@@ -159,7 +159,7 @@
         "proxy": null
       },
       {
-        "id": 1265,
+        "id": 13,
         "name": "pitch_agudo.m4a",
         "path": "../media/audio/voz/pitch_agudo.m4a",
         "kind": "Audio",
@@ -181,7 +181,7 @@
         "proxy": null
       },
       {
-        "id": 1266,
+        "id": 14,
         "name": "limiter.m4a",
         "path": "../media/audio/voz/limiter.m4a",
         "kind": "Audio",
@@ -203,7 +203,7 @@
         "proxy": null
       },
       {
-        "id": 1269,
+        "id": 17,
         "name": "1.mp4",
         "path": "../media/video/tutorial/1.mp4",
         "kind": "Video",
@@ -225,7 +225,7 @@
         "proxy": null
       },
       {
-        "id": 1282,
+        "id": 30,
         "name": "1.m4a",
         "path": "../media/audio/voz/1.m4a",
         "kind": "Audio",
@@ -247,7 +247,7 @@
         "proxy": null
       },
       {
-        "id": 1288,
+        "id": 36,
         "name": "2.mp4",
         "path": "../media/video/tutorial/2.mp4",
         "kind": "Video",
@@ -269,7 +269,7 @@
         "proxy": null
       },
       {
-        "id": 1293,
+        "id": 41,
         "name": "2.m4a",
         "path": "../media/audio/voz/2.m4a",
         "kind": "Audio",
@@ -291,7 +291,7 @@
         "proxy": null
       },
       {
-        "id": 1297,
+        "id": 45,
         "name": "3.mp4",
         "path": "../media/video/tutorial/3.mp4",
         "kind": "Video",
@@ -313,7 +313,7 @@
         "proxy": null
       },
       {
-        "id": 1302,
+        "id": 50,
         "name": "3.m4a",
         "path": "../media/audio/voz/3.m4a",
         "kind": "Audio",
@@ -335,7 +335,7 @@
         "proxy": null
       },
       {
-        "id": 1306,
+        "id": 54,
         "name": "4.mp4",
         "path": "../media/video/tutorial/4.mp4",
         "kind": "Video",
@@ -357,7 +357,7 @@
         "proxy": null
       },
       {
-        "id": 1311,
+        "id": 59,
         "name": "4.m4a",
         "path": "../media/audio/voz/4.m4a",
         "kind": "Audio",
@@ -379,7 +379,7 @@
         "proxy": null
       },
       {
-        "id": 1315,
+        "id": 63,
         "name": "5.mp4",
         "path": "../media/video/tutorial/5.mp4",
         "kind": "Video",
@@ -401,7 +401,7 @@
         "proxy": null
       },
       {
-        "id": 1320,
+        "id": 68,
         "name": "5.m4a",
         "path": "../media/audio/voz/5.m4a",
         "kind": "Audio",
@@ -423,7 +423,7 @@
         "proxy": null
       },
       {
-        "id": 1324,
+        "id": 72,
         "name": "6.mp4",
         "path": "../media/video/tutorial/6.mp4",
         "kind": "Video",
@@ -445,7 +445,7 @@
         "proxy": null
       },
       {
-        "id": 1329,
+        "id": 77,
         "name": "6.m4a",
         "path": "../media/audio/voz/6.m4a",
         "kind": "Audio",
@@ -467,7 +467,7 @@
         "proxy": null
       },
       {
-        "id": 1386,
+        "id": 134,
         "name": "7.mp4",
         "path": "../media/video/tutorial/7.mp4",
         "kind": "Video",
@@ -489,7 +489,7 @@
         "proxy": null
       },
       {
-        "id": 1391,
+        "id": 139,
         "name": "7.m4a",
         "path": "../media/audio/voz/7.m4a",
         "kind": "Audio",
@@ -511,7 +511,7 @@
         "proxy": null
       },
       {
-        "id": 1395,
+        "id": 143,
         "name": "8.mp4",
         "path": "../media/video/tutorial/8.mp4",
         "kind": "Video",
@@ -533,7 +533,7 @@
         "proxy": null
       },
       {
-        "id": 1400,
+        "id": 148,
         "name": "8.m4a",
         "path": "../media/audio/voz/8.m4a",
         "kind": "Audio",
@@ -555,7 +555,7 @@
         "proxy": null
       },
       {
-        "id": 1404,
+        "id": 152,
         "name": "9.mp4",
         "path": "../media/video/tutorial/9.mp4",
         "kind": "Video",
@@ -577,7 +577,7 @@
         "proxy": null
       },
       {
-        "id": 1409,
+        "id": 157,
         "name": "9.m4a",
         "path": "../media/audio/voz/9.m4a",
         "kind": "Audio",
@@ -599,7 +599,7 @@
         "proxy": null
       },
       {
-        "id": 1418,
+        "id": 166,
         "name": "musica_tutorial.m4a",
         "path": "../media/audio/musica_tutorial.m4a",
         "kind": "Audio",
@@ -623,7 +623,7 @@
     ],
     "sequences": [
       {
-        "id": 1253,
+        "id": 1,
         "name": "Secuencia 1",
         "settings": {
           "width": 1920,
@@ -641,12 +641,12 @@
         },
         "video": [
           {
-            "id": 1254,
+            "id": 2,
             "kind": "Video",
             "name": "V1",
             "clips": [
               {
-                "id": 1267,
+                "id": 15,
                 "name": "Fondo",
                 "source": {
                   "Gradient": {
@@ -747,15 +747,15 @@
             }
           },
           {
-            "id": 1255,
+            "id": 3,
             "kind": "Video",
             "name": "V2",
             "clips": [
               {
-                "id": 1276,
+                "id": 24,
                 "name": "Pantalla 3D",
                 "source": {
-                  "Scene": 1272
+                  "Scene": 20
                 },
                 "start": 0,
                 "duration": 6632640000,
@@ -820,10 +820,10 @@
                 "transition_out": null
               },
               {
-                "id": 1290,
+                "id": 38,
                 "name": "Parte 2",
                 "source": {
-                  "Media": 1288
+                  "Media": 36
                 },
                 "start": 6632640000,
                 "duration": 5221440000,
@@ -939,7 +939,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1291,
+                    "id": 39,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -966,7 +966,7 @@
                     }
                   },
                   {
-                    "id": 1292,
+                    "id": 40,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1013,10 +1013,10 @@
                 "transition_out": null
               },
               {
-                "id": 1299,
+                "id": 47,
                 "name": "Parte 3",
                 "source": {
-                  "Media": 1297
+                  "Media": 45
                 },
                 "start": 11854080000,
                 "duration": 5644800000,
@@ -1148,7 +1148,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1300,
+                    "id": 48,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1175,7 +1175,7 @@
                     }
                   },
                   {
-                    "id": 1301,
+                    "id": 49,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1222,10 +1222,10 @@
                 "transition_out": null
               },
               {
-                "id": 1308,
+                "id": 56,
                 "name": "Parte 4",
                 "source": {
-                  "Media": 1306
+                  "Media": 54
                 },
                 "start": 17498880000,
                 "duration": 5080320000,
@@ -1357,7 +1357,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1309,
+                    "id": 57,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1384,7 +1384,7 @@
                     }
                   },
                   {
-                    "id": 1310,
+                    "id": 58,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1434,10 +1434,10 @@
                 "transition_out": null
               },
               {
-                "id": 1317,
+                "id": 65,
                 "name": "Parte 5",
                 "source": {
-                  "Media": 1315
+                  "Media": 63
                 },
                 "start": 22579200000,
                 "duration": 6773760000,
@@ -1585,7 +1585,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1318,
+                    "id": 66,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1612,7 +1612,7 @@
                     }
                   },
                   {
-                    "id": 1319,
+                    "id": 67,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1662,10 +1662,10 @@
                 "transition_out": null
               },
               {
-                "id": 1326,
+                "id": 74,
                 "name": "Parte 6",
                 "source": {
-                  "Media": 1324
+                  "Media": 72
                 },
                 "start": 29352960000,
                 "duration": 6632640000,
@@ -1781,7 +1781,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1327,
+                    "id": 75,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1808,7 +1808,7 @@
                     }
                   },
                   {
-                    "id": 1328,
+                    "id": 76,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1858,10 +1858,10 @@
                 "transition_out": null
               },
               {
-                "id": 1388,
+                "id": 136,
                 "name": "Parte 7",
                 "source": {
-                  "Media": 1386
+                  "Media": 134
                 },
                 "start": 58682400000,
                 "duration": 6773760000,
@@ -1977,7 +1977,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1389,
+                    "id": 137,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -2004,7 +2004,7 @@
                     }
                   },
                   {
-                    "id": 1390,
+                    "id": 138,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -2054,10 +2054,10 @@
                 "transition_out": null
               },
               {
-                "id": 1397,
+                "id": 145,
                 "name": "Parte 8",
                 "source": {
-                  "Media": 1395
+                  "Media": 143
                 },
                 "start": 65456160000,
                 "duration": 6350400000,
@@ -2173,7 +2173,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1398,
+                    "id": 146,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -2200,7 +2200,7 @@
                     }
                   },
                   {
-                    "id": 1399,
+                    "id": 147,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -2250,10 +2250,10 @@
                 "transition_out": null
               },
               {
-                "id": 1406,
+                "id": 154,
                 "name": "Parte 9",
                 "source": {
-                  "Media": 1404
+                  "Media": 152
                 },
                 "start": 71806560000,
                 "duration": 7197120000,
@@ -2337,7 +2337,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1407,
+                    "id": 155,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -2364,7 +2364,7 @@
                     }
                   },
                   {
-                    "id": 1408,
+                    "id": 156,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -2433,7 +2433,7 @@
             }
           },
           {
-            "id": 1278,
+            "id": 26,
             "kind": "Video",
             "name": "V3",
             "clips": [],
@@ -2453,12 +2453,12 @@
             }
           },
           {
-            "id": 1279,
+            "id": 27,
             "kind": "Video",
             "name": "V4",
             "clips": [
               {
-                "id": 1277,
+                "id": 25,
                 "name": "Montaje",
                 "source": {
                   "Text": {
@@ -2571,7 +2571,7 @@
                 }
               },
               {
-                "id": 1334,
+                "id": 82,
                 "name": "Efectos de sonido",
                 "source": {
                   "Text": {
@@ -2684,7 +2684,7 @@
                 }
               },
               {
-                "id": 1415,
+                "id": 163,
                 "name": "Montaje",
                 "source": {
                   "Text": {
@@ -2813,12 +2813,12 @@
             }
           },
           {
-            "id": 1281,
+            "id": 29,
             "kind": "Video",
             "name": "V5",
             "clips": [
               {
-                "id": 1280,
+                "id": 28,
                 "name": "Editor de video libre,",
                 "source": {
                   "Text": {
@@ -2931,7 +2931,7 @@
                 }
               },
               {
-                "id": 1416,
+                "id": 164,
                 "name": "Video · Foto · Color · Audio · 3D · Texturas",
                 "source": {
                   "Text": {
@@ -3060,12 +3060,12 @@
             }
           },
           {
-            "id": 1285,
+            "id": 33,
             "kind": "Video",
             "name": "V6",
             "clips": [
               {
-                "id": 1417,
+                "id": 165,
                 "name": "Fotos (CC BY-SA): William Beckwith, kcpru, Gregor, sigisagi · Video: Big Buck Bunny © Blender Foundation (CC BY 3.0)",
                 "source": {
                   "Text": {
@@ -3194,12 +3194,12 @@
             }
           },
           {
-            "id": 1286,
+            "id": 34,
             "kind": "Video",
             "name": "V7",
             "clips": [
               {
-                "id": 1284,
+                "id": 32,
                 "name": "Hola. Esto es Montaje, un editor de video escrito en Rust.",
                 "source": {
                   "Text": {
@@ -3309,7 +3309,7 @@
                 "transition_out": null
               },
               {
-                "id": 1287,
+                "id": 35,
                 "name": "Te lo enseño en dos minutos.",
                 "source": {
                   "Text": {
@@ -3419,7 +3419,7 @@
                 "transition_out": null
               },
               {
-                "id": 1295,
+                "id": 43,
                 "name": "Arrastra tus videos, tus fotos o tu música,",
                 "source": {
                   "Text": {
@@ -3529,7 +3529,7 @@
                 "transition_out": null
               },
               {
-                "id": 1296,
+                "id": 44,
                 "name": "y suéltalos en la línea de tiempo.",
                 "source": {
                   "Text": {
@@ -3639,7 +3639,7 @@
                 "transition_out": null
               },
               {
-                "id": 1304,
+                "id": 52,
                 "name": "Para cortar, pulsa la tecla S.",
                 "source": {
                   "Text": {
@@ -3749,7 +3749,7 @@
                 "transition_out": null
               },
               {
-                "id": 1305,
+                "id": 53,
                 "name": "Para quitar un trozo, selecciónalo y bórralo.",
                 "source": {
                   "Text": {
@@ -3859,7 +3859,7 @@
                 "transition_out": null
               },
               {
-                "id": 1313,
+                "id": 61,
                 "name": "Añade un título con un clic,",
                 "source": {
                   "Text": {
@@ -3969,7 +3969,7 @@
                 "transition_out": null
               },
               {
-                "id": 1314,
+                "id": 62,
                 "name": "y escribe directamente sobre la imagen.",
                 "source": {
                   "Text": {
@@ -4079,7 +4079,7 @@
                 "transition_out": null
               },
               {
-                "id": 1322,
+                "id": 70,
                 "name": "En Color, ajusta la exposición, el contraste o la saturación.",
                 "source": {
                   "Text": {
@@ -4189,7 +4189,7 @@
                 "transition_out": null
               },
               {
-                "id": 1323,
+                "id": 71,
                 "name": "El resultado se ve al instante.",
                 "source": {
                   "Text": {
@@ -4299,7 +4299,7 @@
                 "transition_out": null
               },
               {
-                "id": 1331,
+                "id": 79,
                 "name": "En Audio tienes un mezclador completo.",
                 "source": {
                   "Text": {
@@ -4409,7 +4409,7 @@
                 "transition_out": null
               },
               {
-                "id": 1332,
+                "id": 80,
                 "name": "Fíjate: la música baja sola cuando hablo.",
                 "source": {
                   "Text": {
@@ -4519,7 +4519,7 @@
                 "transition_out": null
               },
               {
-                "id": 1351,
+                "id": 99,
                 "name": "Cada sonido puede llevar efectos.",
                 "source": {
                   "Text": {
@@ -4629,7 +4629,7 @@
                 "transition_out": null
               },
               {
-                "id": 1354,
+                "id": 102,
                 "name": "Ecualizador: puedo sonar como un teléfono.",
                 "source": {
                   "Text": {
@@ -4739,7 +4739,7 @@
                 "transition_out": null
               },
               {
-                "id": 1360,
+                "id": 108,
                 "name": "Compresor: lo suave y lo fuerte, igualados.",
                 "source": {
                   "Text": {
@@ -4849,7 +4849,7 @@
                 "transition_out": null
               },
               {
-                "id": 1364,
+                "id": 112,
                 "name": "Con ruido de fondo… y ahora, con la puerta de ruido.",
                 "source": {
                   "Text": {
@@ -4959,7 +4959,7 @@
                 "transition_out": null
               },
               {
-                "id": 1368,
+                "id": 116,
                 "name": "Reverberación: una iglesia.",
                 "source": {
                   "Text": {
@@ -5069,7 +5069,7 @@
                 "transition_out": null
               },
               {
-                "id": 1372,
+                "id": 120,
                 "name": "Eco: una montaña.",
                 "source": {
                   "Text": {
@@ -5179,7 +5179,7 @@
                 "transition_out": null
               },
               {
-                "id": 1376,
+                "id": 124,
                 "name": "Cambio de tono: más grave,",
                 "source": {
                   "Text": {
@@ -5289,7 +5289,7 @@
                 "transition_out": null
               },
               {
-                "id": 1380,
+                "id": 128,
                 "name": "o más agudo.",
                 "source": {
                   "Text": {
@@ -5399,7 +5399,7 @@
                 "transition_out": null
               },
               {
-                "id": 1384,
+                "id": 132,
                 "name": "Y el limitador, para que nada sature.",
                 "source": {
                   "Text": {
@@ -5509,7 +5509,7 @@
                 "transition_out": null
               },
               {
-                "id": 1393,
+                "id": 141,
                 "name": "En 3D, importa un modelo, ilumínalo,",
                 "source": {
                   "Text": {
@@ -5619,7 +5619,7 @@
                 "transition_out": null
               },
               {
-                "id": 1394,
+                "id": 142,
                 "name": "y anímalo encima de tu video.",
                 "source": {
                   "Text": {
@@ -5729,7 +5729,7 @@
                 "transition_out": null
               },
               {
-                "id": 1402,
+                "id": 150,
                 "name": "En Texturas, pinta por capas,",
                 "source": {
                   "Text": {
@@ -5839,7 +5839,7 @@
                 "transition_out": null
               },
               {
-                "id": 1403,
+                "id": 151,
                 "name": "directamente sobre el modelo.",
                 "source": {
                   "Text": {
@@ -5949,7 +5949,7 @@
                 "transition_out": null
               },
               {
-                "id": 1411,
+                "id": 159,
                 "name": "Y cuando termines, pulsa Exportar.",
                 "source": {
                   "Text": {
@@ -6059,7 +6059,7 @@
                 "transition_out": null
               },
               {
-                "id": 1412,
+                "id": 160,
                 "name": "Este video se ha montado con el propio editor.",
                 "source": {
                   "Text": {
@@ -6169,7 +6169,7 @@
                 "transition_out": null
               },
               {
-                "id": 1413,
+                "id": 161,
                 "name": "¡Gracias por verlo!",
                 "source": {
                   "Text": {
@@ -6295,7 +6295,7 @@
             }
           },
           {
-            "id": 1336,
+            "id": 84,
             "kind": "Video",
             "name": "V8",
             "clips": [],
@@ -6315,12 +6315,12 @@
             }
           },
           {
-            "id": 1337,
+            "id": 85,
             "kind": "Video",
             "name": "V9",
             "clips": [
               {
-                "id": 1335,
+                "id": 83,
                 "name": "Ecualizador",
                 "source": {
                   "Text": {
@@ -6449,12 +6449,12 @@
             }
           },
           {
-            "id": 1339,
+            "id": 87,
             "kind": "Video",
             "name": "V10",
             "clips": [
               {
-                "id": 1338,
+                "id": 86,
                 "name": "Compresor",
                 "source": {
                   "Text": {
@@ -6583,12 +6583,12 @@
             }
           },
           {
-            "id": 1341,
+            "id": 89,
             "kind": "Video",
             "name": "V11",
             "clips": [
               {
-                "id": 1340,
+                "id": 88,
                 "name": "Puerta de ruido",
                 "source": {
                   "Text": {
@@ -6717,12 +6717,12 @@
             }
           },
           {
-            "id": 1343,
+            "id": 91,
             "kind": "Video",
             "name": "V12",
             "clips": [
               {
-                "id": 1342,
+                "id": 90,
                 "name": "Limitador",
                 "source": {
                   "Text": {
@@ -6851,12 +6851,12 @@
             }
           },
           {
-            "id": 1345,
+            "id": 93,
             "kind": "Video",
             "name": "V13",
             "clips": [
               {
-                "id": 1344,
+                "id": 92,
                 "name": "Reverberación",
                 "source": {
                   "Text": {
@@ -6985,12 +6985,12 @@
             }
           },
           {
-            "id": 1347,
+            "id": 95,
             "kind": "Video",
             "name": "V14",
             "clips": [
               {
-                "id": 1346,
+                "id": 94,
                 "name": "Eco",
                 "source": {
                   "Text": {
@@ -7119,12 +7119,12 @@
             }
           },
           {
-            "id": 1349,
+            "id": 97,
             "kind": "Video",
             "name": "V15",
             "clips": [
               {
-                "id": 1348,
+                "id": 96,
                 "name": "Cambio de tono",
                 "source": {
                   "Text": {
@@ -7253,7 +7253,7 @@
             }
           },
           {
-            "id": 1356,
+            "id": 104,
             "kind": "Video",
             "name": "V16",
             "clips": [],
@@ -7273,12 +7273,12 @@
             }
           },
           {
-            "id": 1357,
+            "id": 105,
             "kind": "Video",
             "name": "V17",
             "clips": [
               {
-                "id": 1355,
+                "id": 103,
                 "name": "Ecualizador",
                 "source": {
                   "Text": {
@@ -7414,7 +7414,7 @@
                 "transition_out": null
               },
               {
-                "id": 1361,
+                "id": 109,
                 "name": "Compresor",
                 "source": {
                   "Text": {
@@ -7550,7 +7550,7 @@
                 "transition_out": null
               },
               {
-                "id": 1365,
+                "id": 113,
                 "name": "Puerta de ruido",
                 "source": {
                   "Text": {
@@ -7686,7 +7686,7 @@
                 "transition_out": null
               },
               {
-                "id": 1369,
+                "id": 117,
                 "name": "Reverberación",
                 "source": {
                   "Text": {
@@ -7822,7 +7822,7 @@
                 "transition_out": null
               },
               {
-                "id": 1373,
+                "id": 121,
                 "name": "Eco",
                 "source": {
                   "Text": {
@@ -7958,7 +7958,7 @@
                 "transition_out": null
               },
               {
-                "id": 1377,
+                "id": 125,
                 "name": "Cambio de tono",
                 "source": {
                   "Text": {
@@ -8094,7 +8094,7 @@
                 "transition_out": null
               },
               {
-                "id": 1381,
+                "id": 129,
                 "name": "Cambio de tono",
                 "source": {
                   "Text": {
@@ -8230,7 +8230,7 @@
                 "transition_out": null
               },
               {
-                "id": 1385,
+                "id": 133,
                 "name": "Limitador",
                 "source": {
                   "Text": {
@@ -8384,15 +8384,15 @@
         ],
         "audio": [
           {
-            "id": 1256,
+            "id": 4,
             "kind": "Audio",
             "name": "Voz",
             "clips": [
               {
-                "id": 1283,
+                "id": 31,
                 "name": "1.m4a",
                 "source": {
-                  "Media": 1282
+                  "Media": 30
                 },
                 "start": 564480000,
                 "duration": 5433120000,
@@ -8454,10 +8454,10 @@
                 "transition_out": null
               },
               {
-                "id": 1294,
+                "id": 42,
                 "name": "2.m4a",
                 "source": {
-                  "Media": 1293
+                  "Media": 41
                 },
                 "start": 6985440000,
                 "duration": 4210080000,
@@ -8519,10 +8519,10 @@
                 "transition_out": null
               },
               {
-                "id": 1303,
+                "id": 51,
                 "name": "3.m4a",
                 "source": {
-                  "Media": 1302
+                  "Media": 50
                 },
                 "start": 12206880000,
                 "duration": 4680480000,
@@ -8584,10 +8584,10 @@
                 "transition_out": null
               },
               {
-                "id": 1312,
+                "id": 60,
                 "name": "4.m4a",
                 "source": {
-                  "Media": 1311
+                  "Media": 59
                 },
                 "start": 17922240000,
                 "duration": 3763200000,
@@ -8649,10 +8649,10 @@
                 "transition_out": null
               },
               {
-                "id": 1321,
+                "id": 69,
                 "name": "5.m4a",
                 "source": {
-                  "Media": 1320
+                  "Media": 68
                 },
                 "start": 23002560000,
                 "duration": 5456640000,
@@ -8714,10 +8714,10 @@
                 "transition_out": null
               },
               {
-                "id": 1330,
+                "id": 78,
                 "name": "6.m4a",
                 "source": {
-                  "Media": 1329
+                  "Media": 77
                 },
                 "start": 30199680000,
                 "duration": 4798080000,
@@ -8779,10 +8779,10 @@
                 "transition_out": null
               },
               {
-                "id": 1350,
+                "id": 98,
                 "name": "efectos.m4a",
                 "source": {
-                  "Media": 1258
+                  "Media": 6
                 },
                 "start": 36479520000,
                 "duration": 1975680000,
@@ -8844,10 +8844,10 @@
                 "transition_out": null
               },
               {
-                "id": 1352,
+                "id": 100,
                 "name": "eq.m4a",
                 "source": {
-                  "Media": 1259
+                  "Media": 7
                 },
                 "start": 38643360000,
                 "duration": 2587200000,
@@ -8895,7 +8895,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1353,
+                    "id": 101,
                     "kind": "eq",
                     "enabled": true,
                     "params": {
@@ -8977,10 +8977,10 @@
                 "transition_out": null
               },
               {
-                "id": 1358,
+                "id": 106,
                 "name": "compressor.m4a",
                 "source": {
-                  "Media": 1260
+                  "Media": 8
                 },
                 "start": 41395200000,
                 "duration": 2728320000,
@@ -9028,7 +9028,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1359,
+                    "id": 107,
                     "kind": "compressor",
                     "enabled": true,
                     "params": {
@@ -9083,10 +9083,10 @@
                 "transition_out": null
               },
               {
-                "id": 1362,
+                "id": 110,
                 "name": "gate.m4a",
                 "source": {
-                  "Media": 1261
+                  "Media": 9
                 },
                 "start": 44288160000,
                 "duration": 3457440000,
@@ -9134,7 +9134,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1363,
+                    "id": 111,
                     "kind": "gate",
                     "enabled": true,
                     "params": {
@@ -9168,8 +9168,8 @@
                               "interp": "Hold"
                             },
                             {
-                              "t": 1379024640,
-                              "value": -30.0,
+                              "t": 1447975872,
+                              "value": -15.0,
                               "interp": "Hold"
                             }
                           ]
@@ -9193,10 +9193,10 @@
                 "transition_out": null
               },
               {
-                "id": 1366,
+                "id": 114,
                 "name": "reverb.m4a",
                 "source": {
-                  "Media": 1262
+                  "Media": 10
                 },
                 "start": 47910240000,
                 "duration": 2681280000,
@@ -9244,7 +9244,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1367,
+                    "id": 115,
                     "kind": "reverb",
                     "enabled": true,
                     "params": {
@@ -9291,10 +9291,10 @@
                 "transition_out": null
               },
               {
-                "id": 1370,
+                "id": 118,
                 "name": "delay.m4a",
                 "source": {
-                  "Media": 1263
+                  "Media": 11
                 },
                 "start": 50779680000,
                 "duration": 2257920000,
@@ -9342,7 +9342,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1371,
+                    "id": 119,
                     "kind": "delay",
                     "enabled": true,
                     "params": {
@@ -9387,10 +9387,10 @@
                 "transition_out": null
               },
               {
-                "id": 1374,
+                "id": 122,
                 "name": "pitch_grave.m4a",
                 "source": {
-                  "Media": 1264
+                  "Media": 12
                 },
                 "start": 53202240000,
                 "duration": 1716960000,
@@ -9438,7 +9438,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1375,
+                    "id": 123,
                     "kind": "pitch",
                     "enabled": true,
                     "params": {
@@ -9465,10 +9465,10 @@
                 "transition_out": null
               },
               {
-                "id": 1378,
+                "id": 126,
                 "name": "pitch_agudo.m4a",
                 "source": {
-                  "Media": 1265
+                  "Media": 13
                 },
                 "start": 55107360000,
                 "duration": 1011360000,
@@ -9516,7 +9516,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1379,
+                    "id": 127,
                     "kind": "pitch",
                     "enabled": true,
                     "params": {
@@ -9543,10 +9543,10 @@
                 "transition_out": null
               },
               {
-                "id": 1382,
+                "id": 130,
                 "name": "limiter.m4a",
                 "source": {
-                  "Media": 1266
+                  "Media": 14
                 },
                 "start": 56306880000,
                 "duration": 2210880000,
@@ -9594,7 +9594,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 1383,
+                    "id": 131,
                     "kind": "limiter",
                     "enabled": true,
                     "params": {
@@ -9631,10 +9631,10 @@
                 "transition_out": null
               },
               {
-                "id": 1392,
+                "id": 140,
                 "name": "7.m4a",
                 "source": {
-                  "Media": 1391
+                  "Media": 139
                 },
                 "start": 59105760000,
                 "duration": 4163040000,
@@ -9696,10 +9696,10 @@
                 "transition_out": null
               },
               {
-                "id": 1401,
+                "id": 149,
                 "name": "8.m4a",
                 "source": {
-                  "Media": 1400
+                  "Media": 148
                 },
                 "start": 65879520000,
                 "duration": 3622080000,
@@ -9761,10 +9761,10 @@
                 "transition_out": null
               },
               {
-                "id": 1410,
+                "id": 158,
                 "name": "9.m4a",
                 "source": {
-                  "Media": 1409
+                  "Media": 157
                 },
                 "start": 72229920000,
                 "duration": 6397440000,
@@ -9838,7 +9838,7 @@
               },
               "effects": [
                 {
-                  "id": 1421,
+                  "id": 169,
                   "kind": "eq",
                   "enabled": true,
                   "params": {
@@ -9905,7 +9905,7 @@
                   }
                 },
                 {
-                  "id": 1422,
+                  "id": 170,
                   "kind": "compressor",
                   "enabled": true,
                   "params": {
@@ -9950,15 +9950,15 @@
             }
           },
           {
-            "id": 1257,
+            "id": 5,
             "kind": "Audio",
             "name": "Música",
             "clips": [
               {
-                "id": 1419,
+                "id": 167,
                 "name": "musica_tutorial.m4a",
                 "source": {
-                  "Media": 1418
+                  "Media": 166
                 },
                 "start": 0,
                 "duration": 38478720000,
@@ -10020,10 +10020,10 @@
                 "transition_out": null
               },
               {
-                "id": 1420,
+                "id": 168,
                 "name": "musica_tutorial.m4a",
                 "source": {
-                  "Media": 1418
+                  "Media": 166
                 },
                 "start": 38478720000,
                 "duration": 45040800000,
@@ -10093,14 +10093,36 @@
             "solo": false,
             "mix": {
               "volume_db": {
-                "base": -4.0
+                "base": -4.0,
+                "keys": [
+                  {
+                    "t": 35632800000,
+                    "value": -4.0,
+                    "interp": "Smooth"
+                  },
+                  {
+                    "t": 36338400000,
+                    "value": -20.0,
+                    "interp": "Smooth"
+                  },
+                  {
+                    "t": 58327718400,
+                    "value": -20.0,
+                    "interp": "Smooth"
+                  },
+                  {
+                    "t": 59244998400,
+                    "value": -4.0,
+                    "interp": "Smooth"
+                  }
+                ]
               },
               "pan": {
                 "base": 0.0
               },
               "effects": [
                 {
-                  "id": 1423,
+                  "id": 171,
                   "kind": "compressor",
                   "enabled": true,
                   "params": {
@@ -10130,7 +10152,7 @@
                       }
                     },
                     "sidechain": {
-                      "Track": 1256
+                      "Track": 4
                     },
                     "threshold": {
                       "Float": {
@@ -10152,7 +10174,7 @@
           },
           "effects": [
             {
-              "id": 1424,
+              "id": 172,
               "kind": "limiter",
               "enabled": true,
               "params": {
@@ -10177,7 +10199,7 @@
         },
         "markers": [
           {
-            "id": 1268,
+            "id": 16,
             "t": 0,
             "name": "Hola",
             "color": [
@@ -10187,7 +10209,7 @@
             ]
           },
           {
-            "id": 1289,
+            "id": 37,
             "t": 6632640000,
             "name": "Arrastra tus videos, tus fotos o tu música,",
             "color": [
@@ -10197,7 +10219,7 @@
             ]
           },
           {
-            "id": 1298,
+            "id": 46,
             "t": 11854080000,
             "name": "Para cortar, pulsa la tecla S.",
             "color": [
@@ -10207,7 +10229,7 @@
             ]
           },
           {
-            "id": 1307,
+            "id": 55,
             "t": 17498880000,
             "name": "Añade un título con un clic,",
             "color": [
@@ -10217,7 +10239,7 @@
             ]
           },
           {
-            "id": 1316,
+            "id": 64,
             "t": 22579200000,
             "name": "En Color, ajusta la exposición, el contraste o la saturación.",
             "color": [
@@ -10227,7 +10249,7 @@
             ]
           },
           {
-            "id": 1325,
+            "id": 73,
             "t": 29352960000,
             "name": "En Audio tienes un mezclador completo.",
             "color": [
@@ -10237,7 +10259,7 @@
             ]
           },
           {
-            "id": 1333,
+            "id": 81,
             "t": 35985600000,
             "name": "Efectos de sonido",
             "color": [
@@ -10247,7 +10269,7 @@
             ]
           },
           {
-            "id": 1387,
+            "id": 135,
             "t": 58682400000,
             "name": "En 3D, importa un modelo, ilumínalo,",
             "color": [
@@ -10257,7 +10279,7 @@
             ]
           },
           {
-            "id": 1396,
+            "id": 144,
             "t": 65456160000,
             "name": "En Texturas, pinta por capas,",
             "color": [
@@ -10267,7 +10289,7 @@
             ]
           },
           {
-            "id": 1405,
+            "id": 153,
             "t": 71806560000,
             "name": "Y cuando termines, pulsa Exportar.",
             "color": [
@@ -10277,7 +10299,7 @@
             ]
           },
           {
-            "id": 1414,
+            "id": 162,
             "t": 79003680000,
             "name": "Cierre",
             "color": [
@@ -10291,12 +10313,12 @@
     ],
     "scenes": [
       {
-        "id": 1272,
+        "id": 20,
         "name": "Pantalla",
         "duration": 6914880000,
         "nodes": [
           {
-            "id": 1270,
+            "id": 18,
             "name": "Cámara",
             "parent": null,
             "position": {
@@ -10357,12 +10379,12 @@
                 },
                 "near": 0.05,
                 "far": 200.0,
-                "look_at": 1273
+                "look_at": 21
               }
             }
           },
           {
-            "id": 1271,
+            "id": 19,
             "name": "Sol",
             "parent": null,
             "position": {
@@ -10407,7 +10429,7 @@
             }
           },
           {
-            "id": 1273,
+            "id": 21,
             "name": "Objetivo",
             "parent": null,
             "position": {
@@ -10464,7 +10486,7 @@
             "kind": "Empty"
           },
           {
-            "id": 1274,
+            "id": 22,
             "name": "Pantalla",
             "parent": null,
             "position": {
@@ -10520,7 +10542,7 @@
                   },
                   "base_texture": {
                     "Video": {
-                      "media": 1269,
+                      "media": 17,
                       "offset": 0
                     }
                   },
@@ -10536,7 +10558,7 @@
             }
           },
           {
-            "id": 1275,
+            "id": 23,
             "name": "Marco",
             "parent": null,
             "position": {
@@ -10603,7 +10625,7 @@
             }
           }
         ],
-        "camera": 1270,
+        "camera": 18,
         "environment": {
           "hdri": null,
           "intensity": {
@@ -10620,6 +10642,6 @@
       }
     ],
     "textures": [],
-    "active": 1253
+    "active": 1
   }
 }

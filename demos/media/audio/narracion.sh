@@ -20,7 +20,7 @@ say efectos "Cada sonido puede llevar efectos."
 say eq "Ecualizador: puedo sonar como un teléfono."
 say compressor "Compresor: lo suave y lo fuerte, igualados."
 say gate "Con ruido de fondo. Y ahora, con la puerta de ruido."
-ffmpeg -v error -y -i voz/gate.m4a -f lavfi -i "anoisesrc=color=pink:amplitude=0.05:seed=7:sample_rate=48000" -filter_complex "[0]apad=pad_dur=0.3[v];[v][1]amix=inputs=2:duration=first:normalize=0" -ar 48000 -c:a aac -b:a 128k /tmp/voz_gate.m4a; mv /tmp/voz_gate.m4a voz/gate.m4a
+ffmpeg -v error -y -i voz/gate.m4a -f lavfi -i "anoisesrc=color=pink:amplitude=0.1:seed=7:sample_rate=48000" -filter_complex "[0]apad=pad_dur=0.3[v];[v][1]amix=inputs=2:duration=first:normalize=0" -ar 48000 -c:a aac -b:a 128k /tmp/voz_gate.m4a; mv /tmp/voz_gate.m4a voz/gate.m4a
 fx reverb "Reverberación: una iglesia."
 fx delay "Eco: una montaña."
 say pitch_grave "Cambio de tono: más grave,"

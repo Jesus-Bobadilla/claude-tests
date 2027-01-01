@@ -81,6 +81,7 @@ pub struct Engine {
     rate: f64,
     jobs: Jobs,
     proxies: bool,
+    hardware: bool,
     shown: Option<(ShownKey, GpuImage)>,
     pending: bool,
     waiting_since: Option<Instant>,
@@ -111,6 +112,7 @@ impl Engine {
             rate: 1.0,
             jobs: Jobs::new(),
             proxies: true,
+            hardware: false,
             shown: None,
             pending: false,
             waiting_since: None,
@@ -159,6 +161,10 @@ impl Engine {
     }
     /// Decode with the graphics chip when it can. What it cannot read goes through the processor.
     pub fn use_hardware(&mut self, on: bool) {
+        if on == self.hardware {
+            return;
+        }
+        self.hardware = on;
         self.frames =
             Arc::new(FrameServer::new(FrameServerOptions { hardware: on, ..FrameServerOptions::default() }));
         self.frames.set_media(&self.project.media, self.proxies);
@@ -658,6 +664,54 @@ mod tests {
             let px = e.gpu().read_raw(&img, 4).unwrap();
             let q = &px[..4];
             assert!(if blue { q[2] > 200 && q[0] < 30 } else { q[0] > 200 && q[2] < 30 }, "{at} {q:?}");
+        }
+    }
+    /// The same picture after each jump whoever decodes, and never an old one given as good.
+    #[test]
+    fn jumps_end_in_the_right_picture_with_and_without_the_chip() {
+        let file =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../demos/media/video/conejo.mp4");
+        let m = ve_media::import(&file).unwrap();
+        let mut p = Project::default();
+        let (w, h) = (160, 90);
+        (p.seq_mut().settings.width, p.seq_mut().settings.height) = (w, h);
+        let track = p.seq().video[0].id;
+        p.seq_mut()
+            .place(track, Clip::new("c", Source::Media(m.id), s(0.0), s(5.0)), ops::PlaceMode::Overwrite)
+            .unwrap();
+        p.media.push(m);
+        let p = Arc::new(p);
+        let gpu = Gpu::headless().unwrap();
+        let places = [3.1, 0.4, 4.8, 2.0];
+        let truth: Vec<Vec<u8>> = places
+            .iter()
+            .map(|t| {
+                let t = Time::from_frame(s(*t).to_frame(p.seq().settings.fps), p.seq().settings.fps);
+                let img = Offline::new(&gpu, p.clone(), 48_000)
+                    .frame(p.active, t, &RenderOptions::new((w, h)))
+                    .unwrap();
+                gpu.read_raw(&gpu.encode_srgb(&img), 4).unwrap()
+            })
+            .collect();
+        let mut e = Engine::new(gpu.clone()).unwrap();
+        e.set_project(p);
+        for chip in [false, true] {
+            e.use_hardware(chip);
+            for (t, want) in places.iter().zip(&truth) {
+                e.seek(s(*t));
+                let since = Instant::now();
+                let img = loop {
+                    let img = e.preview((w, h));
+                    if !e.preview_pending() {
+                        break img.unwrap();
+                    }
+                    assert!(since.elapsed() < Duration::from_secs(20), "{t}");
+                    std::thread::sleep(Duration::from_millis(1));
+                };
+                let got = gpu.read_raw(&img, 4).unwrap();
+                let worst = got.iter().zip(want).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+                assert!(worst <= 2, "{t} s, chip {chip}: {worst}");
+            }
         }
     }
 }

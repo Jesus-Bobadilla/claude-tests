@@ -22,6 +22,8 @@ pub struct Playback {
     /// Frames seen in their moment, and how many there were.
     pub seen: usize,
     pub all: usize,
+    /// Most frames lost together.
+    pub gap: usize,
 }
 
 fn settle(e: &mut Engine, size: (u32, u32), limit: Duration) -> Result<()> {
@@ -42,9 +44,9 @@ fn finish(gpu: &Gpu) -> Result<()> {
 
 /// Plays `secs` seconds at the real speed and counts the frames that were complete in their moment. Like a window, it does
 /// not wait for the graphics card unless two frames are still being drawn.
-pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
+pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Result<Playback> {
     let s = p.seq();
-    let (size, fps) = ((s.settings.width, s.settings.height), s.settings.fps);
+    let fps = s.settings.fps;
     let secs = secs.min(s.duration().secs() - 0.1).max(0.1);
     e.pause();
     e.seek(Time::ZERO);
@@ -78,7 +80,8 @@ pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
     }
     e.pause();
     finish(e.gpu())?;
-    Ok(Playback { seen: seen.iter().filter(|x| **x).count(), all: seen.len() })
+    let gap = seen.split(|x| *x).map(<[bool]>::len).max().unwrap_or(0);
+    Ok(Playback { seen: seen.iter().filter(|x| **x).count(), all: seen.len(), gap })
 }
 
 /// Milliseconds to draw a frame that is already read: preparing it, and until the graphics card has finished.
@@ -179,13 +182,20 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
         let mut e = Engine::new(gpu.clone())?;
         e.use_hardware(hardware);
         e.set_project(p.clone());
-        let r = playback(&mut e, &p, secs)?;
-        println!(
-            "Reproducir, {way}: {} de {} cuadros a tiempo ({:.1} %)",
-            r.seen,
-            r.all,
-            100.0 * r.seen as f64 / r.all.max(1) as f64
-        );
+        // Whole, and half as wide, which is about what the picture takes in the window of a laptop.
+        for part in [1, 2] {
+            let size = (s.width / part, s.height / part);
+            let r = playback(&mut e, &p, size, secs)?;
+            println!(
+                "Reproducir a {}×{}, {way}: {} de {} cuadros a tiempo ({:.1} %), {} seguidos perdidos como mucho",
+                size.0,
+                size.1,
+                r.seen,
+                r.all,
+                100.0 * r.seen as f64 / r.all.max(1) as f64,
+                r.gap
+            );
+        }
         let j = jumps(&mut e, &p, 25)?;
         println!(
             "Saltar a otro punto, {way}: {:.0} ms normalmente, {:.0} ms el peor (meta: {JUMP_GOAL:.0} ms)",

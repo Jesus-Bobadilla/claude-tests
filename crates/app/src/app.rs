@@ -164,9 +164,11 @@ impl App {
         config: PathBuf,
     ) -> anyhow::Result<Self> {
         let settings = Settings::load(&config);
+        let mut engine = Engine::new(gpu)?;
+        engine.use_hardware(settings.chip_decoding);
         Ok(Self {
             editor: Editor::new(new_project()),
-            engine: Engine::new(gpu)?,
+            engine,
             keys: settings.keymap(),
             settings,
             sel: Selection::default(),

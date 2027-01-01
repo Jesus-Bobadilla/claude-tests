@@ -429,10 +429,16 @@ fn settings(app: &mut App, ui: &mut Ui, mut s: Preferences) {
         ("settings.autosave", (|s| &mut s.autosave) as fn(&mut crate::settings::Settings) -> &mut bool),
         ("settings.snapping", |s| &mut s.snapping),
         ("settings.safe_area", |s| &mut s.safe_area),
+        ("settings.chip", |s| &mut s.chip_decoding),
     ] {
         let on = *get(&mut app.settings);
-        if widgets::switch(ui, t(k), on).clicked() {
+        let mut r = widgets::switch(ui, t(k), on);
+        if k == "settings.chip" {
+            r = r.on_hover_text(t("settings.chip.tip"));
+        }
+        if r.clicked() {
             *get(&mut app.settings) = !on;
+            app.engine.use_hardware(app.settings.chip_decoding);
             app.save_settings();
         }
     }

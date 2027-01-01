@@ -442,6 +442,8 @@
  "settings.autosave": "Guardar una copia de seguridad cada minuto",
  "settings.snapping": "Pegar los clips a los bordes al moverlos",
  "settings.safe_area": "Mostrar márgenes seguros para textos",
+ "settings.chip": "Leer los videos con el chip gráfico",
+ "settings.chip.tip": "Ayuda a reproducir videos 4K. A cambio, saltar de un punto a otro es algo más lento",
  "settings.shortcuts": "Atajos de teclado",
  "settings.shortcuts.hint": "Haz clic en una tecla para cambiarla.",
  "settings.search": "Buscar una acción",
