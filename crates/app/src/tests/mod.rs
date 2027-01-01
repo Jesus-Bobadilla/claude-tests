@@ -411,3 +411,40 @@ fn items_can_be_added_from_every_tab() {
     let id = app.sel.clips[0];
     assert!(app.editor.project().seq().clip(id).unwrap().effects.iter().any(|e| e.kind == "blur"));
 }
+
+#[test]
+fn panels_keep_their_size_in_another_session() {
+    let size = vec2(1600.0, 900.0);
+    // The picture starts where the library ends.
+    let edge = |h: &H| {
+        let b = h.get_all_by_label_contains(crate::i18n::t("media.import"));
+        b.map(|n| n.rect()).find(|r| r.top() > 50.0 && r.left() < 300.0).expect("button").right()
+    };
+    let (app, _dir, _) = app();
+    let mut h = window(app, size);
+    assert!(h.state().settings.panels.is_empty(), "nothing was touched: {:?}", h.state().settings.panels);
+    let (was, y) = (edge(&h), 300.0);
+    let border = (was as i32..was as i32 + 40)
+        .map(|x| pos2(x as f32, y))
+        .find(|p| {
+            h.hover_at(*p);
+            h.run_steps(2);
+            matches!(
+                h.output().platform_output.cursor_icon,
+                egui::CursorIcon::ResizeHorizontal
+                    | egui::CursorIcon::ResizeEast
+                    | egui::CursorIcon::ResizeWest
+            )
+        })
+        .expect("the border can be held");
+    drag(&mut h, border, border + vec2(90.0, 0.0), Modifiers::NONE);
+    h.run_steps(4);
+    let wide = edge(&h);
+    assert!(wide > was + 60.0, "{was} → {wide}");
+    let dir = tempfile::tempdir().unwrap();
+    h.state().settings.save(dir.path()).unwrap();
+
+    let again = App::with_config(ve_gpu::Gpu::headless().unwrap(), None, dir.path().into()).unwrap();
+    let h = window(again, size);
+    assert!((edge(&h) - wide).abs() < 3.0, "{wide} → {}", edge(&h));
+}

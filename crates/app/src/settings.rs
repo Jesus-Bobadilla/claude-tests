@@ -14,6 +14,8 @@ pub struct Settings {
     pub recent: Vec<PathBuf>,
     /// Keys changed by the user.
     pub shortcuts: BTreeMap<String, Vec<String>>,
+    /// Sizes the user gave to the panels, by name and size of the window.
+    pub panels: BTreeMap<String, f32>,
     /// Stick to edges while dragging.
     pub snapping: bool,
     /// Keep a recovery copy every minute.
@@ -28,6 +30,7 @@ impl Default for Settings {
         Self {
             recent: vec![],
             shortcuts: BTreeMap::new(),
+            panels: BTreeMap::new(),
             snapping: true,
             autosave: true,
             looping: false,

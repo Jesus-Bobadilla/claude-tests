@@ -14,6 +14,28 @@ use crate::{
 };
 use egui::Ui;
 
+/// Size for a panel: the one the user gave it, also in another session, or `usual`. Call it just before the panel, with
+/// its id. Sizes belong to windows of about the same size as this one.
+pub(crate) fn remembered(
+    app: &mut App,
+    ui: &Ui,
+    id: impl egui::AsIdSalt,
+    name: &str,
+    tall: bool,
+    usual: f32,
+) -> f32 {
+    let full = ui.ctx().content_rect().size();
+    let key = format!("{name} {}x{}", (full.x / 260.0) as u32, (full.y / 160.0) as u32);
+    if let Some(now) = egui::PanelState::load(ui, ui.scope_id().with_salt(egui::IdSalt::new(id))) {
+        let v = if tall { now.size().y } else { now.size().x };
+        if app.settings.panels.get(&key).map_or((v - usual).abs() > 2.0, |x| *x != v) {
+            app.settings.panels.insert(key, v);
+        }
+        return usual;
+    }
+    app.settings.panels.get(&key).copied().filter(|v| v.is_finite()).unwrap_or(usual)
+}
+
 /// A big tab.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
 pub enum Workspace {

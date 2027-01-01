@@ -207,10 +207,18 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     if let Some(t) = &target {
         refresh(app, ui.ctx(), t);
     }
+    let size = super::remembered(
+        app,
+        ui,
+        "color panel",
+        "color panel",
+        false,
+        (full.width() * 0.24).clamp(340.0, 384.0),
+    );
     Panel::right("color panel")
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.width() * 0.24).clamp(340.0, 384.0))
+        .default_size(size)
         .size_range(330.0..=480.0)
         .frame(card(Margin { left: g / 2, right: g, top: 0, bottom: g }))
         .show(ui, |ui| panel::show(app, ui, target.as_ref()));

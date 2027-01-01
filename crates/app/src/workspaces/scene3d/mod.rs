@@ -693,10 +693,18 @@ fn body(app: &mut App, st: &mut State, ui: &mut Ui) {
     }
     tick(app, st, &ctx, &p, sc);
     let full = ui.available_rect_before_wrap();
+    let size = super::remembered(
+        app,
+        ui,
+        "scene3d animator",
+        "scene3d animator",
+        true,
+        (full.height() * 0.27).clamp(176.0, 250.0),
+    );
     Panel::bottom("scene3d animator")
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.height() * 0.27).clamp(176.0, 250.0))
+        .default_size(size)
         .size_range(150.0..=(full.height() - 260.0).max(160.0))
         .frame(
             Frame::new()
@@ -711,17 +719,33 @@ fn body(app: &mut App, st: &mut State, ui: &mut Ui) {
             .fill(theme::PANEL)
             .corner_radius(10)
     };
+    let size = super::remembered(
+        app,
+        ui,
+        "scene3d tree",
+        "scene3d tree",
+        false,
+        (full.width() * 0.17).clamp(230.0, 280.0),
+    );
     Panel::left("scene3d tree")
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.width() * 0.17).clamp(230.0, 280.0))
+        .default_size(size)
         .size_range(210.0..=420.0)
         .frame(side(g, g / 2))
         .show(ui, |ui| tree::show(app, st, ui, &p, sc));
+    let size = super::remembered(
+        app,
+        ui,
+        "scene3d props",
+        "scene3d props",
+        false,
+        (full.width() * 0.22).clamp(310.0, 350.0),
+    );
     Panel::right("scene3d props")
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.width() * 0.22).clamp(310.0, 350.0))
+        .default_size(size)
         .size_range(296.0..=460.0)
         .frame(side(g / 2, g))
         .show(ui, |ui| props::show(app, st, ui, &p, sc));

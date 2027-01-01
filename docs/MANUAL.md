@@ -27,6 +27,7 @@ Otras páginas: [todos los atajos](ATAJOS.md) · [todos los efectos](EFECTOS.md)
 ![La pestaña Editar](imagenes/editar.png)
 
 A la izquierda, lo que puedes añadir; en el centro, tu video; a la derecha, los ajustes de lo que elijas; abajo, la línea de tiempo.
+Arrastra el borde de un panel para hacerlo más grande o más pequeño; el programa lo recuerda la próxima vez.
 
 ### La línea de tiempo
 

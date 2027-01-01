@@ -71,30 +71,54 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     // A window of another size starts again with the sizes that suit it.
     let class = ((full.width() / 260.0) as u32, (full.height() / 160.0) as u32);
     let id = |n: &str| egui::Id::unique((n, class));
+    let size = super::remembered(
+        app,
+        ui,
+        id("audio timeline"),
+        "audio timeline",
+        true,
+        (full.height() * 0.3).clamp(178.0, 320.0),
+    );
     Panel::bottom(id("audio timeline"))
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.height() * 0.3).clamp(178.0, 320.0))
+        .default_size(size)
         .size_range(150.0..=(full.height() - 330.0).max(160.0))
         .frame(card(g, g, g / 2, g))
         .show(ui, |ui| {
             fill(ui);
             panels::timeline::show_audio(app, ui)
         });
+    let size = super::remembered(
+        app,
+        ui,
+        id("audio helpers"),
+        "audio helpers",
+        false,
+        (full.width() * 0.19).clamp(262.0, 312.0),
+    );
     Panel::left(id("audio helpers"))
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.width() * 0.19).clamp(262.0, 312.0))
+        .default_size(size)
         .size_range(250.0..=420.0)
         .frame(card(g, g / 2, 0, g / 2))
         .show(ui, |ui| {
             fill(ui);
             helpers(app, ui)
         });
+    let size = super::remembered(
+        app,
+        ui,
+        id("audio detail"),
+        "audio detail",
+        false,
+        (full.width() * 0.235).clamp(312.0, 380.0),
+    );
     Panel::right(id("audio detail"))
         .resizable(true)
         .show_separator_line(false)
-        .default_size((full.width() * 0.235).clamp(312.0, 380.0))
+        .default_size(size)
         .size_range(300.0..=480.0)
         .frame(card(g / 2, g, 0, g / 2))
         .show(ui, |ui| {
