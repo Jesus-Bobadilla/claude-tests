@@ -69,7 +69,7 @@ fn prores_keeps_transparency() {
 #[test]
 fn range_size_and_rate() {
     let (gpu, d, p) = setup();
-    let s = ExportSettings { range: Some((Time::from_secs(0.5), Time::from_secs(1.5))), size: (160, 90), fps: FrameRate::new(50, 1), ..settings(&p, d.path().join("r.mp4"), Format::H264) };
+    let s = ExportSettings { range: Some((Time::from_secs(0.5), Time::from_secs(1.5))), size: (160, 90), fps: FrameRate::from_f64(50.0), ..settings(&p, d.path().join("r.mp4"), Format::H264) };
     assert_eq!(run(&gpu, &p, &s).frames, 50);
     assert_eq!(ve_media::import(&s.path).unwrap().info.width, 160);
     near(colour(&s.path, 0.25), [255, 0, 0, 255], 6);
