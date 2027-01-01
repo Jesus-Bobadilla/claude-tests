@@ -74,6 +74,7 @@ fn random_reading_equals_sequential_reading_in_every_format() {
         ("s.aac", "-c:a aac -b:a 160k", 0.95, 1100, false),
         ("s.ac3", "-c:a ac3 -b:a 256k", 0.95, 300, false),
     ] {
+        if codec.contains("libvorbis") && !d.can_encode("libvorbis") { continue; }
         let p = d.make(name, &format!("-i {} {codec}", wav.display()));
         let (kind, info) = probe(&p).unwrap();
         assert_eq!((kind, info.has_audio, info.has_video, info.channels), (MediaKind::Audio, true, false, 2), "{name}");

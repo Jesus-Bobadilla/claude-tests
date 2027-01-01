@@ -124,7 +124,7 @@ fn pixel_formats_and_colour_labels() {
     let Pixels::Yuv { planes, bits: 10, matrix: ColorMatrix::Bt601, full_range: false } = &f.pixels else { panic!("{:?}", f.transfer) };
     assert_eq!((planes[0].stride, planes[1].width, planes[1].height), (640, 160, 90));
 
-    let hdr = d.make("hdr.mp4", "-f lavfi -i color=gray:s=1280x720:r=30 -frames:v 3 -pix_fmt yuv420p10le -c:v libx264 -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc");
+    let hdr = d.make("hdr.mp4", "-f lavfi -i color=gray:s=1280x720:r=30 -frames:v 3 -pix_fmt yuv420p10le -c:v libx264 -bsf:v h264_metadata=colour_primaries=9:transfer_characteristics=18:matrix_coefficients=9");
     let f = open(&hdr).frame_at(Time::ZERO).unwrap();
     assert!(matches!(f.pixels, Pixels::Yuv { matrix: ColorMatrix::Bt2020, .. }) && f.transfer == Transfer::Hlg);
 

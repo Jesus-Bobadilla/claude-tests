@@ -43,6 +43,7 @@ fn every_format_and_orientation() {
     let src = d.path("s.png");
     save_image(&src, w as u32, h as u32, &px).unwrap();
     for (name, options) in [("a.jpg", "-q:v 1 -pix_fmt yuvj444p"), ("a.webp", "-lossless 1"), ("a.tiff", ""), ("a.bmp", "-pix_fmt bgr24"), ("a.gif", "-frames:v 1"), ("b.png", "-pix_fmt rgba64be")] {
+        if name == "a.webp" && !d.can_encode("libwebp") { continue; }
         let p = d.make(name, &format!("-i {} {options}", src.display()));
         let (kind, i) = probe(&p).unwrap();
         assert_eq!((kind, i.width, i.height, i.duration.0), (MediaKind::Image, 80, 40, 0), "{name}");
@@ -62,7 +63,7 @@ fn every_format_and_orientation() {
         assert!(close(rgba(&f, 5, 5), first, 8), "{v}: {:?}", rgba(&f, 5, 5));
     }
     // A name that lies is not a problem; an animated GIF is a video.
-    std::fs::copy(d.path("a.webp"), d.path("lie.jpg")).unwrap();
+    std::fs::copy(d.path("a.tiff"), d.path("lie.jpg")).unwrap();
     assert_eq!(load_image(&d.path("lie.jpg")).unwrap().width, 80);
     let g = d.make("anim.gif", "-f lavfi -i testsrc=s=64x64:r=10:d=1");
     assert_eq!(probe(&g).unwrap().0, MediaKind::Video);

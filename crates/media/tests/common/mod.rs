@@ -21,6 +21,13 @@ impl Files {
         Some(Self { dir: tempfile::tempdir().unwrap() })
     }
     pub fn path(&self, name: &str) -> PathBuf { self.dir.path().join(name) }
+    /// Whether this ffmpeg was built with an encoder. Homebrew's lacks libvorbis and libwebp; those cases are left out there.
+    pub fn can_encode(&self, name: &str) -> bool {
+        let list = Command::new("ffmpeg").args(["-hide_banner", "-encoders"]).output().unwrap().stdout;
+        let yes = String::from_utf8_lossy(&list).lines().any(|l| l.split_whitespace().nth(1) == Some(name));
+        if !yes { eprintln!("skipped: this ffmpeg has no {name}"); }
+        yes
+    }
     /// Runs ffmpeg with arguments separated by spaces (`~` stands for a space inside an argument).
     pub fn make(&self, name: &str, args: &str) -> PathBuf {
         let p = self.path(name);
