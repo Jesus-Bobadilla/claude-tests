@@ -3,11 +3,11 @@
 Hechos con el propio programa. Los dos primeros se montan con código que llama a las mismas operaciones que la interfaz y luego se exportan
 desde el archivo `.montaje` guardado, así que puedes abrirlos en el editor y cambiarlos. El tercero es una grabación real de la interfaz, montada también aquí.
 
-| Video | Proyecto | Qué enseña |
+| Video (en [`videos/`](videos)) | Proyecto | Qué enseña |
 |---|---|---|
 | **1. Un viaje** (1:13) | `proyectos/viaje.montaje` | Cortes al ritmo, fotos con movimiento, transiciones, corrección de color, LUT, máscaras animadas, clip compuesto, rampa de velocidad, reversa, cuadro congelado, modos de fusión, títulos animados, capa de ajuste, mezcla con fundidos |
-| **2. 3D sobre video** (1:01) | `proyectos/tres_d.montaje` | Título 3D, personaje animado con sombra sobre una foto, video dentro de la escena 3D, luces con keyframes al ritmo, textura pintada por capas, pantalla verde, materiales realistas |
-| **3. Tutorial** | `proyectos/tutorial.montaje` | La interfaz en uso, con narración, música que baja sola al hablar, acercamientos y rótulos |
+| **2. 3D sobre video** (1:01) | `proyectos/tres_d.montaje` | Título 3D, personaje animado con sombra sobre una foto, video dentro de la escena 3D, luces con puntos clave al ritmo, textura pintada por capas, pantalla verde, materiales realistas |
+| **3. Tutorial** (1:26) | `proyectos/tutorial.montaje` | La interfaz en uso, con narración, música que baja sola al hablar, acercamientos y rótulos |
 
 ## Volver a crearlos
 
@@ -23,6 +23,8 @@ También con el programa: abre un proyecto y pulsa **Exportar**.
 Las grabaciones del tutorial se repiten con `python3 demos/grabar/tutorial.py <programa montaje>`, que mueve un ratón y un teclado de verdad en una
 pantalla virtual. Se hicieron en una máquina sin tarjeta gráfica: el reloj del programa va cinco veces más lento mientras se graba y el video se
 acelera lo mismo, así que **la fluidez que se ve es la de un equipo con tarjeta gráfica, no una medida de velocidad**.
+
+Las imágenes de la documentación se repiten con `python3 demos/grabar/imagenes.py <programa montaje>`.
 
 ## De dónde sale cada cosa
 

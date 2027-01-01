@@ -24,6 +24,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     def part(s, n, f):
+        if n > max(want): return
         rec = n in want and not fast
         if rec: s.start(OUT / f"{n}.mp4")
         f(s)
@@ -45,6 +46,8 @@ def main():
         part(s, 2, drop)
         part(s, 3, cut)
         part(s, 4, title)
+        # Its small pictures take a while without a graphics card: they get ready before recording.
+        s.click(*TABS["color"]); s.wait(4); s.click(*TABS["editar"]); s.wait(0.5)
         part(s, 5, colour)
         # Music and a voice, to have something to mix.
         s.click(*TABS["editar"]); s.click(56, 110); s.drag((200, 560), (197, 1000)); s.drag((370, 560), (822, 945))
@@ -54,8 +57,10 @@ def main():
         part(s, 6, audio)
         s.click(*TABS["editar"]); s.key("Home"); s.wait(0.5)
         part(s, 7, three_d)
-        s.click(90, 838)
+        s.move(400, 838); s.key("space"); s.wait(0.3)
         part(s, 8, paint)
+        # So that the last part shows the fox and the title.
+        s.click(*TABS["editar"]); s.key("Home"); s.wait(1); s.click(1010, 725); s.wait(0.5)
         part(s, 9, export)
 
 

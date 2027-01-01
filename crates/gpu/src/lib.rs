@@ -361,7 +361,18 @@ pub struct PendingRead {
 }
 impl PendingRead {
     pub fn finish(self) -> Result<Vec<u8>> {
-        self.device.poll(wgpu::PollType::Wait { submission_index: Some(self.idx), timeout: None })?;
+        // A wait that runs out is not a failure: a busy computer, or a software driver, only needs more time.
+        let mut tries = 0;
+        while let Err(e) =
+            self.device.poll(wgpu::PollType::Wait { submission_index: Some(self.idx.clone()), timeout: None })
+        {
+            tries += 1;
+            if !matches!(e, wgpu::PollError::Timeout) || tries == 6000 {
+                return Err(e.into());
+            }
+            // Some drivers give up at once, without having waited.
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         self.rx.recv()??;
         let m = self.buf.slice(..).get_mapped_range()?;
         if self.row == self.padded {

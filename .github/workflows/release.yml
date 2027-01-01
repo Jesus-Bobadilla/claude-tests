@@ -15,6 +15,12 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: bash packaging/linux/appimage.sh
+      - name: What was packed can open a project and export
+        run: |
+          sudo apt-get install -y -qq mesa-vulkan-drivers && sudo apt-get remove -y -qq 'libavcodec*' >/dev/null
+          export APPIMAGE_EXTRACT_AND_RUN=1; chmod +x dist/*.AppImage
+          dist/*.AppImage cuadro demos/proyectos/tres_d.montaje 9 cuadro.png && test -s cuadro.png
+          dist/*.AppImage exportar demos/proyectos/viaje.montaje prueba.mp4 --altura 360 --desde 3 --hasta 5 && test -s prueba.mp4
       - uses: actions/upload-artifact@v4
         with: { name: Montaje-linux, path: dist/*.AppImage }
   macos:
@@ -26,5 +32,12 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: bash packaging/macos/dmg.sh
+      - name: What was packed can open a project and export
+        run: |
+          brew unlink ffmpeg && hdiutil attach dist/*.dmg -mountpoint /tmp/montaje
+          m=/tmp/montaje/Montaje.app/Contents/MacOS/montaje
+          otool -L "$m" | grep -v ':$' | grep /opt/homebrew && exit 1
+          $m cuadro demos/proyectos/tres_d.montaje 9 cuadro.png && test -s cuadro.png
+          $m exportar demos/proyectos/viaje.montaje prueba.mp4 --altura 360 --desde 3 --hasta 5 && test -s prueba.mp4
       - uses: actions/upload-artifact@v4
         with: { name: Montaje-macos, path: dist/*.dmg }

@@ -15,7 +15,7 @@ def torn(path):
     import numpy as np
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=192:108:flags=area,format=gray", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
     f = np.frombuffer(raw, np.uint8).reshape(-1, 108, 192)
-    return np.flatnonzero(f[:, 103:106, 160:189].mean(axis=(1, 2)) < 16.5).tolist()
+    return np.flatnonzero(np.median(f[:, 103:106, 160:189], axis=(1, 2)) < 16.5).tolist()  # The median forgets the pointer.
 
 
 class Screen:
