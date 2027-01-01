@@ -27,6 +27,19 @@ impl GpuImage {
     pub fn size(&self) -> (u32, u32) { (self.width(), self.height()) }
 }
 
+/// Result of the texture editor, ready for a material. Missing channels keep the material's own values.
+#[derive(Clone, Debug)]
+pub struct PaintedMaps {
+    /// `Rgba8UnormSrgb`, straight alpha.
+    pub base_color: Option<GpuImage>,
+    /// `Rgba8Unorm`, green = roughness, blue = metal.
+    pub metal_rough: Option<GpuImage>,
+    /// `Rgba8Unorm`, tangent space, +Y up (OpenGL / glTF convention).
+    pub normal: Option<GpuImage>,
+    /// `Rgba8UnormSrgb`.
+    pub emissive: Option<GpuImage>,
+}
+
 /// Device settings for both the window and headless use.
 pub fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     let have = adapter.limits();
