@@ -42,11 +42,28 @@ pub struct SceneView<'a> {
 
 impl<'a> SceneView<'a> {
     /// The scene through its own camera on a transparent background, as in a clip.
-    pub fn new(project: &'a Project, scene: &'a Scene3D, time: Time, size: (u32, u32)) -> Self { Self { project, scene, time, size, camera: None, backdrop: None, editor: None } }
+    pub fn new(project: &'a Project, scene: &'a Scene3D, time: Time, size: (u32, u32)) -> Self {
+        Self { project, scene, time, size, camera: None, backdrop: None, editor: None }
+    }
     /// Camera really used. A scene without one is seen from a fixed place.
     pub fn resolved_camera(&self) -> ViewCamera {
-        let c = self.camera.or_else(|| self.scene.active_camera(self.time).map(|(m, c)| ViewCamera { cam_to_world: m, fov: c.fov.at(self.time), near: c.near, far: c.far }));
-        let mut c = c.unwrap_or(ViewCamera { cam_to_world: Mat4::from_rotation_translation(Quat::from_rotation_x(-0.2), Vec3::new(0.0, 1.0, 4.0)), fov: 40.0, near: 0.05, far: 200.0 });
+        let c = self.camera.or_else(|| {
+            self.scene.active_camera(self.time).map(|(m, c)| ViewCamera {
+                cam_to_world: m,
+                fov: c.fov.at(self.time),
+                near: c.near,
+                far: c.far,
+            })
+        });
+        let mut c = c.unwrap_or(ViewCamera {
+            cam_to_world: Mat4::from_rotation_translation(
+                Quat::from_rotation_x(-0.2),
+                Vec3::new(0.0, 1.0, 4.0),
+            ),
+            fov: 40.0,
+            near: 0.05,
+            far: 200.0,
+        });
         c.fov = c.fov.clamp(0.5, 175.0);
         c.near = c.near.max(1e-4);
         c.far = c.far.max(c.near * 1.01);
@@ -54,7 +71,8 @@ impl<'a> SceneView<'a> {
     }
     pub(crate) fn view_proj(&self) -> Mat4 {
         let c = self.resolved_camera();
-        perspective(c.fov, self.size.0.max(1) as f32 / self.size.1.max(1) as f32, c.near, c.far) * c.cam_to_world.inverse()
+        perspective(c.fov, self.size.0.max(1) as f32 / self.size.1.max(1) as f32, c.near, c.far)
+            * c.cam_to_world.inverse()
     }
 }
 
@@ -62,13 +80,20 @@ impl<'a> SceneView<'a> {
 fn perspective(fov: f32, aspect: f32, near: f32, far: f32) -> Mat4 {
     let f = 1.0 / (fov.to_radians() * 0.5).tan();
     let a = near / (far - near);
-    Mat4::from_cols(Vec4::new(f / aspect, 0.0, 0.0, 0.0), Vec4::new(0.0, f, 0.0, 0.0), Vec4::new(0.0, 0.0, a, -1.0), Vec4::new(0.0, 0.0, a * far, 0.0))
+    Mat4::from_cols(
+        Vec4::new(f / aspect, 0.0, 0.0, 0.0),
+        Vec4::new(0.0, f, 0.0, 0.0),
+        Vec4::new(0.0, 0.0, a, -1.0),
+        Vec4::new(0.0, 0.0, a * far, 0.0),
+    )
 }
 
 /// Where a point is drawn, in pixels from the top left corner. `None` behind the camera.
 pub fn world_to_pixel(view: &SceneView, p: Vec3) -> Option<Vec2> {
     let c = view.view_proj() * p.extend(1.0);
-    (c.w > 1e-6).then(|| Vec2::new((c.x / c.w * 0.5 + 0.5) * view.size.0 as f32, (0.5 - c.y / c.w * 0.5) * view.size.1 as f32))
+    (c.w > 1e-6).then(|| {
+        Vec2::new((c.x / c.w * 0.5 + 0.5) * view.size.0 as f32, (0.5 - c.y / c.w * 0.5) * view.size.1 as f32)
+    })
 }
 
 /// Origin and unit direction of what is seen at a pixel.
@@ -92,9 +117,15 @@ pub struct OrbitCamera {
     /// Vertical, degrees.
     pub fov: f32,
 }
-impl Default for OrbitCamera { fn default() -> Self { Self { target: Vec3::ZERO, distance: 5.0, yaw: 30.0, pitch: 20.0, fov: 40.0 } } }
+impl Default for OrbitCamera {
+    fn default() -> Self {
+        Self { target: Vec3::ZERO, distance: 5.0, yaw: 30.0, pitch: 20.0, fov: 40.0 }
+    }
+}
 impl OrbitCamera {
-    fn rotation(&self) -> Quat { Quat::from_rotation_y(self.yaw.to_radians()) * Quat::from_rotation_x(-self.pitch.to_radians()) }
+    fn rotation(&self) -> Quat {
+        Quat::from_rotation_y(self.yaw.to_radians()) * Quat::from_rotation_x(-self.pitch.to_radians())
+    }
     /// Mouse movement in pixels.
     pub fn orbit(&mut self, delta: Vec2) {
         self.yaw = (self.yaw - delta.x * 0.35).rem_euclid(360.0);
@@ -106,17 +137,27 @@ impl OrbitCamera {
         self.target += self.rotation() * Vec3::new(-delta.x, delta.y, 0.0) * k;
     }
     /// Wheel steps, positive to get closer.
-    pub fn zoom(&mut self, steps: f32) { self.distance = (self.distance * 0.88f32.powf(steps)).clamp(0.01, 10_000.0); }
+    pub fn zoom(&mut self, steps: f32) {
+        self.distance = (self.distance * 0.88f32.powf(steps)).clamp(0.01, 10_000.0);
+    }
     /// Show a whole box, from the same side.
     pub fn frame(&mut self, b: Aabb) {
-        if b.is_empty() { return; }
+        if b.is_empty() {
+            return;
+        }
         self.target = b.center();
-        self.distance = (b.size().length() * 0.5 / (self.fov.to_radians() * 0.5).sin() * 1.1).clamp(0.05, 10_000.0);
+        self.distance =
+            (b.size().length() * 0.5 / (self.fov.to_radians() * 0.5).sin() * 1.1).clamp(0.05, 10_000.0);
     }
     /// To put in [`SceneView::camera`].
     pub fn to_view(&self) -> ViewCamera {
         let r = self.rotation();
-        ViewCamera { cam_to_world: Mat4::from_rotation_translation(r, self.target + r * Vec3::Z * self.distance), fov: self.fov, near: self.distance * 0.01, far: self.distance * 100.0 + 200.0 }
+        ViewCamera {
+            cam_to_world: Mat4::from_rotation_translation(r, self.target + r * Vec3::Z * self.distance),
+            fov: self.fov,
+            near: self.distance * 0.01,
+            far: self.distance * 100.0 + 200.0,
+        }
     }
 }
 
@@ -127,14 +168,21 @@ mod tests {
     fn pixels_and_rays_agree() {
         let (p, s) = (Project::default(), Scene3D::new("x"));
         let mut v = SceneView::new(&p, &s, Time::ZERO, (640, 360));
-        v.camera = Some(OrbitCamera { target: Vec3::new(1.0, 2.0, 3.0), yaw: 200.0, pitch: -35.0, ..Default::default() }.to_view());
+        v.camera = Some(
+            OrbitCamera { target: Vec3::new(1.0, 2.0, 3.0), yaw: 200.0, pitch: -35.0, ..Default::default() }
+                .to_view(),
+        );
         for q in [Vec2::ZERO, Vec2::new(320.0, 180.0), Vec2::new(600.5, 20.25)] {
             let (o, d) = pixel_ray(&v, q);
-            for t in [0.5, 7.0, 300.0] { assert!((world_to_pixel(&v, o + d * t).unwrap() - q).length() < 0.02); }
+            for t in [0.5, 7.0, 300.0] {
+                assert!((world_to_pixel(&v, o + d * t).unwrap() - q).length() < 0.02);
+            }
             assert!(world_to_pixel(&v, o - d).is_none());
         }
         // The target is in the middle, and something above it is higher in the picture.
-        assert!((world_to_pixel(&v, Vec3::new(1.0, 2.0, 3.0)).unwrap() - Vec2::new(320.0, 180.0)).length() < 0.02);
+        assert!(
+            (world_to_pixel(&v, Vec3::new(1.0, 2.0, 3.0)).unwrap() - Vec2::new(320.0, 180.0)).length() < 0.02
+        );
         assert!(world_to_pixel(&v, Vec3::new(1.0, 2.5, 3.0)).unwrap().y < 180.0);
     }
     #[test]
@@ -142,11 +190,18 @@ mod tests {
         let (p, s) = (Project::default(), Scene3D::new("x"));
         let mut c = OrbitCamera::default();
         let size = (800, 600);
-        let at = |c: &OrbitCamera, q| { let mut v = SceneView::new(&p, &s, Time::ZERO, size); v.camera = Some(c.to_view()); world_to_pixel(&v, q).unwrap() };
+        let at = |c: &OrbitCamera, q| {
+            let mut v = SceneView::new(&p, &s, Time::ZERO, size);
+            v.camera = Some(c.to_view());
+            world_to_pixel(&v, q).unwrap()
+        };
         c.pan(Vec2::new(40.0, -25.0), 600.0);
         assert!((at(&c, Vec3::ZERO) - Vec2::new(440.0, 275.0)).length() < 1.0);
         let b = Aabb { min: Vec3::new(5.0, 0.0, 0.0), max: Vec3::new(9.0, 1.0, 2.0) };
         c.frame(b);
-        for k in b.corners() { let q = at(&c, k); assert!(q.x > 0.0 && q.x < 800.0 && q.y > 0.0 && q.y < 600.0, "{q}"); }
+        for k in b.corners() {
+            let q = at(&c, k);
+            assert!(q.x > 0.0 && q.x < 800.0 && q.y > 0.0 && q.y < 600.0, "{q}");
+        }
     }
 }

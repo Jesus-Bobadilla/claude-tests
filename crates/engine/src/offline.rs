@@ -33,7 +33,9 @@ impl Offline {
         let (mut a, mut b) = (BlockingFrames(self.frames.clone()), BlockingFrames(self.frames.clone()));
         let img = self.stage.render(&p, seq, t, opts, &mut a, &mut b);
         self.check(self.frames.take_errors())?;
-        if let Some(w) = self.stage.warnings().into_iter().next() { bail!("{w}"); }
+        if let Some(w) = self.stage.warnings().into_iter().next() {
+            bail!("{w}");
+        }
         Ok(img)
     }
     /// Sound from sample `start` of the sequence, interleaved stereo.
@@ -42,10 +44,16 @@ impl Offline {
         self.mixer.mix(&p, seq, start, out, &mut self.audio);
         self.check(self.audio.take_errors())
     }
-    pub fn audio_source(&mut self) -> &mut AudioServer { &mut self.audio }
-    pub fn stage(&mut self) -> &mut Stage { &mut self.stage }
+    pub fn audio_source(&mut self) -> &mut AudioServer {
+        &mut self.audio
+    }
+    pub fn stage(&mut self) -> &mut Stage {
+        &mut self.stage
+    }
     fn check(&self, e: Vec<(MediaId, String)>) -> Result<()> {
-        if let Some((id, e)) = e.first() { bail!("{}: {e}", self.project.media(*id).map_or("archivo", |m| &m.name)); }
+        if let Some((id, e)) = e.first() {
+            bail!("{}: {e}", self.project.media(*id).map_or("archivo", |m| &m.name));
+        }
         Ok(())
     }
 }

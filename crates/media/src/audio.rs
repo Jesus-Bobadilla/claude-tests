@@ -71,7 +71,9 @@ pub struct AudioReader {
 
 impl AudioReader {
     /// Opens the main sound track of a file.
-    pub fn open(path: &Path) -> Result<Self> { Self::start(path).with_context(|| format!("no se pudo abrir el sonido de {}", quoted(path))) }
+    pub fn open(path: &Path) -> Result<Self> {
+        Self::start(path).with_context(|| format!("no se pudo abrir el sonido de {}", quoted(path)))
+    }
 
     fn start(path: &Path) -> Result<Self> {
         let mut input = Input::open(path, false)?;
@@ -80,16 +82,22 @@ impl AudioReader {
         input.select(&[stream]);
         let s = input.stream(stream).context("el archivo no tiene sonido")?;
         let (time_base, preroll) = (s.0.time_base, s.seek_preroll());
-        let bare = input.format_name().split(',').any(|n| BARE.contains(&n)) && std::fs::metadata(path).is_ok_and(|m| m.len() <= BARE_LIMIT);
+        let bare = input.format_name().split(',').any(|n| BARE.contains(&n))
+            && std::fs::metadata(path).is_ok_and(|m| m.len() <= BARE_LIMIT);
         let packets = if bare {
             let (mut all, mut p) = (vec![], Packet::new()?);
-            while input.read(&mut p)? { if p.stream_index as usize == stream { all.push(p.share()?); } }
+            while input.read(&mut p)? {
+                if p.stream_index as usize == stream {
+                    all.push(p.share()?);
+                }
+            }
             Some(all)
         } else {
             None
         };
         // The picture sets the zero, so both stay aligned. If it cannot be read the sound goes alone.
-        let origin = if video { VideoReader::open_with(path, false, 1, 0).ok().map(|v| v.origin()) } else { None };
+        let origin =
+            if video { VideoReader::open_with(path, false, 1, 0).ok().map(|v| v.origin()) } else { None };
         let mut r = Self {
             path: path.into(),
             input,
@@ -111,7 +119,9 @@ impl AudioReader {
         let mut run = r.begin(i64::MIN)?;
         let (mut frame, mut blocks) = (Frame::new()?, vec![]);
         while blocks.len() < 4 && r.pull(&mut run, &mut frame)? {
-            if r.rate == 0 { r.rate = frame.sample_rate.max(0) as u32; }
+            if r.rate == 0 {
+                r.rate = frame.sample_rate.max(0) as u32;
+            }
             blocks.push((frame.time(), frame.nb_samples as i64));
         }
         anyhow::ensure!(r.rate > 0 && !blocks.is_empty(), "no hay sonido que se pueda leer");
@@ -120,18 +130,27 @@ impl AudioReader {
         r.first = r.samples(start);
         let (num, den) = (time_base.num as i64, time_base.den as i64);
         r.exact = (r.rate as i64 * num) % den == 0 || den / num.max(1) > r.rate as i64 * 50;
-        if !r.exact && blocks.len() == 4 && blocks[1].1 == blocks[2].1 { r.grid = Some((r.first + blocks[0].1, blocks[1].1)); }
+        if !r.exact && blocks.len() == 4 && blocks[1].1 == blocks[2].1 {
+            r.grid = Some((r.first + blocks[0].1, blocks[1].1));
+        }
         // Codecs need to hear a little before to sound right. MP3 borrows data from up to ten frames back.
-        r.preroll = preroll.max(r.rate as i64 / if bare { 3 } else { 10 }).max(4 * blocks.iter().map(|b| b.1).max().unwrap_or(0));
+        r.preroll = preroll
+            .max(r.rate as i64 / if bare { 3 } else { 10 })
+            .max(4 * blocks.iter().map(|b| b.1).max().unwrap_or(0));
         r.rewind()?;
         Ok(r)
     }
 
     /// Samples per second of the file.
-    pub fn sample_rate(&self) -> u32 { self.rate }
+    pub fn sample_rate(&self) -> u32 {
+        self.rate
+    }
 
     /// Nearest sample to an instant of the file's clock.
-    fn samples(&self, t: Time) -> i64 { ((t - self.origin).0 as i128 * self.rate as i128 + TICKS_PER_SECOND as i128 / 2).div_euclid(TICKS_PER_SECOND as i128) as i64 }
+    fn samples(&self, t: Time) -> i64 {
+        ((t - self.origin).0 as i128 * self.rate as i128 + TICKS_PER_SECOND as i128 / 2)
+            .div_euclid(TICKS_PER_SECOND as i128) as i64
+    }
 
     fn rewind(&mut self) -> Result<()> {
         if self.packets.is_none() {
@@ -158,25 +177,47 @@ impl AudioReader {
                 Ok(Step::End) => return Ok(false),
                 Ok(Step::NeedsInput) => {}
                 Err(e) if errors > 1000 => return Err(e.into()),
-                Err(_) => { errors += 1; continue; }
+                Err(_) => {
+                    errors += 1;
+                    continue;
+                }
             }
-            if run.ended { return Ok(false); }
+            if run.ended {
+                return Ok(false);
+            }
             let given = loop {
                 let found = match &self.packets {
                     Some(all) => {
                         run.at += 1;
-                        match all.get(run.at - 1) { Some(x) => { p = x.share()?; true } None => false }
+                        match all.get(run.at - 1) {
+                            Some(x) => {
+                                p = x.share()?;
+                                true
+                            }
+                            None => false,
+                        }
                     }
                     None => self.input.read(&mut p)?,
                 };
-                if !found { break false; }
-                if p.stream_index as usize != self.stream { continue; }
-                if run.from == i64::MIN { break true; }
+                if !found {
+                    break false;
+                }
+                if p.stream_index as usize != self.stream {
+                    continue;
+                }
+                if run.from == i64::MIN {
+                    break true;
+                }
                 let end = p.pts().map(|t| self.samples(av::to_time(t + p.duration.max(1), self.time_base)));
-                if end.is_none_or(|e| e > run.from) { break true; }
+                if end.is_none_or(|e| e > run.from) {
+                    break true;
+                }
             };
             if given {
-                if let Err(e) = run.codec.send_packet(Some(&p)) { errors += 1; log::debug!("sonido dañado: {e}"); }
+                if let Err(e) = run.codec.send_packet(Some(&p)) {
+                    errors += 1;
+                    log::debug!("sonido dañado: {e}");
+                }
             } else {
                 run.ended = true;
                 run.codec.send_packet(None)?;
@@ -186,20 +227,29 @@ impl AudioReader {
 
     /// Next block of stereo samples with its position.
     fn block(&mut self, run: &mut Run, frame: &mut Frame) -> Result<Option<Block>> {
-        if let Some(b) = run.rest.take() { return Ok(Some(b)); }
+        if let Some(b) = run.rest.take() {
+            return Ok(Some(b));
+        }
         let told = loop {
-            if !self.pull(run, frame)? { return Ok(None); }
+            if !self.pull(run, frame)? {
+                return Ok(None);
+            }
             let told = frame.time().map(|t| self.samples(av::to_time(t, self.time_base)));
             // After a jump some containers take a few packets to say where they are. Those cannot be placed.
-            if told.is_some() || run.next.is_some() || run.from == i64::MIN { break told; }
+            if told.is_some() || run.next.is_some() || run.from == i64::MIN {
+                break told;
+            }
         };
         let n = frame.nb_samples as i64;
         let at = match (told, run.next) {
             (Some(t), _) if self.exact => t,
             (Some(t), next) => {
-                let slack = (self.rate as i64 * self.time_base.num as i64 * 11 / 10) / self.time_base.den.max(1) as i64 + 1;
+                let slack = (self.rate as i64 * self.time_base.num as i64 * 11 / 10)
+                    / self.time_base.den.max(1) as i64
+                    + 1;
                 let near = |x: i64| (x - t).abs() <= slack;
-                let on_grid = self.grid.map(|(a, s)| a + (t - a + s / 2).div_euclid(s) * s).filter(|x| near(*x));
+                let on_grid =
+                    self.grid.map(|(a, s)| a + (t - a + s / 2).div_euclid(s) * s).filter(|x| near(*x));
                 on_grid.or(next.filter(|x| near(*x))).unwrap_or(t)
             }
             (None, next) => next.unwrap_or(self.first),
@@ -211,12 +261,16 @@ impl AudioReader {
     /// Samples `k * CHUNK ..` of the file. Shorter, or empty, at the end.
     fn chunk(&mut self, k: i64) -> Result<Arc<Vec<f32>>> {
         if let Some(i) = self.chunks.iter().position(|c| c.0 == k) {
-            if let Some(c) = self.chunks.remove(i) { self.chunks.push_front(c); }
+            if let Some(c) = self.chunks.remove(i) {
+                self.chunks.push_front(c);
+            }
             return Ok(self.chunks[0].1.clone());
         }
         let (from, to) = (k * CHUNK, (k + 1) * CHUNK);
         let outside = to <= self.first || self.end.is_some_and(|e| from >= e);
-        if outside { return Ok(Arc::default()); }
+        if outside {
+            return Ok(Arc::default());
+        }
         let data = Arc::new(self.decode(from, to)?);
         self.chunks.push_front((k, data.clone()));
         self.chunks.truncate(KEPT_CHUNKS);
@@ -227,15 +281,35 @@ impl AudioReader {
         let mut frame = Frame::new()?;
         let mut back = self.preroll;
         loop {
-            let (mut run, whole) = match self.run.take().filter(|r| r.next == Some(from) || r.rest.as_ref().is_some_and(|b| b.0 <= from && from <= b.0 + b.1.len() as i64 / 2)) {
+            let (mut run, whole) = match self.run.take().filter(|r| {
+                r.next == Some(from)
+                    || r.rest.as_ref().is_some_and(|b| b.0 <= from && from <= b.0 + b.1.len() as i64 / 2)
+            }) {
                 Some(r) => (r, true),
                 None => {
                     let begin = from - back;
                     let whole = begin <= self.first + self.preroll;
                     let mut run = self.begin(if whole { i64::MIN } else { begin })?;
                     if let Some(all) = &self.packets {
-                        if !whole { run.at = all.partition_point(|p| p.pts().is_some_and(|t| self.samples(av::to_time(t + p.duration.max(1), self.time_base)) <= begin)); }
-                    } else if whole || self.input.seek(self.stream, av::from_time(Time::from_samples(begin, self.rate) + self.origin, self.time_base)).is_err() {
+                        if !whole {
+                            run.at = all.partition_point(|p| {
+                                p.pts().is_some_and(|t| {
+                                    self.samples(av::to_time(t + p.duration.max(1), self.time_base)) <= begin
+                                })
+                            });
+                        }
+                    } else if whole
+                        || self
+                            .input
+                            .seek(
+                                self.stream,
+                                av::from_time(
+                                    Time::from_samples(begin, self.rate) + self.origin,
+                                    self.time_base,
+                                ),
+                            )
+                            .is_err()
+                    {
                         self.rewind()?;
                     }
                     (run, whole)
@@ -245,22 +319,41 @@ impl AudioReader {
             let (mut late, mut first) = (false, true);
             loop {
                 let Some((at, data)) = self.block(&mut run, &mut frame)? else {
-                    if first && !whole { late = true; break; }
+                    if first && !whole {
+                        late = true;
+                        break;
+                    }
                     let e = run.next.unwrap_or(self.first).max(self.first);
                     self.end = Some(e);
                     out.truncate((e - from).clamp(0, to - from) as usize * 2);
                     break;
                 };
                 // The jump fell too far ahead: there is sound missing at the beginning.
-                if first && !whole && at > from { late = true; break; }
+                if first && !whole && at > from {
+                    late = true;
+                    break;
+                }
                 first = false;
                 let end = at + data.len() as i64 / 2;
                 let (a, b) = (at.max(from), end.min(to));
-                if a < b { out[(a - from) as usize * 2..(b - from) as usize * 2].copy_from_slice(&data[(a - at) as usize * 2..(b - at) as usize * 2]); }
-                if end >= to { if end > to { run.rest = Some((at, data)); } break; }
+                if a < b {
+                    out[(a - from) as usize * 2..(b - from) as usize * 2]
+                        .copy_from_slice(&data[(a - at) as usize * 2..(b - at) as usize * 2]);
+                }
+                if end >= to {
+                    if end > to {
+                        run.rest = Some((at, data));
+                    }
+                    break;
+                }
             }
-            if late { back *= 4; continue; }
-            if !self.exact && self.grid.is_none() && self.end.is_none() { self.run = Some(run); }
+            if late {
+                back *= 4;
+                continue;
+            }
+            if !self.exact && self.grid.is_none() && self.end.is_none() {
+                self.run = Some(run);
+            }
             return Ok(out);
         }
     }
@@ -269,7 +362,9 @@ impl AudioReader {
     /// file is silence.
     pub fn read(&mut self, start: i64, rate: u32, out: &mut [f32]) -> Result<()> {
         out.fill(0.0);
-        if rate == self.rate { return self.copy(start, out); }
+        if rate == self.rate {
+            return self.copy(start, out);
+        }
         anyhow::ensure!(rate > 0, "la frecuencia de muestreo no es válida");
         let kernel = match self.kernels.iter().find(|k| k.rates == (self.rate, rate)) {
             Some(k) => k.clone(),
@@ -280,7 +375,9 @@ impl AudioReader {
             }
         };
         let n = out.len() as i64 / 2;
-        if n == 0 { return Ok(()); }
+        if n == 0 {
+            return Ok(());
+        }
         let (a, b) = (kernel.place(start).0 - kernel.half + 1, kernel.place(start + n - 1).0 + kernel.half);
         let mut source = vec![0.0; (b - a + 1) as usize * 2];
         self.copy(a, &mut source)?;
@@ -302,7 +399,9 @@ impl AudioReader {
             let (base, next) = (k * CHUNK, ((k + 1) * CHUNK).min(end));
             let c = self.chunk(k)?;
             let (a, b) = ((at - base) as usize * 2, ((next - base) as usize * 2).min(c.len()));
-            if a < b { out[(at - start) as usize * 2..][..b - a].copy_from_slice(&c[a..b]); }
+            if a < b {
+                out[(at - start) as usize * 2..][..b - a].copy_from_slice(&c[a..b]);
+            }
             at = next;
         }
         Ok(())
@@ -311,10 +410,14 @@ impl AudioReader {
     /// Walks the whole file from instant zero, giving it in pieces of stereo samples. Nothing is remembered.
     pub(crate) fn each(&mut self, f: &mut dyn FnMut(&[f32])) -> Result<()> {
         for k in 0.. {
-            if self.end.is_some_and(|e| k * CHUNK >= e) { break; }
+            if self.end.is_some_and(|e| k * CHUNK >= e) {
+                break;
+            }
             let c = self.decode(k * CHUNK, (k + 1) * CHUNK)?;
             f(&c);
-            if c.len() < CHUNK as usize * 2 { break; }
+            if c.len() < CHUNK as usize * 2 {
+                break;
+            }
         }
         Ok(())
     }
@@ -332,10 +435,25 @@ fn weights(ch: &[AVChannel]) -> Vec<[f32; 2]> {
                 AVChannel::FRONT_LEFT => [1.0, 0.0],
                 AVChannel::FRONT_RIGHT => [0.0, 1.0],
                 AVChannel::FRONT_CENTER => [H, H],
-                AVChannel::BACK_CENTER | AVChannel::TOP_CENTER | AVChannel::TOP_BACK_CENTER | AVChannel::TOP_FRONT_CENTER => [0.5, 0.5],
+                AVChannel::BACK_CENTER
+                | AVChannel::TOP_CENTER
+                | AVChannel::TOP_BACK_CENTER
+                | AVChannel::TOP_FRONT_CENTER => [0.5, 0.5],
                 AVChannel::LOW_FREQUENCY | AVChannel::LOW_FREQUENCY_2 => [0.0, 0.0],
-                AVChannel::BACK_LEFT | AVChannel::SIDE_LEFT | AVChannel::FRONT_LEFT_OF_CENTER | AVChannel::TOP_FRONT_LEFT | AVChannel::TOP_BACK_LEFT | AVChannel::TOP_SIDE_LEFT | AVChannel::WIDE_LEFT => [H, 0.0],
-                AVChannel::BACK_RIGHT | AVChannel::SIDE_RIGHT | AVChannel::FRONT_RIGHT_OF_CENTER | AVChannel::TOP_FRONT_RIGHT | AVChannel::TOP_BACK_RIGHT | AVChannel::TOP_SIDE_RIGHT | AVChannel::WIDE_RIGHT => [0.0, H],
+                AVChannel::BACK_LEFT
+                | AVChannel::SIDE_LEFT
+                | AVChannel::FRONT_LEFT_OF_CENTER
+                | AVChannel::TOP_FRONT_LEFT
+                | AVChannel::TOP_BACK_LEFT
+                | AVChannel::TOP_SIDE_LEFT
+                | AVChannel::WIDE_LEFT => [H, 0.0],
+                AVChannel::BACK_RIGHT
+                | AVChannel::SIDE_RIGHT
+                | AVChannel::FRONT_RIGHT_OF_CENTER
+                | AVChannel::TOP_FRONT_RIGHT
+                | AVChannel::TOP_BACK_RIGHT
+                | AVChannel::TOP_SIDE_RIGHT
+                | AVChannel::WIDE_RIGHT => [0.0, H],
                 _ => [0.0, 0.0],
             })
             .collect(),
@@ -353,21 +471,35 @@ fn stereo(f: &Frame) -> Vec<f32> {
         x => (x.0, false),
     };
     for (c, w) in w.iter().enumerate() {
-        let (data, skip, step) = if planar { (f.sound_plane(c), 0, 1) } else { (f.sound_plane(0), c, w_len(f)) };
+        let (data, skip, step) =
+            if planar { (f.sound_plane(c), 0, 1) } else { (f.sound_plane(0), c, w_len(f)) };
         match base {
             0 => add(&mut out, *w, data, skip, step, |b: [u8; 1]| (b[0] as f32 - 128.0) / 128.0),
             1 => add(&mut out, *w, data, skip, step, |b| i16::from_ne_bytes(b) as f32 / 32768.0),
-            2 => add(&mut out, *w, data, skip, step, |b| (i32::from_ne_bytes(b) as f64 / 2147483648.0) as f32),
+            2 => {
+                add(&mut out, *w, data, skip, step, |b| (i32::from_ne_bytes(b) as f64 / 2147483648.0) as f32)
+            }
             3 => add(&mut out, *w, data, skip, step, f32::from_ne_bytes),
             4 => add(&mut out, *w, data, skip, step, |b| f64::from_ne_bytes(b) as f32),
-            10 => add(&mut out, *w, data, skip, step, |b| (i64::from_ne_bytes(b) as f64 / 9223372036854775808.0) as f32),
+            10 => add(&mut out, *w, data, skip, step, |b| {
+                (i64::from_ne_bytes(b) as f64 / 9223372036854775808.0) as f32
+            }),
             _ => {}
         }
     }
     out
 }
-fn w_len(f: &Frame) -> usize { f.ch_layout.nb_channels.max(1) as usize }
-fn add<const N: usize>(out: &mut [f32], w: [f32; 2], data: &[u8], skip: usize, step: usize, get: impl Fn([u8; N]) -> f32) {
+fn w_len(f: &Frame) -> usize {
+    f.ch_layout.nb_channels.max(1) as usize
+}
+fn add<const N: usize>(
+    out: &mut [f32],
+    w: [f32; 2],
+    data: &[u8],
+    skip: usize,
+    step: usize,
+    get: impl Fn([u8; N]) -> f32,
+) {
     let samples = data.as_chunks::<N>().0;
     for (o, s) in out.as_chunks_mut::<2>().0.iter_mut().zip(samples.iter().skip(skip).step_by(step)) {
         let v = get(*s);
@@ -379,16 +511,34 @@ fn add<const N: usize>(out: &mut [f32], w: [f32; 2], data: &[u8], skip: usize, s
 }
 
 /// Windowed sinc for an exact ratio of rates. Each output sample depends only on its own position, so there is no state.
-struct Kernel { rates: (u32, u32), up: i64, down: i64, half: i64, taps: Vec<f32> }
+struct Kernel {
+    rates: (u32, u32),
+    up: i64,
+    down: i64,
+    half: i64,
+    taps: Vec<f32>,
+}
 impl Kernel {
     fn new(from: u32, to: u32) -> Self {
-        let gcd = |mut a: u32, mut b: u32| { while b > 0 { (a, b) = (b, a % b); } a.max(1) };
+        let gcd = |mut a: u32, mut b: u32| {
+            while b > 0 {
+                (a, b) = (b, a % b);
+            }
+            a.max(1)
+        };
         let g = gcd(from, to);
         let (up, down) = ((to / g) as i64, (from / g) as i64);
         // Cut just below the lower of both limits. When lowering the rate the filter has to be longer.
         let ratio = (to as f64 / from as f64).min(1.0);
         let (cut, half) = (0.955 * ratio, (64.0 / ratio).ceil() as i64);
-        let bessel = |x: f64| { let (mut s, mut t) = (1.0, 1.0); for k in 1..40 { t *= (x / 2.0 / k as f64).powi(2); s += t; } s };
+        let bessel = |x: f64| {
+            let (mut s, mut t) = (1.0, 1.0);
+            for k in 1..40 {
+                t *= (x / 2.0 / k as f64).powi(2);
+                s += t;
+            }
+            s
+        };
         let edge = bessel(9.0);
         let mut taps = Vec::with_capacity((up * half * 2) as usize);
         for p in 0..up {
@@ -407,7 +557,9 @@ impl Kernel {
         Self { rates: (from, to), up, down, half, taps }
     }
     /// Source sample before an output one, and which row of taps it needs.
-    fn place(&self, n: i64) -> (i64, usize) { ((n * self.down).div_euclid(self.up), (n * self.down).rem_euclid(self.up) as usize) }
+    fn place(&self, n: i64) -> (i64, usize) {
+        ((n * self.down).div_euclid(self.up), (n * self.down).rem_euclid(self.up) as usize)
+    }
 }
 
 /// Filters both channels. Eight sums at once, so that the compiler can use wide registers.
@@ -420,32 +572,55 @@ fn dot(taps: &[f32], stereo: &[f32]) -> [f32; 2] {
         }
     }
     let done = taps.len() / 4 * 4;
-    for (i, t) in taps.iter().enumerate().skip(done) { l[0] += t * stereo[i * 2]; r[0] += t * stereo[i * 2 + 1]; }
+    for (i, t) in taps.iter().enumerate().skip(done) {
+        l[0] += t * stereo[i * 2];
+        r[0] += t * stereo[i * 2 + 1];
+    }
     [l.iter().sum(), r.iter().sum()]
 }
 
 #[derive(Default)]
-struct Shared { media: Mutex<Arc<HashMap<MediaId, PathBuf>>>, failed: Mutex<HashSet<PathBuf>>, errors: Mutex<Vec<(MediaId, String)>> }
+struct Shared {
+    media: Mutex<Arc<HashMap<MediaId, PathBuf>>>,
+    failed: Mutex<HashSet<PathBuf>>,
+    errors: Mutex<Vec<(MediaId, String)>>,
+}
 
 /// Sound of all the media of a project. Reading decodes on the spot, so it belongs in a mixing thread.
 ///
 /// A clone shares the list of media but has its own open files: one for playback, another for export, one to control both.
 #[derive(Default)]
-pub struct AudioServer { shared: Arc<Shared>, readers: HashMap<PathBuf, (AudioReader, u64)>, clock: u64 }
-impl Clone for AudioServer { fn clone(&self) -> Self { Self { shared: self.shared.clone(), ..Self::default() } } }
+pub struct AudioServer {
+    shared: Arc<Shared>,
+    readers: HashMap<PathBuf, (AudioReader, u64)>,
+    clock: u64,
+}
+impl Clone for AudioServer {
+    fn clone(&self) -> Self {
+        Self { shared: self.shared.clone(), ..Self::default() }
+    }
+}
 
 impl AudioServer {
     /// A server with no files yet.
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
     /// Files that can be asked for. Never waits for a reading in progress.
     pub fn set_media(&self, items: &[MediaItem]) {
-        let map: HashMap<_, _> = items.iter().filter(|m| m.info.has_audio && matches!(m.kind, MediaKind::Video | MediaKind::Audio)).map(|m| (m.id, m.path.clone())).collect();
+        let map: HashMap<_, _> = items
+            .iter()
+            .filter(|m| m.info.has_audio && matches!(m.kind, MediaKind::Video | MediaKind::Audio))
+            .map(|m| (m.id, m.path.clone()))
+            .collect();
         // A file that left the list and came back deserves another try.
         self.shared.failed.lock().retain(|p| map.values().any(|x| x == p));
         *self.shared.media.lock() = Arc::new(map);
     }
     /// Problems found since the last call. Each file is reported once.
-    pub fn take_errors(&self) -> Vec<(MediaId, String)> { std::mem::take(&mut self.shared.errors.lock()) }
+    pub fn take_errors(&self) -> Vec<(MediaId, String)> {
+        std::mem::take(&mut self.shared.errors.lock())
+    }
 
     fn try_read(&mut self, path: &Path, start: i64, rate: u32, out: &mut [f32]) -> Result<()> {
         self.clock += 1;
@@ -468,13 +643,17 @@ impl AudioSource for AudioServer {
         out.fill(0.0);
         let list = self.shared.media.lock().clone();
         let Some(path) = list.get(&media) else { return false };
-        if self.shared.failed.lock().contains(path) { return false; }
+        if self.shared.failed.lock().contains(path) {
+            return false;
+        }
         match self.try_read(path, start, rate, out) {
             Ok(()) => true,
             Err(e) => {
                 out.fill(0.0);
                 self.readers.remove(path);
-                if self.shared.failed.lock().insert(path.clone()) { self.shared.errors.lock().push((media, format!("{e:#}"))); }
+                if self.shared.failed.lock().insert(path.clone()) {
+                    self.shared.errors.lock().push((media, format!("{e:#}")));
+                }
                 false
             }
         }
@@ -486,14 +665,22 @@ mod tests {
     use super::*;
     #[test]
     fn resampling_keeps_tones_and_removes_what_does_not_fit() {
-        for (from, to, hz, want) in [(44_100, 48_000, 1_000.0, 1.0), (44_100, 48_000, 18_000.0, 1.0), (48_000, 44_100, 23_500.0, 0.0), (8_000, 48_000, 3_000.0, 1.0), (96_000, 48_000, 10_000.0, 1.0), (96_000, 48_000, 30_000.0, 0.0)] {
+        for (from, to, hz, want) in [
+            (44_100, 48_000, 1_000.0, 1.0),
+            (44_100, 48_000, 18_000.0, 1.0),
+            (48_000, 44_100, 23_500.0, 0.0),
+            (8_000, 48_000, 3_000.0, 1.0),
+            (96_000, 48_000, 10_000.0, 1.0),
+            (96_000, 48_000, 30_000.0, 0.0),
+        ] {
             let k = Kernel::new(from, to);
             let tone = |n: i64, r: u32| (std::f64::consts::TAU * hz * n as f64 / r as f64).sin() as f32;
             let mut worst = 0.0f32;
             for n in 5000..5400 {
                 let (base, phase) = k.place(n);
                 let taps = k.half as usize * 2;
-                let src: Vec<f32> = (base - k.half + 1..=base + k.half).flat_map(|i| [tone(i, from), 0.5]).collect();
+                let src: Vec<f32> =
+                    (base - k.half + 1..=base + k.half).flat_map(|i| [tone(i, from), 0.5]).collect();
                 let [l, r] = dot(&k.taps[phase * taps..][..taps], &src);
                 worst = worst.max((l - want * tone(n, to)).abs());
                 assert!((r - 0.5).abs() < 1e-5);

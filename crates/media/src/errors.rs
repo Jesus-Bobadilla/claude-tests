@@ -7,10 +7,16 @@ use std::{fmt, io, path::Path};
 pub struct AvError(pub i32);
 
 impl AvError {
-    fn system(self) -> io::Error { io::Error::from_raw_os_error(-self.0) }
-    pub fn is_eof(self) -> bool { self.0 == ffi::AVERROR_EOF }
+    fn system(self) -> io::Error {
+        io::Error::from_raw_os_error(-self.0)
+    }
+    pub fn is_eof(self) -> bool {
+        self.0 == ffi::AVERROR_EOF
+    }
     /// "Give or take something first", not a failure.
-    pub fn is_again(self) -> bool { self.0 > -200 && self.system().kind() == io::ErrorKind::WouldBlock }
+    pub fn is_again(self) -> bool {
+        self.0 > -200 && self.system().kind() == io::ErrorKind::WouldBlock
+    }
 }
 impl fmt::Display for AvError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -42,4 +48,6 @@ impl fmt::Display for AvError {
 impl std::error::Error for AvError {}
 
 /// File name between quotes, for messages.
-pub fn quoted(path: &Path) -> String { format!("«{}»", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy()) }
+pub fn quoted(path: &Path) -> String {
+    format!("«{}»", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy())
+}

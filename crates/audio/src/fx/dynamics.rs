@@ -5,7 +5,9 @@ use std::collections::VecDeque;
 
 /// Peak level that rises at once and falls slowly enough not to follow the wave itself. Left and right linked.
 #[derive(Default)]
-struct Detector { level: f32 }
+struct Detector {
+    level: f32,
+}
 impl Detector {
     fn next(&mut self, f: Frame, fall: f32) -> f32 {
         self.level = f[0].abs().max(f[1].abs()).max(self.level * fall);
@@ -26,13 +28,33 @@ pub(crate) fn reduction(x: f32, threshold: f32, ratio: f32, knee: f32) -> f32 {
     }
 }
 
-pub(crate) struct Compressor { rate: u32, decay: f32, det: Detector, gr: f32, smooth: [Smooth; 4], /// dB removed, for the meter.
-    pub shown: f32 }
+pub(crate) struct Compressor {
+    rate: u32,
+    decay: f32,
+    det: Detector,
+    gr: f32,
+    smooth: [Smooth; 4],
+    /// dB removed, for the meter.
+    pub shown: f32,
+}
 impl Compressor {
-    pub fn new(rate: u32) -> Self { Self { rate, decay: block_decay(rate, 0.012), det: Detector::default(), gr: 0.0, smooth: Default::default(), shown: 0.0 } }
-    pub fn reset(&mut self) { *self = Self::new(self.rate); }
+    pub fn new(rate: u32) -> Self {
+        Self {
+            rate,
+            decay: block_decay(rate, 0.012),
+            det: Detector::default(),
+            gr: 0.0,
+            smooth: Default::default(),
+            shown: 0.0,
+        }
+    }
+    pub fn reset(&mut self) {
+        *self = Self::new(self.rate);
+    }
     pub fn process(&mut self, x: &mut Block, key: Option<&Block>, p: &Params) {
-        let s: [(f32, f32); 4] = std::array::from_fn(|i| self.smooth[i].next(p.float(["threshold", "ratio", "knee", "makeup"][i]), self.decay));
+        let s: [(f32, f32); 4] = std::array::from_fn(|i| {
+            self.smooth[i].next(p.float(["threshold", "ratio", "knee", "makeup"][i]), self.decay)
+        });
         let (attack, release) = (pole(p.float("attack").1, self.rate), pole(p.float("release").1, self.rate));
         let fall = pole((p.float("release").1 * 0.5).clamp(2.0, 8.0), self.rate);
         let quiet = db_to_gain(s[0].0.min(s[0].1) - s[2].0.max(s[2].1) / 2.0);
@@ -44,7 +66,9 @@ impl Compressor {
             let want = if level > quiet { reduction(gain_to_db(level), thr, ratio, knee) } else { 0.0 };
             let c = if want > self.gr { attack } else { release };
             self.gr = want + (self.gr - want) * c;
-            if self.gr < 1e-5 { self.gr = 0.0; }
+            if self.gr < 1e-5 {
+                self.gr = 0.0;
+            }
             self.shown = self.shown.max(self.gr);
             let g = db_to_gain(makeup - self.gr);
             x[i][0] *= g;
@@ -57,10 +81,22 @@ impl Compressor {
 /// Distance in dB between opening and closing, so that a level sitting on the threshold does not chatter.
 const HYSTERESIS: f32 = 3.0;
 
-pub(crate) struct Gate { rate: u32, det: Detector, gain: f32, hold: f32, open: bool, started: bool, pub shown: f32 }
+pub(crate) struct Gate {
+    rate: u32,
+    det: Detector,
+    gain: f32,
+    hold: f32,
+    open: bool,
+    started: bool,
+    pub shown: f32,
+}
 impl Gate {
-    pub fn new(rate: u32) -> Self { Self { rate, det: Detector::default(), gain: 1.0, hold: 0.0, open: false, started: false, shown: 0.0 } }
-    pub fn reset(&mut self) { *self = Self::new(self.rate); }
+    pub fn new(rate: u32) -> Self {
+        Self { rate, det: Detector::default(), gain: 1.0, hold: 0.0, open: false, started: false, shown: 0.0 }
+    }
+    pub fn reset(&mut self) {
+        *self = Self::new(self.rate);
+    }
     pub fn process(&mut self, x: &mut Block, p: &Params) {
         let (thr, range) = (p.float("threshold").1, p.float("range").1);
         let (on, off) = (db_to_gain(thr), db_to_gain(thr - HYSTERESIS));
@@ -68,20 +104,36 @@ impl Gate {
         let (attack, release) = (pole(p.float("attack").1, self.rate), pole(p.float("release").1, self.rate));
         let hold = p.float("hold").1 * 0.001 * self.rate as f32;
         let fall = pole(8.0, self.rate);
-        if !self.started { self.started = true; self.gain = closed; }
+        if !self.started {
+            self.started = true;
+            self.gain = closed;
+        }
         self.shown = 0.0;
         for f in x.iter_mut() {
             let level = self.det.next(*f, fall);
-            if level >= on { self.open = true; self.hold = hold; } else if self.open && level < off {
-                if self.hold > 0.0 { self.hold -= 1.0; } else { self.open = false; }
-            } else if self.open { self.hold = hold; }
+            if level >= on {
+                self.open = true;
+                self.hold = hold;
+            } else if self.open && level < off {
+                if self.hold > 0.0 {
+                    self.hold -= 1.0;
+                } else {
+                    self.open = false;
+                }
+            } else if self.open {
+                self.hold = hold;
+            }
             if self.open {
                 self.gain = 1.0 + (self.gain - 1.0) * attack;
-                if self.gain > 0.99999 { self.gain = 1.0; }
+                if self.gain > 0.99999 {
+                    self.gain = 1.0;
+                }
             } else {
                 // Falls evenly in dB.
                 self.gain = (self.gain * release).max(closed);
-                if self.gain < 1e-6 { self.gain = closed; }
+                if self.gain < 1e-6 {
+                    self.gain = closed;
+                }
             }
             self.shown = self.shown.max(-gain_to_db(self.gain.max(1e-5)));
             f[0] *= self.gain;
@@ -135,13 +187,28 @@ impl Limiter {
         let n1 = look / 2 + 1;
         let n2 = look + 2 - n1;
         let b = |n: usize| (VecDeque::from(vec![1.0; n]), n as f64);
-        Self { rate, decay: block_decay(rate, 0.012), latency, look, line: VecDeque::from(vec![[0.0; 2]; latency]), mins: VecDeque::new(), now: 0, held: 1.0, boxes: [b(n1), b(n2)], smooth: Default::default(), shown: 0.0 }
+        Self {
+            rate,
+            decay: block_decay(rate, 0.012),
+            latency,
+            look,
+            line: VecDeque::from(vec![[0.0; 2]; latency]),
+            mins: VecDeque::new(),
+            now: 0,
+            held: 1.0,
+            boxes: [b(n1), b(n2)],
+            smooth: Default::default(),
+            shown: 0.0,
+        }
     }
-    pub fn reset(&mut self) { *self = Self::new(self.rate); }
+    pub fn reset(&mut self) {
+        *self = Self::new(self.rate);
+    }
     pub fn process(&mut self, x: &mut Block, p: &Params) {
         let ceil = self.smooth[0].next(p.float("ceiling"), self.decay);
         let gain = self.smooth[1].next(p.float("gain"), self.decay);
-        let (ceil, gain) = ((db_to_gain(ceil.0), db_to_gain(ceil.1)), (db_to_gain(gain.0), db_to_gain(gain.1)));
+        let (ceil, gain) =
+            ((db_to_gain(ceil.0), db_to_gain(ceil.1)), (db_to_gain(gain.0), db_to_gain(gain.1)));
         let back = 1.0 - pole(p.float("release").1, self.rate);
         let taps = between();
         self.shown = 0.0;
@@ -156,14 +223,22 @@ impl Limiter {
             if peak > c * 0.5 {
                 for t in taps {
                     let (mut l, mut r) = (0.0, 0.0);
-                    for (j, w) in t.iter().enumerate() { let f = self.line[n - 2 * TP + j]; l += f[0] * w; r += f[1] * w; }
+                    for (j, w) in t.iter().enumerate() {
+                        let f = self.line[n - 2 * TP + j];
+                        l += f[0] * w;
+                        r += f[1] * w;
+                    }
                     peak = peak.max(l.abs()).max(r.abs());
                 }
             }
             let need = if peak > c { c / peak } else { 1.0 };
-            while self.mins.back().is_some_and(|m| m.1 >= need) { self.mins.pop_back(); }
+            while self.mins.back().is_some_and(|m| m.1 >= need) {
+                self.mins.pop_back();
+            }
             self.mins.push_back((self.now, need));
-            while self.mins.front().is_some_and(|m| m.0 + (self.look as u64) < self.now) { self.mins.pop_front(); }
+            while self.mins.front().is_some_and(|m| m.0 + (self.look as u64) < self.now) {
+                self.mins.pop_front();
+            }
             self.now += 1;
             let low = self.mins.front().map_or(1.0, |m| m.1);
             self.held = (self.held + (1.0 - self.held) * back).min(low);
@@ -179,9 +254,15 @@ impl Limiter {
             // The clamp only removes rounding errors, and what a ceiling that has just been lowered did not foresee.
             *out = [(f[0] * v).clamp(-c, c), (f[1] * v).clamp(-c, c)];
         }
-        if self.held > 0.999_999 { self.held = 1.0; }
+        if self.held > 0.999_999 {
+            self.held = 1.0;
+        }
     }
-    pub fn delay(&self) -> usize { self.latency }
+    pub fn delay(&self) -> usize {
+        self.latency
+    }
 }
 /// Blocks needed to hold a time. Latencies are whole blocks so that every stage stays on the same grid.
-pub(crate) fn latency_blocks(secs: f32, rate: u32) -> usize { ((secs * rate as f32) / Q as f32).ceil().max(1.0) as usize }
+pub(crate) fn latency_blocks(secs: f32, rate: u32) -> usize {
+    ((secs * rate as f32) / Q as f32).ceil().max(1.0) as usize
+}

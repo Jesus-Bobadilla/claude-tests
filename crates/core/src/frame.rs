@@ -3,13 +3,28 @@ use crate::{ids::MediaId, time::Time};
 use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum ColorMatrix { Bt601, Bt709, Bt2020 }
+pub enum ColorMatrix {
+    Bt601,
+    Bt709,
+    Bt2020,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Transfer { Srgb, Bt709, Linear, Pq, Hlg }
+pub enum Transfer {
+    Srgb,
+    Bt709,
+    Linear,
+    Pq,
+    Hlg,
+}
 
 /// One plane of samples. `stride` is in bytes.
 #[derive(Clone, Debug)]
-pub struct Plane { pub data: Vec<u8>, pub stride: usize, pub width: u32, pub height: u32 }
+pub struct Plane {
+    pub data: Vec<u8>,
+    pub stride: usize,
+    pub width: u32,
+    pub height: u32,
+}
 
 #[derive(Clone, Debug)]
 pub enum Pixels {

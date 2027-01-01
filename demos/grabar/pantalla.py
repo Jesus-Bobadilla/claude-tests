@@ -39,10 +39,12 @@ class Screen:
         for _ in range(120):
             time.sleep(0.5)
             if subprocess.run(["xdotool", "windowfocus", self.win], env=self.env, capture_output=True).returncode == 0: break
+        self.x_keyboard()
         while self._dark(): time.sleep(0.5)
         time.sleep(2)
         self.pos = (W * 0.6, H * 0.55); self._put(*self.pos)
 
+    def x_keyboard(self): subprocess.run(["setxkbmap", "es"], env=self.env, check=False)
     def _dark(self):
         """Nothing was drawn yet."""
         raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "x11grab", "-video_size", f"{W}x{H}", "-i", self.env["DISPLAY"], "-frames:v", "1", "-vf", "scale=64:36,format=gray", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout

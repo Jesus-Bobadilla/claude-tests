@@ -24,17 +24,48 @@ const KEEP_BYTES: usize = 256 << 20;
 
 /// Rate of a track. Usual rates measured with small errors (phones, millisecond containers) become exact.
 pub(crate) fn frame_rate(s: Stream) -> FrameRate {
-    let ok = |r: av::AVRational| r.num > 0 && r.den > 0 && (0.01..1000.0).contains(&(r.num as f64 / r.den as f64));
+    let ok =
+        |r: av::AVRational| r.num > 0 && r.den > 0 && (0.01..1000.0).contains(&(r.num as f64 / r.den as f64));
     let (avg, base) = (s.0.avg_frame_rate, s.0.r_frame_rate);
-    let r = if ok(avg) { avg } else if ok(base) { base } else { return FrameRate::default() };
+    let r = if ok(avg) {
+        avg
+    } else if ok(base) {
+        base
+    } else {
+        return FrameRate::default();
+    };
     let v = r.num as f64 / r.den as f64;
-    let usual = [FrameRate::FPS_23_976, FrameRate::FPS_24, FrameRate::FPS_25, FrameRate::FPS_29_97, FrameRate::FPS_30, FrameRate { num: 48, den: 1 }, FrameRate { num: 50, den: 1 }, FrameRate::FPS_59_94, FrameRate::FPS_60, FrameRate { num: 120_000, den: 1001 }, FrameRate { num: 120, den: 1 }];
-    let near = usual.into_iter().min_by(|a, b| (a.as_f64() - v).abs().total_cmp(&(b.as_f64() - v).abs())).unwrap_or_default();
-    if (near.as_f64() - v).abs() / v < 0.0007 { return near; }
-    if r.num < 1_000_000 { FrameRate { num: r.num as u32, den: r.den as u32 } } else { FrameRate::from_f64(v) }
+    let usual = [
+        FrameRate::FPS_23_976,
+        FrameRate::FPS_24,
+        FrameRate::FPS_25,
+        FrameRate::FPS_29_97,
+        FrameRate::FPS_30,
+        FrameRate { num: 48, den: 1 },
+        FrameRate { num: 50, den: 1 },
+        FrameRate::FPS_59_94,
+        FrameRate::FPS_60,
+        FrameRate { num: 120_000, den: 1001 },
+        FrameRate { num: 120, den: 1 },
+    ];
+    let near = usual
+        .into_iter()
+        .min_by(|a, b| (a.as_f64() - v).abs().total_cmp(&(b.as_f64() - v).abs()))
+        .unwrap_or_default();
+    if (near.as_f64() - v).abs() / v < 0.0007 {
+        return near;
+    }
+    if r.num < 1_000_000 {
+        FrameRate { num: r.num as u32, den: r.den as u32 }
+    } else {
+        FrameRate::from_f64(v)
+    }
 }
 
-struct Decoded { frame: Frame, pts: Time }
+struct Decoded {
+    frame: Frame,
+    pts: Time,
+}
 
 /// Reads the frames of a video at any instant.
 pub struct VideoReader {
@@ -72,7 +103,9 @@ pub(crate) type Sink<'a> = &'a mut dyn FnMut(Option<(&Arc<VideoFrame>, Time)>) -
 
 impl VideoReader {
     /// Opens the main video track and decodes its first frame.
-    pub fn open(path: &Path, options: ReaderOptions) -> Result<Self> { Self::open_with(path, options.hardware, 0, KEEP_BYTES) }
+    pub fn open(path: &Path, options: ReaderOptions) -> Result<Self> {
+        Self::open_with(path, options.hardware, 0, KEEP_BYTES)
+    }
 
     /// `threads` of the decoder (0: as many as cores) and bytes of decoded frames to keep.
     pub(crate) fn open_with(path: &Path, hardware: bool, threads: usize, budget: usize) -> Result<Self> {
@@ -128,11 +161,17 @@ impl VideoReader {
     }
 
     /// Instant of the first frame in the clock of the file, which the sound shares.
-    pub(crate) fn origin(&self) -> Time { self.origin }
+    pub(crate) fn origin(&self) -> Time {
+        self.origin
+    }
     /// True while the graphics card is decoding.
-    pub fn uses_hardware(&self) -> bool { self.hardware }
+    pub fn uses_hardware(&self) -> bool {
+        self.hardware
+    }
     /// Instant being decoded.
-    pub(crate) fn position(&self) -> Time { self.held.back().map(|f| f.pts).or(self.next.as_ref().map(|n| n.pts)).unwrap_or_default() }
+    pub(crate) fn position(&self) -> Time {
+        self.held.back().map(|f| f.pts).or(self.next.as_ref().map(|n| n.pts)).unwrap_or_default()
+    }
 
     /// Frame on screen at `t`: the last one that starts at or before it. Times outside the video give its first or last frame.
     pub fn frame_at(&mut self, t: Time) -> Result<Arc<VideoFrame>> {
@@ -157,13 +196,24 @@ impl VideoReader {
 
     fn try_search(&mut self, t: Time, keep: Time, sink: Sink) -> Result<Option<Arc<VideoFrame>>> {
         let t = t.max(Time::ZERO);
-        if let Some(f) = self.find(t) { return Ok(Some(f)); }
-        if self.must_jump(t) && !self.jump(t, sink)? { return Ok(None); }
+        if let Some(f) = self.find(t) {
+            return Ok(Some(f));
+        }
+        if self.must_jump(t) && !self.jump(t, sink)? {
+            return Ok(None);
+        }
         loop {
-            if let Some(f) = self.find(t) { return Ok(Some(f)); }
+            if let Some(f) = self.find(t) {
+                return Ok(Some(f));
+            }
             let Some(n) = self.next.take() else {
                 // The end: nothing newer exists. Empty only if the file cannot be read any more.
-                return self.held.back().cloned().map(Some).context("no queda ningún cuadro que se pueda leer");
+                return self
+                    .held
+                    .back()
+                    .cloned()
+                    .map(Some)
+                    .context("no queda ningún cuadro que se pueda leer");
             };
             self.next = self.decode()?;
             let end = self.next.as_ref().map_or(Time::MAX, |n| n.pts);
@@ -171,34 +221,60 @@ impl VideoReader {
                 self.forget();
                 sink(None)
             } else {
-                let downloaded = if self.codec.is_hardware(&n.frame) { Some(Codec::download(&n.frame)?) } else { None };
-                let f = Arc::new(self.converter.convert(downloaded.as_ref().unwrap_or(&n.frame), self.look, n.pts)?);
+                let downloaded =
+                    if self.codec.is_hardware(&n.frame) { Some(Codec::download(&n.frame)?) } else { None };
+                let f = Arc::new(self.converter.convert(
+                    downloaded.as_ref().unwrap_or(&n.frame),
+                    self.look,
+                    n.pts,
+                )?);
                 self.held_bytes += picture::bytes(&f);
                 self.held.push_back(f.clone());
                 while self.held_bytes > self.budget && self.held.len() > 1 {
-                    if let Some(old) = self.held.pop_front() { self.held_bytes -= picture::bytes(&old); }
+                    if let Some(old) = self.held.pop_front() {
+                        self.held_bytes -= picture::bytes(&old);
+                    }
                 }
                 sink(Some((&f, end)))
             };
-            if !go && self.find(t).is_none() { return Ok(None); }
+            if !go && self.find(t).is_none() {
+                return Ok(None);
+            }
         }
     }
 
     /// Instant when a frame just given by `search` is replaced by the next one.
-    pub(crate) fn end_of(&self, f: &VideoFrame) -> Time { self.held.iter().map(|x| x.pts).chain(self.next.as_ref().map(|n| n.pts)).find(|p| *p > f.pts).unwrap_or(Time::MAX) }
+    pub(crate) fn end_of(&self, f: &VideoFrame) -> Time {
+        self.held
+            .iter()
+            .map(|x| x.pts)
+            .chain(self.next.as_ref().map(|n| n.pts))
+            .find(|p| *p > f.pts)
+            .unwrap_or(Time::MAX)
+    }
 
     /// Frames one after another as they come out of the decoder, for whoever wants them all.
     pub(crate) fn next_raw(&mut self) -> Result<Option<(Frame, Time)>> {
-        let n = match self.next.take() { Some(n) => Some(n), None => self.decode()? };
+        let n = match self.next.take() {
+            Some(n) => Some(n),
+            None => self.decode()?,
+        };
         Ok(match n {
             Some(n) if self.codec.is_hardware(&n.frame) => Some((Codec::download(&n.frame)?, n.pts)),
             n => n.map(|n| (n.frame, n.pts)),
         })
     }
-    pub(crate) fn look(&self) -> Look { self.look }
-    pub(crate) fn time_base(&self) -> av::AVRational { self.time_base }
+    pub(crate) fn look(&self) -> Look {
+        self.look
+    }
+    pub(crate) fn time_base(&self) -> av::AVRational {
+        self.time_base
+    }
 
-    fn forget(&mut self) { self.held.clear(); self.held_bytes = 0; }
+    fn forget(&mut self) {
+        self.held.clear();
+        self.held_bytes = 0;
+    }
 
     fn find(&self, t: Time) -> Option<Arc<VideoFrame>> {
         let i = self.held.partition_point(|f| f.pts <= t);
@@ -208,30 +284,45 @@ impl VideoReader {
 
     /// Whether going to `t` by decoding forward is impossible or a waste.
     fn must_jump(&self, t: Time) -> bool {
-        let Some(first) = self.held.front().map(|f| f.pts).or(self.next.as_ref().map(|n| n.pts)) else { return true };
-        if t < first { return true; }
+        let Some(first) = self.held.front().map(|f| f.pts).or(self.next.as_ref().map(|n| n.pts)) else {
+            return true;
+        };
+        if t < first {
+            return true;
+        }
         let ahead = t - self.position();
-        if self.finished && self.next.is_none() || ahead <= self.frame_duration * 8 { return false; }
+        if self.finished && self.next.is_none() || ahead <= self.frame_duration * 8 {
+            return false;
+        }
         match self.input.key_before(self.stream, self.file_time(t)) {
             // Key frames between here and there make the jump cheaper.
             Some(key) => key > self.last_dts,
             None => ahead > Time::from_secs(3.0),
         }
     }
-    fn file_time(&self, t: Time) -> i64 { av::from_time(Time(t.0 + 1) + self.origin, self.time_base) }
+    fn file_time(&self, t: Time) -> i64 {
+        av::from_time(Time(t.0 + 1) + self.origin, self.time_base)
+    }
 
     /// Leaves in `next` a frame that starts at or before `t`. False when `sink` asked to stop.
     fn jump(&mut self, t: Time, sink: Sink) -> Result<bool> {
         let mut back = Time::ZERO;
         loop {
             let target = t - back;
-            if target <= Time::ZERO { break; }
+            if target <= Time::ZERO {
+                break;
+            }
             if self.input.seek(self.stream, self.file_time(target)).is_ok() {
                 self.reset();
                 self.next = self.decode()?;
-                if self.next.as_ref().is_some_and(|n| n.pts <= t) { return Ok(true); }
+                if self.next.as_ref().is_some_and(|n| n.pts <= t) {
+                    return Ok(true);
+                }
             }
-            if !sink(None) { self.reset(); return Ok(false); }
+            if !sink(None) {
+                self.reset();
+                return Ok(false);
+            }
             // Containers index by decoding time, and damaged or leading frames are not shown: the picture wanted
             // may belong to an earlier group.
             back = (back * 2).max(Time::from_secs(1.0));
@@ -239,7 +330,9 @@ impl VideoReader {
         if self.input.seek(self.stream, self.file_time(Time::ZERO)).is_ok() {
             self.reset();
             self.next = self.decode()?;
-            if self.next.as_ref().is_some_and(|n| n.pts == Time::ZERO) { return Ok(true); }
+            if self.next.as_ref().is_some_and(|n| n.pts == Time::ZERO) {
+                return Ok(true);
+            }
         }
         *self = Self::start(&self.path, self.hardware, self.threads, self.budget)?;
         Ok(true)
@@ -264,28 +357,49 @@ impl VideoReader {
                         None => self.last_pts.map_or(Time::ZERO, |p| p + self.frame_duration),
                     };
                     // A frame that starts before the previous one can never be seen.
-                    if self.last_pts.is_some_and(|p| pts <= p) { continue; }
+                    if self.last_pts.is_some_and(|p| pts <= p) {
+                        continue;
+                    }
                     self.last_pts = Some(pts);
                     return Ok(Some(Decoded { frame, pts }));
                 }
                 // All packets have been given and the frames held back for reordering are out.
-                Ok(Step::End) => { self.finished = true; return Ok(None); }
+                Ok(Step::End) => {
+                    self.finished = true;
+                    return Ok(None);
+                }
                 Ok(Step::NeedsInput) => {}
                 Err(e) if self.hardware || errors > 100 => return Err(e.into()),
-                Err(e) => { errors += 1; log::debug!("cuadro dañado: {e}"); continue; }
+                Err(e) => {
+                    errors += 1;
+                    log::debug!("cuadro dañado: {e}");
+                    continue;
+                }
             }
             if !self.pending {
                 loop {
-                    if !self.input.read(&mut self.packet)? { self.codec.send_packet(None)?; break; }
-                    if self.packet.stream_index as usize == self.stream { self.pending = true; break; }
+                    if !self.input.read(&mut self.packet)? {
+                        self.codec.send_packet(None)?;
+                        break;
+                    }
+                    if self.packet.stream_index as usize == self.stream {
+                        self.pending = true;
+                        break;
+                    }
                 }
             }
             if self.pending {
-                if let Some(d) = self.packet.dts().or(self.packet.pts()) { self.last_dts = d; }
+                if let Some(d) = self.packet.dts().or(self.packet.pts()) {
+                    self.last_dts = d;
+                }
                 match self.codec.send_packet(Some(&self.packet)) {
                     Ok(taken) => self.pending = !taken,
                     Err(e) if self.hardware || errors > 100 => return Err(e.into()),
-                    Err(e) => { errors += 1; self.pending = false; log::debug!("paquete dañado: {e}"); }
+                    Err(e) => {
+                        errors += 1;
+                        self.pending = false;
+                        log::debug!("paquete dañado: {e}");
+                    }
                 }
             }
         }

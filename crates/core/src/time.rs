@@ -57,16 +57,47 @@ impl Time {
         format!("{neg}{:02}:{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60, f % base)
     }
 }
-impl Add for Time { type Output = Time; fn add(self, o: Time) -> Time { Time(self.0 + o.0) } }
-impl Sub for Time { type Output = Time; fn sub(self, o: Time) -> Time { Time(self.0 - o.0) } }
-impl Neg for Time { type Output = Time; fn neg(self) -> Time { Time(-self.0) } }
-impl Mul<i64> for Time { type Output = Time; fn mul(self, k: i64) -> Time { Time(self.0 * k) } }
-impl AddAssign for Time { fn add_assign(&mut self, o: Time) { self.0 += o.0 } }
-impl SubAssign for Time { fn sub_assign(&mut self, o: Time) { self.0 -= o.0 } }
+impl Add for Time {
+    type Output = Time;
+    fn add(self, o: Time) -> Time {
+        Time(self.0 + o.0)
+    }
+}
+impl Sub for Time {
+    type Output = Time;
+    fn sub(self, o: Time) -> Time {
+        Time(self.0 - o.0)
+    }
+}
+impl Neg for Time {
+    type Output = Time;
+    fn neg(self) -> Time {
+        Time(-self.0)
+    }
+}
+impl Mul<i64> for Time {
+    type Output = Time;
+    fn mul(self, k: i64) -> Time {
+        Time(self.0 * k)
+    }
+}
+impl AddAssign for Time {
+    fn add_assign(&mut self, o: Time) {
+        self.0 += o.0
+    }
+}
+impl SubAssign for Time {
+    fn sub_assign(&mut self, o: Time) {
+        self.0 -= o.0
+    }
+}
 
 /// Rational frame rate, e.g. 30000/1001.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
-pub struct FrameRate { pub num: u32, pub den: u32 }
+pub struct FrameRate {
+    pub num: u32,
+    pub den: u32,
+}
 
 impl FrameRate {
     pub const FPS_24: Self = Self { num: 24, den: 1 };
@@ -76,30 +107,62 @@ impl FrameRate {
     pub const FPS_23_976: Self = Self { num: 24000, den: 1001 };
     pub const FPS_29_97: Self = Self { num: 30000, den: 1001 };
     pub const FPS_59_94: Self = Self { num: 60000, den: 1001 };
-    pub fn as_f64(self) -> f64 { self.num as f64 / self.den as f64 }
+    pub fn as_f64(self) -> f64 {
+        self.num as f64 / self.den as f64
+    }
     /// Integer frames per timecode second (30 for 29.97).
-    pub fn nominal(self) -> i64 { ((self.num as f64 / self.den as f64).round() as i64).max(1) }
-    pub fn frame_duration(self) -> Time { Time::from_frame(1, self) }
+    pub fn nominal(self) -> i64 {
+        ((self.num as f64 / self.den as f64).round() as i64).max(1)
+    }
+    pub fn frame_duration(self) -> Time {
+        Time::from_frame(1, self)
+    }
     /// Closest usual rate for a measured value.
     pub fn from_f64(v: f64) -> Self {
-        for r in [Self::FPS_23_976, Self::FPS_24, Self::FPS_25, Self::FPS_29_97, Self::FPS_30, Self::FPS_59_94, Self::FPS_60] {
-            if (r.as_f64() - v).abs() < 0.005 { return r; }
+        for r in [
+            Self::FPS_23_976,
+            Self::FPS_24,
+            Self::FPS_25,
+            Self::FPS_29_97,
+            Self::FPS_30,
+            Self::FPS_59_94,
+            Self::FPS_60,
+        ] {
+            if (r.as_f64() - v).abs() < 0.005 {
+                return r;
+            }
         }
         Self { num: (v * 1000.0).round().max(1.0) as u32, den: 1000 }
     }
 }
-impl Default for FrameRate { fn default() -> Self { Self::FPS_30 } }
+impl Default for FrameRate {
+    fn default() -> Self {
+        Self::FPS_30
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
     fn usual_rates_are_exact() {
-        for r in [FrameRate::FPS_23_976, FrameRate::FPS_24, FrameRate::FPS_25, FrameRate::FPS_29_97, FrameRate::FPS_30, FrameRate::FPS_59_94, FrameRate::FPS_60] {
+        for r in [
+            FrameRate::FPS_23_976,
+            FrameRate::FPS_24,
+            FrameRate::FPS_25,
+            FrameRate::FPS_29_97,
+            FrameRate::FPS_30,
+            FrameRate::FPS_59_94,
+            FrameRate::FPS_60,
+        ] {
             assert_eq!(TICKS_PER_SECOND as i128 * r.den as i128 % r.num as i128, 0);
-            for n in [0, 1, 7, 1799, 107_892, 5_000_000] { assert_eq!(Time::from_frame(n, r).to_frame(r), n); }
+            for n in [0, 1, 7, 1799, 107_892, 5_000_000] {
+                assert_eq!(Time::from_frame(n, r).to_frame(r), n);
+            }
         }
-        for s in [44_100, 48_000, 96_000] { assert_eq!(TICKS_PER_SECOND % s, 0); }
+        for s in [44_100, 48_000, 96_000] {
+            assert_eq!(TICKS_PER_SECOND % s, 0);
+        }
     }
     #[test]
     fn floor_for_negative_times() {
@@ -112,8 +175,15 @@ mod tests {
     }
     #[test]
     fn odd_rates_come_back() {
-        for fps in [FrameRate { num: 2983, den: 100 }, FrameRate { num: 1499, den: 100 }, FrameRate::FPS_29_97, FrameRate { num: 7, den: 3 }] {
-            for n in -2000..2000 { assert_eq!(Time::from_frame(n, fps).to_frame(fps), n); }
+        for fps in [
+            FrameRate { num: 2983, den: 100 },
+            FrameRate { num: 1499, den: 100 },
+            FrameRate::FPS_29_97,
+            FrameRate { num: 7, den: 3 },
+        ] {
+            for n in -2000..2000 {
+                assert_eq!(Time::from_frame(n, fps).to_frame(fps), n);
+            }
         }
     }
 }

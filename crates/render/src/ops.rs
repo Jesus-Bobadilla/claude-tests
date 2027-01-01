@@ -17,7 +17,11 @@ pub(crate) struct OpList {
     pub lut: Option<wgpu::TextureView>,
 }
 impl OpList {
-    fn fits(&self, o: &OpList) -> bool { self.rows.len() + o.rows.len() <= OP_ROWS && !(self.curve.is_some() && o.curve.is_some()) && !(self.lut.is_some() && o.lut.is_some()) }
+    fn fits(&self, o: &OpList) -> bool {
+        self.rows.len() + o.rows.len() <= OP_ROWS
+            && !(self.curve.is_some() && o.curve.is_some())
+            && !(self.lut.is_some() && o.lut.is_some())
+    }
     fn join(&mut self, o: OpList) {
         self.rows.extend(o.rows);
         self.curve = self.curve.take().or(o.curve);
@@ -28,14 +32,34 @@ impl OpList {
 /// Distances in picture units (sequence pixels before the scale of the clip).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) enum Filter {
-    Blur { sigma: f32 },
-    Sharpen { amount: f32, sigma: f32 },
-    Pixelate { size: f32 },
-    Chromatic { amount: f32 },
-    Mirror { x: bool, y: bool },
-    Glow { threshold: f32, intensity: f32, sigma: f32 },
+    Blur {
+        sigma: f32,
+    },
+    Sharpen {
+        amount: f32,
+        sigma: f32,
+    },
+    Pixelate {
+        size: f32,
+    },
+    Chromatic {
+        amount: f32,
+    },
+    Mirror {
+        x: bool,
+        y: bool,
+    },
+    Glow {
+        threshold: f32,
+        intensity: f32,
+        sigma: f32,
+    },
     /// Premultiplied linear colour.
-    Shadow { color: [f32; 4], offset: Vec2, sigma: f32 },
+    Shadow {
+        color: [f32; 4],
+        offset: Vec2,
+        sigma: f32,
+    },
 }
 impl Filter {
     /// How far pixels can travel.
@@ -87,11 +111,16 @@ pub(crate) fn compile(effects: &[Effect], s: &mut Scene) -> (Vec<Step>, Vec<Filt
     (before, after)
 }
 
-fn linear(c: [f32; 4]) -> [f32; 4] { [srgb_to_linear(c[0]), srgb_to_linear(c[1]), srgb_to_linear(c[2]), c[3]] }
+fn linear(c: [f32; 4]) -> [f32; 4] {
+    [srgb_to_linear(c[0]), srgb_to_linear(c[1]), srgb_to_linear(c[2]), c[3]]
+}
 
 fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
     let t = s.local;
-    let f = |p: &str| { let v = e.float(p, t); if v.is_finite() { v } else { 0.0 } };
+    let f = |p: &str| {
+        let v = e.float(p, t);
+        if v.is_finite() { v } else { 0.0 }
+    };
     let ops = |code: f32, amount: f32, rows: &[[f32; 4]]| {
         let mut r = vec![[code, rows.len() as f32 + 1.0, amount, 0.0]];
         r.extend_from_slice(rows);
@@ -101,45 +130,92 @@ fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
     let amount = f("amount");
     match e.kind.as_str() {
         "basic" => {
-            let v: [f32; 10] = ["exposure", "contrast", "saturation", "vibrance", "temperature", "tint", "highlights", "shadows", "whites", "blacks"].map(f);
-            if v == [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] { return None; }
+            let v: [f32; 10] = [
+                "exposure",
+                "contrast",
+                "saturation",
+                "vibrance",
+                "temperature",
+                "tint",
+                "highlights",
+                "shadows",
+                "whites",
+                "blacks",
+            ]
+            .map(f);
+            if v == [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] {
+                return None;
+            }
             let white = v[4] != 0.0 || v[5] != 0.0;
             let m = if white { white_balance(v[4], v[5]) } else { Mat3::IDENTITY };
-            let r = |i| { let r: Vec3 = m.row(i); [r.x, r.y, r.z, 0.0] };
+            let r = |i| {
+                let r: Vec3 = m.row(i);
+                [r.x, r.y, r.z, 0.0]
+            };
             // Limits that keep the tone curves of the shader monotone.
             let hi = v[6].clamp(-1.0, 1.0) * if v[6] > 0.0 { 0.95 } else { 1.5 };
             let sh = v[7].clamp(-1.0, 1.0) * if v[7] < 0.0 { 0.95 } else { 1.5 };
-            some(ops(1.0, 0.0, &[
-                [v[0].exp2(), v[1].clamp(-1.0, 1.0), v[2].max(0.0), v[3].clamp(-1.0, 1.0)],
-                [hi, sh, v[8] * 0.2, v[9] * 0.15],
-                [white as u8 as f32, 0.0, 0.0, 0.0],
-                r(0), r(1), r(2),
-            ]))
+            some(ops(
+                1.0,
+                0.0,
+                &[
+                    [v[0].exp2(), v[1].clamp(-1.0, 1.0), v[2].max(0.0), v[3].clamp(-1.0, 1.0)],
+                    [hi, sh, v[8] * 0.2, v[9] * 0.15],
+                    [white as u8 as f32, 0.0, 0.0, 0.0],
+                    r(0),
+                    r(1),
+                    r(2),
+                ],
+            ))
         }
         "curves" => {
             let set = ["master", "red", "green", "blue"].map(|p| e.curve(p));
-            if set.iter().all(|c| matches!(c[..], [[0.0, 0.0], [1.0, 1.0]])) { return None; }
+            if set.iter().all(|c| matches!(c[..], [[0.0, 0.0], [1.0, 1.0]])) {
+                return None;
+            }
             let mut o = ops(2.0, 0.0, &[]);
             o.curve = Some(s.tables.curves(s.ctx, &set));
             some(o)
         }
         "wheels" => {
             let w = ["shadows", "midtones", "highlights"].map(|p| e.color(p, t));
-            if w == [[0.0; 4]; 3] { return None; }
-            let k = |i: usize, f: &dyn Fn(f32) -> f32| { let c: [f32; 4] = w[i]; [f(c[0] + c[3]), f(c[1] + c[3]), f(c[2] + c[3]), 0.0] };
+            if w == [[0.0; 4]; 3] {
+                return None;
+            }
+            let k = |i: usize, f: &dyn Fn(f32) -> f32| {
+                let c: [f32; 4] = w[i];
+                [f(c[0] + c[3]), f(c[1] + c[3]), f(c[2] + c[3]), 0.0]
+            };
             // Lift, gamma, gain.
-            some(ops(3.0, 0.0, &[k(0, &|v| v * 0.25), k(1, &|v| (-v * 0.8).exp2()), k(2, &|v| (1.0 + v * 0.5).max(0.0))]))
+            some(ops(
+                3.0,
+                0.0,
+                &[k(0, &|v| v * 0.25), k(1, &|v| (-v * 0.8).exp2()), k(2, &|v| (1.0 + v * 0.5).max(0.0))],
+            ))
         }
         "hsl" => {
-            let rows = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "magenta"].map(|c| [f(&format!("{c}_h")), f(&format!("{c}_s")), f(&format!("{c}_l")), 0.0]);
-            if rows == [[0.0; 4]; 8] { return None; }
+            let rows = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "magenta"]
+                .map(|c| [f(&format!("{c}_h")), f(&format!("{c}_s")), f(&format!("{c}_l")), 0.0]);
+            if rows == [[0.0; 4]; 8] {
+                return None;
+            }
             some(ops(4.0, 0.0, &rows))
         }
         "lut" => {
             let k = f("intensity");
-            if k == 0.0 { return None; }
+            if k == 0.0 {
+                return None;
+            }
             let l = s.tables.lut(s.ctx, &e.file("file")?)?;
-            let mut o = ops(5.0, 0.0, &[[l.size, l.is_1d as u8 as f32, k, 0.0], [l.min[0], l.min[1], l.min[2], 0.0], [l.inv[0], l.inv[1], l.inv[2], 0.0]]);
+            let mut o = ops(
+                5.0,
+                0.0,
+                &[
+                    [l.size, l.is_1d as u8 as f32, k, 0.0],
+                    [l.min[0], l.min[1], l.min[2], 0.0],
+                    [l.inv[0], l.inv[1], l.inv[2], 0.0],
+                ],
+            );
             o.lut = Some(l.view);
             some(o)
         }
@@ -153,9 +229,15 @@ fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
             let c = e.color("color", t);
             let y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
             let v = Vec2::new((c[2] - y) / 1.8556, (c[0] - y) / 1.5748);
-            some(ops(9.0, 0.0, &[[v.x, v.y, y, v.length()], [f("tolerance"), f("softness"), f("spill"), 0.0]]))
+            some(ops(
+                9.0,
+                0.0,
+                &[[v.x, v.y, y, v.length()], [f("tolerance"), f("softness"), f("spill"), 0.0]],
+            ))
         }
-        "vignette" if amount != 0.0 => some(ops(10.0, 0.0, &[[amount, f("size"), f("softness").clamp(0.01, 1.0), 0.0], s.rect])),
+        "vignette" if amount != 0.0 => {
+            some(ops(10.0, 0.0, &[[amount, f("size"), f("softness").clamp(0.01, 1.0), 0.0], s.rect]))
+        }
         "grain" if amount != 0.0 => {
             let size = f("size").max(0.1);
             // Grains under a pixel average out, as they would when reducing the full picture.
@@ -165,12 +247,18 @@ fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
         }
         "round_corners" => {
             let (r, b) = (f("radius").clamp(0.0, 0.5), f("border").max(0.0));
-            if r == 0.0 && b == 0.0 { return None; }
+            if r == 0.0 && b == 0.0 {
+                return None;
+            }
             let side = (s.rect[2] - s.rect[0]).min(s.rect[3] - s.rect[1]);
             some(ops(12.0, 0.0, &[[r * side, b, 0.0, 0.0], linear(e.color("color", t)), s.rect]))
         }
-        "blur" => Some(f("radius") * 0.5).filter(|s| *s > 0.0).map(|sigma| Step::Filter(Filter::Blur { sigma })),
-        "sharpen" if amount != 0.0 => Some(Step::Filter(Filter::Sharpen { amount, sigma: f("radius").max(0.1) })),
+        "blur" => {
+            Some(f("radius") * 0.5).filter(|s| *s > 0.0).map(|sigma| Step::Filter(Filter::Blur { sigma }))
+        }
+        "sharpen" if amount != 0.0 => {
+            Some(Step::Filter(Filter::Sharpen { amount, sigma: f("radius").max(0.1) }))
+        }
         "pixelate" => {
             let size = f("size");
             (size > 1.0 && size * s.density > 1.0).then_some(Step::Filter(Filter::Pixelate { size }))
@@ -182,12 +270,20 @@ fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
         }
         "glow" => {
             let intensity = f("intensity");
-            (intensity != 0.0).then(|| Step::Filter(Filter::Glow { threshold: f("threshold"), intensity, sigma: f("radius") * 0.5 }))
+            (intensity != 0.0).then(|| {
+                Step::Filter(Filter::Glow { threshold: f("threshold"), intensity, sigma: f("radius") * 0.5 })
+            })
         }
         "drop_shadow" => {
             let [r, g, b, a] = linear(e.color("color", t));
             let d = Vec2::from_angle(f("angle").to_radians()) * f("distance");
-            (a > 0.0).then(|| Step::Filter(Filter::Shadow { color: [r * a, g * a, b * a, a], offset: d, sigma: f("blur") * 0.5 }))
+            (a > 0.0).then(|| {
+                Step::Filter(Filter::Shadow {
+                    color: [r * a, g * a, b * a, a],
+                    offset: d,
+                    sigma: f("blur") * 0.5,
+                })
+            })
         }
         _ => None,
     }
@@ -197,7 +293,11 @@ fn step(e: &Effect, index: usize, s: &mut Scene) -> Option<Step> {
 fn daylight(mired: f32, tint: f32) -> Vec3 {
     let t = 1e6 / mired;
     let (a, b, c) = (1e3 / t, 1e6 / (t * t), 1e9 / (t * t * t));
-    let x = if t <= 7000.0 { 0.244063 + 0.09911 * a + 2.9678 * b - 4.6070 * c } else { 0.237040 + 0.24748 * a + 1.9018 * b - 2.0064 * c };
+    let x = if t <= 7000.0 {
+        0.244063 + 0.09911 * a + 2.9678 * b - 4.6070 * c
+    } else {
+        0.237040 + 0.24748 * a + 1.9018 * b - 2.0064 * c
+    };
     let y = -3.0 * x * x + 2.87 * x - 0.275;
     // Across the series in CIE 1960 uv, which is uniform enough here.
     let d = -2.0 * x + 12.0 * y + 3.0;
@@ -209,9 +309,15 @@ fn daylight(mired: f32, tint: f32) -> Vec3 {
 /// Linear RGB matrix that turns neutral light into warmer (`temperature` > 0) or more magenta (`tint` > 0) light.
 fn white_balance(temperature: f32, tint: f32) -> Mat3 {
     const D65: f32 = 1e6 / 6504.0;
-    let bradford = Mat3::from_cols_array(&[0.8951, -0.7502, 0.0389, 0.2664, 1.7135, -0.0685, -0.1614, 0.0367, 1.0296]);
-    let to_xyz = Mat3::from_cols_array(&[0.4123908, 0.212639, 0.0193308, 0.3575843, 0.7151687, 0.1191948, 0.1804808, 0.0721923, 0.9505322]);
-    let (a, b) = (bradford * daylight(D65, 0.0), bradford * daylight(D65 + 95.0 * temperature.clamp(-1.0, 1.0), tint.clamp(-1.0, 1.0)));
+    let bradford =
+        Mat3::from_cols_array(&[0.8951, -0.7502, 0.0389, 0.2664, 1.7135, -0.0685, -0.1614, 0.0367, 1.0296]);
+    let to_xyz = Mat3::from_cols_array(&[
+        0.4123908, 0.212639, 0.0193308, 0.3575843, 0.7151687, 0.1191948, 0.1804808, 0.0721923, 0.9505322,
+    ]);
+    let (a, b) = (
+        bradford * daylight(D65, 0.0),
+        bradford * daylight(D65 + 95.0 * temperature.clamp(-1.0, 1.0), tint.clamp(-1.0, 1.0)),
+    );
     let m = bradford * to_xyz;
     m.inverse() * Mat3::from_diagonal(b / a) * m
 }

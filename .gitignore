@@ -4,3 +4,4 @@ target/
 /demos/out/
 *.profraw
 demos/salida/
+__pycache__/

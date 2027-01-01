@@ -20,6 +20,10 @@ cargo run --release -p ve-demos -- demos --projects          # solo los archivos
 
 También con el programa: abre un proyecto y pulsa **Exportar**.
 
+Las grabaciones del tutorial se repiten con `python3 demos/grabar/tutorial.py <programa montaje>`, que mueve un ratón y un teclado de verdad en una
+pantalla virtual. Se hicieron en una máquina sin tarjeta gráfica: el reloj del programa va cinco veces más lento mientras se graba y el video se
+acelera lo mismo, así que **la fluidez que se ve es la de un equipo con tarjeta gráfica, no una medida de velocidad**.
+
 ## De dónde sale cada cosa
 
 Autores y licencias de fotos, modelos y video: [`media/CREDITOS.md`](media/CREDITOS.md). La música y los efectos de sonido son originales y se

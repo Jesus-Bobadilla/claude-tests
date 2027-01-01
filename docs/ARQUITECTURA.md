@@ -51,7 +51,8 @@ La vista previa y la exportación ejecutan ese mismo código. Solo cambia quién
 | | Vista previa | Exportar |
 |---|---|---|
 | Cuadros | `RealtimeFrames`: el mejor que haya, y encarga el que falta | `BlockingFrames`: espera el exacto |
-| Falta algo | Deja el cuadro anterior un momento | Error con el nombre del archivo |
+| Modelos 3D y texturas | Se leen en otro hilo y aparecen al llegar | Se leen antes de dibujar |
+| Falta algo | Deja el cuadro anterior un momento, y avisa si no existe | Error con el nombre del archivo |
 | Archivos | Copia ligera si existe | Siempre el original |
 | Sonido | `Player`, al ritmo de la tarjeta | `Mixer`, tan rápido como pueda |
 
@@ -66,6 +67,7 @@ La vista previa y la exportación ejecutan ese mismo código. Solo cambia quién
 - **Luz lineal y alfa premultiplicado** en todas las texturas de trabajo (`WORK_FORMAT`). Las distancias de los efectos se miden en
   píxeles de la secuencia, así que se ven igual a cualquier tamaño de vista previa.
 - **El hilo de la tarjeta de sonido no espera.** Solo lee de una cola; mezclar y leer archivos ocurre en otro hilo.
+- **Un instante cae en un solo cuadro.** Usa `Clip::picture_time` para saber qué cuadro de un video toca: cuenta velocidad, rampas y marcha atrás.
 - **La interfaz no espera.** Si algo tarda, va a un hilo y avisa con `set_waker`.
 
 ## Hilos

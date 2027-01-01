@@ -20,13 +20,24 @@ impl AudioSource for Tone {
 fn main() {
     let secs: f64 = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(5.0);
     let mut p = Project::default();
-    p.sequences[0].audio[0].clips.push(Clip::new("tone", Source::Media(MediaId::new()), Time::ZERO, Time::from_secs(secs)));
+    p.sequences[0].audio[0].clips.push(Clip::new(
+        "tone",
+        Source::Media(MediaId::new()),
+        Time::ZERO,
+        Time::from_secs(secs),
+    ));
     let player = Player::new(Box::new(Tone));
     player.set_project(Arc::new(p));
     player.play(Time::ZERO);
     while player.is_playing() {
         let m = player.meters().master;
-        println!("{:6.3} s  peak {:.3}  underruns {}  {}", player.position().secs(), m.peak[0], player.underruns(), player.output_info());
+        println!(
+            "{:6.3} s  peak {:.3}  underruns {}  {}",
+            player.position().secs(),
+            m.peak[0],
+            player.underruns(),
+            player.output_info()
+        );
         std::thread::sleep(Duration::from_millis(200));
     }
     println!("end at {:.3} s", player.position().secs());

@@ -4,9 +4,21 @@ use common::*;
 use ve_core::*;
 
 /// Short burst centred on a sample.
-fn click(at: i64) -> Wave { Box::new(move |n| { let d = (n - at) as f64 / 48.0; [if d.abs() < 6.0 { ((-d * d).exp() * (d * 3.0).cos()) as f32 } else { 0.0 }; 2] }) }
+fn click(at: i64) -> Wave {
+    Box::new(move |n| {
+        let d = (n - at) as f64 / 48.0;
+        [if d.abs() < 6.0 { ((-d * d).exp() * (d * 3.0).cos()) as f32 } else { 0.0 }; 2]
+    })
+}
 /// Centre of the energy, in samples.
-fn centre(o: &[[f32; 2]]) -> f64 { let (a, b) = o.iter().enumerate().fold((0.0, 0.0), |(a, b), (i, f)| { let e = (f[0] * f[0]) as f64; (a + e * i as f64, b + e) }); assert!(b > 0.01, "nothing there"); a / b }
+fn centre(o: &[[f32; 2]]) -> f64 {
+    let (a, b) = o.iter().enumerate().fold((0.0, 0.0), |(a, b), (i, f)| {
+        let e = (f[0] * f[0]) as f64;
+        (a + e * i as f64, b + e)
+    });
+    assert!(b > 0.01, "nothing there");
+    a / b
+}
 
 #[test]
 fn varispeed_is_exact_in_pitch_time_and_level() {
@@ -72,7 +84,10 @@ fn ramps_follow_source_time() {
             let mut r = Rig::new(1);
             let c = r.clip(0, sine(1.0, 0.0), 0.5, 2.0);
             c.keep_pitch = keep;
-            c.speed = Animated::from(1.0).with_key(Time::from_secs(0.2), 0.5, Interp::Smooth).with_key(Time::from_secs(1.5), 2.5, Interp::Linear).with_key(Time::from_secs(1.9), 1.0, Interp::Linear);
+            c.speed = Animated::from(1.0)
+                .with_key(Time::from_secs(0.2), 0.5, Interp::Smooth)
+                .with_key(Time::from_secs(1.5), 2.5, Interp::Linear)
+                .with_key(Time::from_secs(1.9), 1.0, Interp::Linear);
             let src = c.source_time(Time::from_secs(0.5 + at)).to_samples(R);
             let Source::Media(m) = c.source else { unreachable!() };
             r.src.waves.insert(m, click(src));
@@ -93,7 +108,10 @@ fn a_stop_is_silent_and_smooth() {
         assert_eq!(peak(&r.mix(0, 48_000)), 0.0);
         // Forward, stop, back.
         let c = &mut r.track(0).clips[0];
-        c.speed = Animated::from(1.0).with_key(Time::from_secs(0.2), 1.0, Interp::Linear).with_key(Time::from_secs(0.5), 0.0, Interp::Linear).with_key(Time::from_secs(0.8), -1.0, Interp::Linear);
+        c.speed = Animated::from(1.0)
+            .with_key(Time::from_secs(0.2), 1.0, Interp::Linear)
+            .with_key(Time::from_secs(0.5), 0.0, Interp::Linear)
+            .with_key(Time::from_secs(0.8), -1.0, Interp::Linear);
         let o = r.mix(0, 48_000);
         let step = o.windows(2).map(|w| (w[1][0] - w[0][0]).abs()).fold(0.0, f32::max);
         assert!(step < 0.03, "{keep} {step}");

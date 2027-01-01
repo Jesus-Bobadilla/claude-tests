@@ -52,6 +52,11 @@ unsafe_code = "warn"
 [workspace.lints.clippy]
 too_many_arguments = "allow"
 type_complexity = "allow"
+# Loops over channels and axes read better with their number.
+needless_range_loop = "allow"
+large_enum_variant = "allow"
+field_reassign_with_default = "allow"
+wrong_self_convention = "allow"
 
 [profile.dev]
 opt-level = 1

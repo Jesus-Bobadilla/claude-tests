@@ -15,7 +15,10 @@ mod still;
 mod video;
 
 pub use audio::{AudioReader, AudioServer};
-pub use encode::{AudioCodec, AudioSettings, Encoder, EncoderSettings, FramePixels, VideoCodec, VideoSettings, available_encoders};
+pub use encode::{
+    AudioCodec, AudioSettings, Encoder, EncoderSettings, FramePixels, VideoCodec, VideoSettings,
+    available_encoders,
+};
 pub use probe::{import, probe};
 pub use proxy::make_proxy;
 pub use server::{BlockingFrames, FrameResult, FrameServer, FrameServerOptions, RealtimeFrames};

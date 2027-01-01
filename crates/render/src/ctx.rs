@@ -44,18 +44,27 @@ impl Drop for TexInner {
 }
 impl Deref for Tex {
     type Target = GpuImage;
-    fn deref(&self) -> &GpuImage { &self.0.img }
+    fn deref(&self) -> &GpuImage {
+        &self.0.img
+    }
 }
 impl Tex {
     /// A texture owned by somebody else.
-    pub fn foreign(img: GpuImage) -> Self { Self(Arc::new(TexInner { img, home: None })) }
-    pub fn image(&self) -> GpuImage { self.0.img.clone() }
+    pub fn foreign(img: GpuImage) -> Self {
+        Self(Arc::new(TexInner { img, home: None }))
+    }
+    pub fn image(&self) -> GpuImage {
+        self.0.img.clone()
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Pipe {
     /// `ops`: runs per-pixel effects. `blend`: reads what is underneath instead of using the blender of the GPU.
-    Layer { ops: bool, blend: bool },
+    Layer {
+        ops: bool,
+        blend: bool,
+    },
     Copy,
     Down,
     Mip,
@@ -77,13 +86,35 @@ pub enum Pipe {
 }
 impl Pipe {
     pub const COMPOSITOR: [Pipe; 21] = [
-        Pipe::Layer { ops: false, blend: false }, Pipe::Layer { ops: true, blend: false }, Pipe::Layer { ops: false, blend: true }, Pipe::Layer { ops: true, blend: true },
-        Pipe::Copy, Pipe::Down, Pipe::Mip, Pipe::Gauss, Pipe::Up, Pipe::Sharpen, Pipe::Pixelate, Pipe::Chromatic, Pipe::Mirror, Pipe::Bright, Pipe::Glow, Pipe::Shadow, Pipe::ShadowOnly,
-        Pipe::Mask, Pipe::Glyphs, Pipe::Box, Pipe::Transition,
+        Pipe::Layer { ops: false, blend: false },
+        Pipe::Layer { ops: true, blend: false },
+        Pipe::Layer { ops: false, blend: true },
+        Pipe::Layer { ops: true, blend: true },
+        Pipe::Copy,
+        Pipe::Down,
+        Pipe::Mip,
+        Pipe::Gauss,
+        Pipe::Up,
+        Pipe::Sharpen,
+        Pipe::Pixelate,
+        Pipe::Chromatic,
+        Pipe::Mirror,
+        Pipe::Bright,
+        Pipe::Glow,
+        Pipe::Shadow,
+        Pipe::ShadowOnly,
+        Pipe::Mask,
+        Pipe::Glyphs,
+        Pipe::Box,
+        Pipe::Transition,
     ];
 }
 
-macro_rules! shader { ($n:literal) => { ($n, include_str!(concat!("shaders/", $n, ".wgsl"))) } }
+macro_rules! shader {
+    ($n:literal) => {
+        ($n, include_str!(concat!("shaders/", $n, ".wgsl")))
+    };
+}
 
 /// What a pass reads and writes. Missing inputs are bound to an empty texture.
 pub struct Pass<'a> {
@@ -100,8 +131,23 @@ pub struct Pass<'a> {
 }
 impl<'a> Pass<'a> {
     /// Covers the whole target.
-    pub fn full(pipe: Pipe, dst: &'a wgpu::TextureView, uniforms: &'a [[f32; 4]], tex: [Option<&'a wgpu::TextureView>; 4]) -> Self {
-        Self { pipe, dst, clear: Some(wgpu::Color::TRANSPARENT), uniforms, tex, volume: None, storage: &[], vertices: 3, instances: 1 }
+    pub fn full(
+        pipe: Pipe,
+        dst: &'a wgpu::TextureView,
+        uniforms: &'a [[f32; 4]],
+        tex: [Option<&'a wgpu::TextureView>; 4],
+    ) -> Self {
+        Self {
+            pipe,
+            dst,
+            clear: Some(wgpu::Color::TRANSPARENT),
+            uniforms,
+            tex,
+            volume: None,
+            storage: &[],
+            vertices: 3,
+            instances: 1,
+        }
     }
 }
 
@@ -131,7 +177,11 @@ impl Ctx {
         let tex = |binding, view_dimension| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension, multisampled: false },
+            ty: wgpu::BindingType::Texture {
+                sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                view_dimension,
+                multisampled: false,
+            },
             count: None,
         };
         let buf = |binding, ty| wgpu::BindGroupLayoutEntry {
@@ -144,7 +194,12 @@ impl Ctx {
             label: Some("render"),
             entries: &[
                 buf(0, wgpu::BufferBindingType::Uniform),
-                wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                    count: None,
+                },
                 tex(2, wgpu::TextureViewDimension::D2),
                 tex(3, wgpu::TextureViewDimension::D2),
                 tex(4, wgpu::TextureViewDimension::D2),
@@ -153,7 +208,11 @@ impl Ctx {
                 buf(7, wgpu::BufferBindingType::Storage { read_only: true }),
             ],
         });
-        let pipe_layout = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("render"), bind_group_layouts: &[Some(&layout)], immediate_size: 0 });
+        let pipe_layout = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("render"),
+            bind_group_layouts: &[Some(&layout)],
+            immediate_size: 0,
+        });
         let limits = d.limits();
         Self {
             empty: gpu.target(1, 1, "empty").view,
@@ -166,13 +225,16 @@ impl Ctx {
             modules: HashMap::new(),
             chunks: vec![],
             chunk: 0,
-            align: limits.min_uniform_buffer_offset_alignment.max(limits.min_storage_buffer_offset_alignment) as usize,
+            align: limits.min_uniform_buffer_offset_alignment.max(limits.min_storage_buffer_offset_alignment)
+                as usize,
             enc: None,
         }
     }
 
     /// Working texture from the pool, with whatever it had before.
-    pub fn target(&self, w: u32, h: u32) -> Tex { self.texture(w, h, WORK_FORMAT, 1) }
+    pub fn target(&self, w: u32, h: u32) -> Tex {
+        self.texture(w, h, WORK_FORMAT, 1)
+    }
     pub fn texture(&self, w: u32, h: u32, format: wgpu::TextureFormat, mips: u32) -> Tex {
         let max = self.gpu.device.limits().max_texture_dimension_2d;
         let key = (w.clamp(1, max), h.clamp(1, max), format, mips);
@@ -183,10 +245,18 @@ impl Ctx {
         let img = hit.unwrap_or_else(|| {
             use wgpu::TextureUsages as U;
             // Not every GPU can draw on 16 bit integers, and nobody needs it here.
-            if format != wgpu::TextureFormat::Rgba16Unorm { return self.gpu.texture(key.0, key.1, format, mips, "render"); }
+            if format != wgpu::TextureFormat::Rgba16Unorm {
+                return self.gpu.texture(key.0, key.1, format, mips, "render");
+            }
             GpuImage::new(self.gpu.device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("samples"), size: wgpu::Extent3d { width: key.0, height: key.1, depth_or_array_layers: 1 }, mip_level_count: 1, sample_count: 1,
-                dimension: wgpu::TextureDimension::D2, format, usage: U::TEXTURE_BINDING | U::COPY_DST, view_formats: &[],
+                label: Some("samples"),
+                size: wgpu::Extent3d { width: key.0, height: key.1, depth_or_array_layers: 1 },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage: U::TEXTURE_BINDING | U::COPY_DST,
+                view_formats: &[],
             }))
         });
         Tex(Arc::new(TexInner { img, home: Some(self.free.clone()) }))
@@ -194,29 +264,38 @@ impl Ctx {
 
     fn encoder(&mut self) -> &mut wgpu::CommandEncoder {
         let gpu = &self.gpu;
-        self.enc.get_or_insert_with(|| gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("render") }))
+        self.enc.get_or_insert_with(|| {
+            gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("render") })
+        })
     }
 
     /// Put `rows` in the ring. Returns the chunk and the offset.
     fn push(&mut self, rows: &[&[[f32; 4]]]) -> (usize, Vec<u32>) {
         let bytes: usize = rows.iter().map(|r| (r.len().max(1) * 16).next_multiple_of(self.align)).sum();
-        while self.chunks.get(self.chunk).is_some_and(|c| c.data.len() + bytes > c.buf.size() as usize) { self.chunk += 1; }
+        while self.chunks.get(self.chunk).is_some_and(|c| c.data.len() + bytes > c.buf.size() as usize) {
+            self.chunk += 1;
+        }
         if self.chunk == self.chunks.len() {
             let buf = self.gpu.device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("uniform ring"),
                 size: bytes.max(CHUNK) as u64,
-                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+                usage: wgpu::BufferUsages::UNIFORM
+                    | wgpu::BufferUsages::STORAGE
+                    | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
             self.chunks.push(Chunk { buf, data: vec![] });
         }
         let c = &mut self.chunks[self.chunk];
-        let offsets = rows.iter().map(|r| {
-            let o = c.data.len();
-            c.data.extend_from_slice(bytemuck::cast_slice(r));
-            c.data.resize((o + r.len().max(1) * 16).next_multiple_of(self.align), 0);
-            o as u32
-        }).collect();
+        let offsets = rows
+            .iter()
+            .map(|r| {
+                let o = c.data.len();
+                c.data.extend_from_slice(bytemuck::cast_slice(r));
+                c.data.resize((o + r.len().max(1) * 16).next_multiple_of(self.align), 0);
+                o as u32
+            })
+            .collect();
         (self.chunk, offsets)
     }
 
@@ -228,16 +307,35 @@ impl Ctx {
         uniforms.resize(rows, [0.0; 4]);
         let (chunk, offsets) = self.push(&[&uniforms, p.storage]);
         let size = |r: &[[f32; 4]]| wgpu::BufferSize::new((r.len().max(1) * 16) as u64);
-        let t = |i: usize| wgpu::BindGroupEntry { binding: 2 + i as u32, resource: wgpu::BindingResource::TextureView(p.tex[i].unwrap_or(&self.empty)) };
-        let buf = |binding, r| wgpu::BindGroupEntry { binding, resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &self.chunks[chunk].buf, offset: 0, size: size(r) }) };
+        let t = |i: usize| wgpu::BindGroupEntry {
+            binding: 2 + i as u32,
+            resource: wgpu::BindingResource::TextureView(p.tex[i].unwrap_or(&self.empty)),
+        };
+        let buf = |binding, r| wgpu::BindGroupEntry {
+            binding,
+            resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                buffer: &self.chunks[chunk].buf,
+                offset: 0,
+                size: size(r),
+            }),
+        };
         let bg = self.gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: None,
             layout: &self.layout,
             entries: &[
                 buf(0, &uniforms),
-                wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(self.gpu.linear_sampler()) },
-                t(0), t(1), t(2), t(3),
-                wgpu::BindGroupEntry { binding: 6, resource: wgpu::BindingResource::TextureView(p.volume.unwrap_or(&self.empty_volume)) },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::Sampler(self.gpu.linear_sampler()),
+                },
+                t(0),
+                t(1),
+                t(2),
+                t(3),
+                wgpu::BindGroupEntry {
+                    binding: 6,
+                    resource: wgpu::BindingResource::TextureView(p.volume.unwrap_or(&self.empty_volume)),
+                },
                 buf(7, p.storage),
             ],
         });
@@ -246,7 +344,12 @@ impl Ctx {
         let load = p.clear.map_or(wgpu::LoadOp::Load, wgpu::LoadOp::Clear);
         let mut r = e.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: None,
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: p.dst, resolve_target: None, depth_slice: None, ops: wgpu::Operations { load, store: wgpu::StoreOp::Store } })],
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: p.dst,
+                resolve_target: None,
+                depth_slice: None,
+                ops: wgpu::Operations { load, store: wgpu::StoreOp::Store },
+            })],
             ..Default::default()
         });
         r.set_pipeline(pipe);
@@ -256,32 +359,63 @@ impl Ctx {
     pub fn clear(&mut self, dst: &wgpu::TextureView, c: wgpu::Color) {
         self.encoder().begin_render_pass(&wgpu::RenderPassDescriptor {
             label: None,
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: dst, resolve_target: None, depth_slice: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(c), store: wgpu::StoreOp::Store } })],
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: dst,
+                resolve_target: None,
+                depth_slice: None,
+                ops: wgpu::Operations { load: wgpu::LoadOp::Clear(c), store: wgpu::StoreOp::Store },
+            })],
             ..Default::default()
         });
     }
     /// Copy a rectangle (x, y, w, h) to the same place of another texture.
     pub fn copy(&mut self, src: &GpuImage, dst: &GpuImage, r: [u32; 4]) {
-        if r[2] == 0 || r[3] == 0 { return; }
-        let at = |t| wgpu::TexelCopyTextureInfo { texture: t, mip_level: 0, origin: wgpu::Origin3d { x: r[0], y: r[1], z: 0 }, aspect: wgpu::TextureAspect::All };
-        self.encoder().copy_texture_to_texture(at(&src.texture), at(&dst.texture), wgpu::Extent3d { width: r[2], height: r[3], depth_or_array_layers: 1 });
+        if r[2] == 0 || r[3] == 0 {
+            return;
+        }
+        let at = |t| wgpu::TexelCopyTextureInfo {
+            texture: t,
+            mip_level: 0,
+            origin: wgpu::Origin3d { x: r[0], y: r[1], z: 0 },
+            aspect: wgpu::TextureAspect::All,
+        };
+        self.encoder().copy_texture_to_texture(
+            at(&src.texture),
+            at(&dst.texture),
+            wgpu::Extent3d { width: r[2], height: r[3], depth_or_array_layers: 1 },
+        );
     }
     /// Build mip levels `from + 1 ..= to` with a box filter.
     pub fn mips(&mut self, t: &GpuImage, from: u32, to: u32) {
-        let view = |l| t.texture.create_view(&wgpu::TextureViewDescriptor { base_mip_level: l, mip_level_count: Some(1), ..Default::default() });
+        let view = |l| {
+            t.texture.create_view(&wgpu::TextureViewDescriptor {
+                base_mip_level: l,
+                mip_level_count: Some(1),
+                ..Default::default()
+            })
+        };
         for m in from + 1..=to.min(t.texture.mip_level_count() - 1) {
             let (w, h) = ((t.width() >> m).max(1), (t.height() >> m).max(1));
-            self.pass(Pass::full(Pipe::Mip, &view(m), &[[1.0 / w as f32, 1.0 / h as f32, 0.0, 0.0]], [Some(&view(m - 1)), None, None, None]));
+            self.pass(Pass::full(
+                Pipe::Mip,
+                &view(m),
+                &[[1.0 / w as f32, 1.0 / h as f32, 0.0, 0.0]],
+                [Some(&view(m - 1)), None, None, None],
+            ));
         }
     }
     /// Send everything recorded so far.
     pub fn submit(&mut self) {
         for c in &mut self.chunks {
-            if !c.data.is_empty() { self.gpu.queue.write_buffer(&c.buf, 0, &c.data); }
+            if !c.data.is_empty() {
+                self.gpu.queue.write_buffer(&c.buf, 0, &c.data);
+            }
             c.data.clear();
         }
         self.chunk = 0;
-        if let Some(e) = self.enc.take() { self.gpu.queue.submit([e.finish()]); }
+        if let Some(e) = self.enc.take() {
+            self.gpu.queue.submit([e.finish()]);
+        }
         let mut f = self.free.lock().unwrap_or_else(PoisonError::into_inner);
         f.now += 1;
         let now = f.now;
@@ -290,19 +424,31 @@ impl Ctx {
 
     fn module(&mut self, name: &'static str, body: &str) -> wgpu::ShaderModule {
         let gpu = &self.gpu;
-        self.modules.entry(name).or_insert_with(|| {
-            let src = format!("{}\n{body}", include_str!("shaders/common.wgsl"));
-            gpu.device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(name), source: wgpu::ShaderSource::Wgsl(src.into()) })
-        }).clone()
+        self.modules
+            .entry(name)
+            .or_insert_with(|| {
+                let src = format!("{}\n{body}", include_str!("shaders/common.wgsl"));
+                gpu.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some(name),
+                    source: wgpu::ShaderSource::Wgsl(src.into()),
+                })
+            })
+            .clone()
     }
     #[cfg(test)]
-    pub fn pipe_count(&self) -> usize { self.pipes.len() }
+    pub fn pipe_count(&self) -> usize {
+        self.pipes.len()
+    }
     /// Compile a pipeline now, unless it was already.
     pub fn pipeline(&mut self, p: Pipe) {
-        if self.pipes.contains_key(&p) { return; }
+        if self.pipes.contains_key(&p) {
+            return;
+        }
         let over = Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
         let ((name, body), vs, fs, blend) = match p {
-            Pipe::Layer { blend, .. } => (shader!("layer"), "vs_quad", "fs_layer", if blend { None } else { over }),
+            Pipe::Layer { blend, .. } => {
+                (shader!("layer"), "vs_quad", "fs_layer", if blend { None } else { over })
+            }
             Pipe::Copy => (shader!("filters"), "vs_full", "fs_copy", over),
             Pipe::Down => (shader!("filters"), "vs_full", "fs_down", None),
             Pipe::Mip => (shader!("filters"), "vs_full", "fs_mip", None),
@@ -327,18 +473,41 @@ impl Ctx {
         let constants: &[(&str, f64)] = if let Pipe::Layer { ops, blend } = p {
             flags = [("HAS_OPS", ops as u8 as f64), ("BLEND", blend as u8 as f64)];
             &flags
-        } else { &[] };
+        } else {
+            &[]
+        };
         let options = wgpu::PipelineCompilationOptions { constants, ..Default::default() };
         let format = if p == Pipe::Mask { wgpu::TextureFormat::R16Float } else { WORK_FORMAT };
-        let primitive = wgpu::PrimitiveState { topology: if p == Pipe::Glyphs { wgpu::PrimitiveTopology::TriangleStrip } else { wgpu::PrimitiveTopology::TriangleList }, ..Default::default() };
+        let primitive = wgpu::PrimitiveState {
+            topology: if p == Pipe::Glyphs {
+                wgpu::PrimitiveTopology::TriangleStrip
+            } else {
+                wgpu::PrimitiveTopology::TriangleList
+            },
+            ..Default::default()
+        };
         let pipe = self.gpu.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some(fs),
             layout: Some(&self.pipe_layout),
-            vertex: wgpu::VertexState { module: &m, entry_point: Some(vs), compilation_options: options.clone(), buffers: &[] },
+            vertex: wgpu::VertexState {
+                module: &m,
+                entry_point: Some(vs),
+                compilation_options: options.clone(),
+                buffers: &[],
+            },
             primitive,
             depth_stencil: None,
             multisample: Default::default(),
-            fragment: Some(wgpu::FragmentState { module: &m, entry_point: Some(fs), compilation_options: options, targets: &[Some(wgpu::ColorTargetState { format, blend, write_mask: wgpu::ColorWrites::ALL })] }),
+            fragment: Some(wgpu::FragmentState {
+                module: &m,
+                entry_point: Some(fs),
+                compilation_options: options,
+                targets: &[Some(wgpu::ColorTargetState {
+                    format,
+                    blend,
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
             multiview_mask: None,
             cache: None,
         });
@@ -360,8 +529,13 @@ pub fn volume(gpu: &Gpu, size: [u32; 3], data: &[[f32; 4]]) -> (wgpu::Texture, w
     });
     let bytes: Vec<u8> = data.iter().flatten().flat_map(|v| f32_to_half(*v).to_le_bytes()).collect();
     gpu.queue.write_texture(
-        t.as_image_copy(), &bytes,
-        wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(size[0] * 8), rows_per_image: Some(size[1]) },
+        t.as_image_copy(),
+        &bytes,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(size[0] * 8),
+            rows_per_image: Some(size[1]),
+        },
         t.size(),
     );
     let v = t.create_view(&Default::default());
@@ -373,9 +547,15 @@ pub fn f32_to_half(v: f32) -> u16 {
     let b = v.to_bits();
     let sign = (b >> 16 & 0x8000) as u16;
     let a = f32::from_bits(b & 0x7fff_ffff);
-    if a.is_nan() { return 0x7e00; }
-    if a < 6.103_515_6e-5 { return sign | (a * 16_777_216.0).round() as u16; }
-    if a >= 65520.0 { return sign | 0x7c00; }
+    if a.is_nan() {
+        return 0x7e00;
+    }
+    if a < 6.103_515_6e-5 {
+        return sign | (a * 16_777_216.0).round() as u16;
+    }
+    if a >= 65520.0 {
+        return sign | 0x7c00;
+    }
     let r = (a.to_bits() + 0x1000) >> 13;
     sign | (r - (112 << 10)) as u16
 }
@@ -388,9 +568,13 @@ mod tests {
         for i in 0..=65535u32 {
             let h = i as u16;
             let f = ve_gpu::half_to_f32(h);
-            if f.is_nan() { continue; }
+            if f.is_nan() {
+                continue;
+            }
             assert_eq!(f32_to_half(f), h, "{f}");
         }
-        for v in [0.1f32, 1.0, 0.333, 12.7, -0.5] { assert!((ve_gpu::half_to_f32(f32_to_half(v)) - v).abs() <= v.abs() / 2047.0); }
+        for v in [0.1f32, 1.0, 0.333, 12.7, -0.5] {
+            assert!((ve_gpu::half_to_f32(f32_to_half(v)) - v).abs() <= v.abs() / 2047.0);
+        }
     }
 }

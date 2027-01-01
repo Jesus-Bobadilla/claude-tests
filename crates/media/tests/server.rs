@@ -12,15 +12,23 @@ use ve_media::*;
 const FPS: FrameRate = FrameRate::FPS_30;
 const LONG_GROUPS: &str = "-c:v libx264 -preset veryfast -bf 3 -g 60";
 
-fn item(path: PathBuf, kind: MediaKind) -> MediaItem { MediaItem { id: MediaId::new(), name: String::new(), path, kind, info: Default::default(), proxy: None } }
-fn at(n: i64) -> Time { Time::from_frame(n, FPS) }
-fn server(mb: usize) -> Arc<FrameServer> { Arc::new(FrameServer::new(FrameServerOptions { cache_bytes: mb << 20, ..Default::default() })) }
+fn item(path: PathBuf, kind: MediaKind) -> MediaItem {
+    MediaItem { id: MediaId::new(), name: String::new(), path, kind, info: Default::default(), proxy: None }
+}
+fn at(n: i64) -> Time {
+    Time::from_frame(n, FPS)
+}
+fn server(mb: usize) -> Arc<FrameServer> {
+    Arc::new(FrameServer::new(FrameServerOptions { cache_bytes: mb << 20, ..Default::default() }))
+}
 /// Asks as the preview does until the exact frame is there.
 fn wait(s: &FrameServer, m: MediaId, t: Time, rate: f64) -> (u32, Duration) {
     let from = Instant::now();
     loop {
         s.request(m, t, rate);
-        if let FrameResult::Exact(f) = s.try_frame(m, t) { return (number(&f), from.elapsed()); }
+        if let FrameResult::Exact(f) = s.try_frame(m, t) {
+            return (number(&f), from.elapsed());
+        }
         assert!(from.elapsed() < Duration::from_secs(20), "it never came");
         std::thread::sleep(Duration::from_millis(1));
     }
@@ -30,7 +38,10 @@ fn wait(s: &FrameServer, m: MediaId, t: Time, rate: f64) -> (u32, Duration) {
 fn blocking_frames_are_exact_from_many_threads() {
     let Some(d) = Files::new() else { return };
     let a = item(d.counter("a.mp4", "320x180", "30", 200, LONG_GROUPS), MediaKind::Video);
-    let b = item(d.counter("b.mkv", "320x180", "30", 200, "-c:v libx264 -preset veryfast -g 30"), MediaKind::Video);
+    let b = item(
+        d.counter("b.mkv", "320x180", "30", 200, "-c:v libx264 -preset veryfast -g 30"),
+        MediaKind::Video,
+    );
     let s = server(20);
     s.set_media(&[a.clone(), b.clone()], false);
     std::thread::scope(|scope| {
@@ -40,7 +51,11 @@ fn blocking_frames_are_exact_from_many_threads() {
                 let mut source = BlockingFrames(s.clone());
                 let mut dice = Dice(k);
                 for i in 0..200 {
-                    let n = match k { 0 | 1 => i, 2 => 199 - i, _ => dice.below(200) as i64 };
+                    let n = match k {
+                        0 | 1 => i,
+                        2 => 199 - i,
+                        _ => dice.below(200) as i64,
+                    };
                     assert_eq!(number(&source.frame(m, at(n)).unwrap()) as i64, n, "thread {k}");
                 }
             });
@@ -53,7 +68,9 @@ fn blocking_frames_are_exact_from_many_threads() {
 #[test]
 fn memory_has_a_limit() {
     let Some(d) = Files::new() else { return };
-    let files: Vec<_> = (0..3).map(|i| item(d.counter(&format!("{i}.mp4"), "640x360", "30", 150, LONG_GROUPS), MediaKind::Video)).collect();
+    let files: Vec<_> = (0..3)
+        .map(|i| item(d.counter(&format!("{i}.mp4"), "640x360", "30", 150, LONG_GROUPS), MediaKind::Video))
+        .collect();
     // A frame takes 345 600 bytes: six megabytes are eighteen frames.
     let s = server(6);
     s.set_media(&files, false);
@@ -71,7 +88,9 @@ fn memory_has_a_limit() {
     // Even less than a frame works.
     let s = FrameServer::new(FrameServerOptions { cache_bytes: 1000, ..Default::default() });
     s.set_media(&files, false);
-    for n in [0, 1, 80, 20] { assert_eq!(wait(&s, files[0].id, at(n), 1.0).0 as i64, n); }
+    for n in [0, 1, 80, 20] {
+        assert_eq!(wait(&s, files[0].id, at(n), 1.0).0 as i64, n);
+    }
     s.set_media(&[], false);
     assert_eq!(s.cached_bytes(), 0);
 }
@@ -86,17 +105,23 @@ fn playing_in_real_time_keeps_up() {
     s.set_media(&[a.clone(), b.clone()], false);
     for (rate, start) in [(1i64, [0, 120, 30]), (-1, [70, 200, 90])] {
         let places = [(a.id, start[0]), (a.id, start[1]), (b.id, start[2])];
-        for (m, n) in places { wait(&s, m, at(n), rate as f64); }
+        for (m, n) in places {
+            wait(&s, m, at(n), rate as f64);
+        }
         let (mut late, from) = (0, Instant::now());
         for i in 0..60 {
             let mut source = RealtimeFrames::new(s.clone(), rate as f64);
             for (m, n) in places {
                 let n = n + i * rate;
                 let f = source.frame(m, at(n)).expect("there is always something to show");
-                if !source.pending { assert_eq!(number(&f) as i64, n); }
+                if !source.pending {
+                    assert_eq!(number(&f) as i64, n);
+                }
             }
             late += source.pending as u32;
-            std::thread::sleep((from + Duration::from_millis(33) * (i as u32 + 1)).saturating_duration_since(Instant::now()));
+            std::thread::sleep(
+                (from + Duration::from_millis(33) * (i as u32 + 1)).saturating_duration_since(Instant::now()),
+            );
         }
         eprintln!("rate {rate}: {late} of 60 pictures were late");
         // The machine of the tests is shared: some lateness is not a fault.
@@ -186,27 +211,57 @@ fn speed() {
         let n = 300;
         let mut r = VideoReader::open(p, ReaderOptions::default()).unwrap();
         let t = Instant::now();
-        for i in 0..n { r.frame_at(at(i)).unwrap(); }
+        for i in 0..n {
+            r.frame_at(at(i)).unwrap();
+        }
         let reader = n as f64 / t.elapsed().as_secs_f64();
         let m = item(p.into(), MediaKind::Video);
         let s = server(768);
         s.set_media(std::slice::from_ref(&m), false);
         let t = Instant::now();
-        for i in 0..n { s.frame_blocking(m.id, at(i)).unwrap(); }
+        for i in 0..n {
+            s.frame_blocking(m.id, at(i)).unwrap();
+        }
         let served = n as f64 / t.elapsed().as_secs_f64();
         let t = Instant::now();
-        std::process::Command::new("ffmpeg").args(["-v", "error", "-i"]).arg(p).args(["-f", "null", "-"]).status().unwrap();
-        eprintln!("{name}: reader {reader:.0} frames/s, server {served:.0}, ffmpeg alone {:.0}", n as f64 / t.elapsed().as_secs_f64());
+        std::process::Command::new("ffmpeg")
+            .args(["-v", "error", "-i"])
+            .arg(p)
+            .args(["-f", "null", "-"])
+            .status()
+            .unwrap();
+        eprintln!(
+            "{name}: reader {reader:.0} frames/s, server {served:.0}, ffmpeg alone {:.0}",
+            n as f64 / t.elapsed().as_secs_f64()
+        );
     };
     let src = "-f lavfi -i testsrc2=s=1920x1080:r=30,noise=alls=12:allf=t -frames:v 300 -pix_fmt";
-    fast(&d.make("h.mp4", &format!("{src} yuv420p -c:v libx264 -preset veryfast -bf 3 -b:v 12M")), "H.264 1080p 12 Mbit/s");
+    fast(
+        &d.make("h.mp4", &format!("{src} yuv420p -c:v libx264 -preset veryfast -bf 3 -b:v 12M")),
+        "H.264 1080p 12 Mbit/s",
+    );
     fast(&d.make("p.mov", &format!("{src} yuv422p10le -c:v prores_ks -profile:v 2")), "ProRes 422 1080p");
     let px = vec![90u8; 1920 * 1080 * 4];
     for codec in [VideoCodec::H264, VideoCodec::ProRes4444] {
-        let mut e = Encoder::create(&d.path("o.mov"), EncoderSettings { video: Some(VideoSettings { preset: "veryfast".into(), ..VideoSettings::new(1920, 1080, FPS, codec) }), audio: None }).unwrap();
+        let mut e = Encoder::create(
+            &d.path("o.mov"),
+            EncoderSettings {
+                video: Some(VideoSettings {
+                    preset: "veryfast".into(),
+                    ..VideoSettings::new(1920, 1080, FPS, codec)
+                }),
+                audio: None,
+            },
+        )
+        .unwrap();
         let t = Instant::now();
-        for i in 0..100 { e.push_video(FramePixels::Rgba8(&px), i).unwrap(); }
+        for i in 0..100 {
+            e.push_video(FramePixels::Rgba8(&px), i).unwrap();
+        }
         e.finish().unwrap();
-        eprintln!("{codec:?} encoding of 1080p flat frames: {:.0} frames/s", 100.0 / t.elapsed().as_secs_f64());
+        eprintln!(
+            "{codec:?} encoding of 1080p flat frames: {:.0} frames/s",
+            100.0 / t.elapsed().as_secs_f64()
+        );
     }
 }

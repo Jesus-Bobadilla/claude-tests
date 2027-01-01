@@ -19,7 +19,12 @@ pub struct Project {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum MediaKind { Video, Audio, Image, Model }
+pub enum MediaKind {
+    Video,
+    Audio,
+    Image,
+    Model,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct MediaItem {
@@ -53,7 +58,12 @@ pub struct MediaInfo {
 
 /// A hand painted texture. Its pixels live in their own file, managed by `ve-paint`.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct TextureItem { pub id: TextureId, pub name: String, pub size: u32, pub path: PathBuf }
+pub struct TextureItem {
+    pub id: TextureId,
+    pub name: String,
+    pub size: u32,
+    pub path: PathBuf,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct SequenceSettings {
@@ -65,7 +75,9 @@ pub struct SequenceSettings {
     pub background: [f32; 3],
 }
 impl Default for SequenceSettings {
-    fn default() -> Self { Self { width: 1920, height: 1080, fps: FrameRate::FPS_30, sample_rate: 48_000, background: [0.0; 3] } }
+    fn default() -> Self {
+        Self { width: 1920, height: 1080, fps: FrameRate::FPS_30, sample_rate: 48_000, background: [0.0; 3] }
+    }
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -85,7 +97,10 @@ pub struct Sequence {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum TrackKind { Video, Audio }
+pub enum TrackKind {
+    Video,
+    Audio,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Track {
@@ -118,23 +133,48 @@ pub struct ChannelMix {
     pub output: Option<BusId>,
     pub sends: Vec<Send>,
 }
-impl Default for ChannelMix { fn default() -> Self { Self { volume_db: 0.0.into(), pan: 0.0.into(), effects: vec![], output: None, sends: vec![] } } }
+impl Default for ChannelMix {
+    fn default() -> Self {
+        Self { volume_db: 0.0.into(), pan: 0.0.into(), effects: vec![], output: None, sends: vec![] }
+    }
+}
 
 /// Post-fader copy of a track into a bus.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Send { pub bus: BusId, pub level_db: Animated<f32> }
+pub struct Send {
+    pub bus: BusId,
+    pub level_db: Animated<f32>,
+}
 
 /// Buses feed the master only (their own `output` and `sends` are ignored), so there are no loops.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Bus { pub id: BusId, pub name: String, pub muted: bool, pub solo: bool, pub mix: ChannelMix }
+pub struct Bus {
+    pub id: BusId,
+    pub name: String,
+    pub muted: bool,
+    pub solo: bool,
+    pub mix: ChannelMix,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Master { pub volume_db: Animated<f32>, pub effects: Vec<Effect> }
-impl Default for Master { fn default() -> Self { Self { volume_db: 0.0.into(), effects: vec![] } } }
+pub struct Master {
+    pub volume_db: Animated<f32>,
+    pub effects: Vec<Effect>,
+}
+impl Default for Master {
+    fn default() -> Self {
+        Self { volume_db: 0.0.into(), effects: vec![] }
+    }
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Marker { pub id: MarkerId, pub t: Time, pub name: String, pub color: [f32; 3] }
+pub struct Marker {
+    pub id: MarkerId,
+    pub t: Time,
+    pub name: String,
+    pub color: [f32; 3],
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub enum Source {
@@ -143,7 +183,11 @@ pub enum Source {
     Text(TextSource),
     /// sRGB, straight alpha.
     Solid([f32; 4]),
-    Gradient { from: [f32; 4], to: [f32; 4], angle: f32 },
+    Gradient {
+        from: [f32; 4],
+        to: [f32; 4],
+        angle: f32,
+    },
     Scene(SceneId),
     /// Another timeline used as a clip.
     Sequence(SequenceId),
@@ -152,15 +196,48 @@ pub enum Source {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub enum BlendMode { #[default] Normal, Multiply, Screen, Overlay, SoftLight, Add, Subtract, Darken, Lighten, Difference, ColorDodge, ColorBurn }
+pub enum BlendMode {
+    #[default]
+    Normal,
+    Multiply,
+    Screen,
+    Overlay,
+    SoftLight,
+    Add,
+    Subtract,
+    Darken,
+    Lighten,
+    Difference,
+    ColorDodge,
+    ColorBurn,
+}
 impl BlendMode {
-    pub const ALL: [BlendMode; 12] = [Self::Normal, Self::Multiply, Self::Screen, Self::Overlay, Self::SoftLight, Self::Add, Self::Subtract, Self::Darken, Self::Lighten, Self::Difference, Self::ColorDodge, Self::ColorBurn];
+    pub const ALL: [BlendMode; 12] = [
+        Self::Normal,
+        Self::Multiply,
+        Self::Screen,
+        Self::Overlay,
+        Self::SoftLight,
+        Self::Add,
+        Self::Subtract,
+        Self::Darken,
+        Self::Lighten,
+        Self::Difference,
+        Self::ColorDodge,
+        Self::ColorBurn,
+    ];
 }
 
 /// How the picture is sized on the canvas before `scale` applies.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub enum FitMode { #[default] Fit, Fill, Stretch, /// One media pixel is one sequence pixel.
-    Original }
+pub enum FitMode {
+    #[default]
+    Fit,
+    Fill,
+    Stretch,
+    /// One media pixel is one sequence pixel.
+    Original,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(default)]
@@ -179,13 +256,25 @@ pub struct Transform2D {
 }
 impl Default for Transform2D {
     fn default() -> Self {
-        Self { position: Vec2::ZERO.into(), scale: Vec2::ONE.into(), rotation: 0.0.into(), anchor: Vec2::splat(0.5), crop: [0.0; 4].into(), opacity: 1.0.into(), fit: FitMode::Fit }
+        Self {
+            position: Vec2::ZERO.into(),
+            scale: Vec2::ONE.into(),
+            rotation: 0.0.into(),
+            anchor: Vec2::splat(0.5),
+            crop: [0.0; 4].into(),
+            opacity: 1.0.into(),
+            fit: FitMode::Fit,
+        }
     }
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub enum MaskShape { Rect, Ellipse, /// Points in picture fractions, closed.
-    Polygon(Vec<Vec2>) }
+pub enum MaskShape {
+    Rect,
+    Ellipse,
+    /// Points in picture fractions, closed.
+    Polygon(Vec<Vec2>),
+}
 
 /// Keeps what is inside. Coordinates are fractions of the clip's picture. Several masks add up.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -201,13 +290,46 @@ pub struct Mask {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum TransitionKind { Dissolve, FadeBlack, FadeWhite, WipeLeft, WipeRight, WipeUp, WipeDown, SlideLeft, SlideRight, PushLeft, PushUp, Zoom, Circle, Blur }
+pub enum TransitionKind {
+    Dissolve,
+    FadeBlack,
+    FadeWhite,
+    WipeLeft,
+    WipeRight,
+    WipeUp,
+    WipeDown,
+    SlideLeft,
+    SlideRight,
+    PushLeft,
+    PushUp,
+    Zoom,
+    Circle,
+    Blur,
+}
 impl TransitionKind {
-    pub const ALL: [TransitionKind; 14] = [Self::Dissolve, Self::FadeBlack, Self::FadeWhite, Self::WipeLeft, Self::WipeRight, Self::WipeUp, Self::WipeDown, Self::SlideLeft, Self::SlideRight, Self::PushLeft, Self::PushUp, Self::Zoom, Self::Circle, Self::Blur];
+    pub const ALL: [TransitionKind; 14] = [
+        Self::Dissolve,
+        Self::FadeBlack,
+        Self::FadeWhite,
+        Self::WipeLeft,
+        Self::WipeRight,
+        Self::WipeUp,
+        Self::WipeDown,
+        Self::SlideLeft,
+        Self::SlideRight,
+        Self::PushLeft,
+        Self::PushUp,
+        Self::Zoom,
+        Self::Circle,
+        Self::Blur,
+    ];
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Transition { pub kind: TransitionKind, pub duration: Time }
+pub struct Transition {
+    pub kind: TransitionKind,
+    pub duration: Time,
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Clip {
@@ -250,20 +372,57 @@ pub struct Clip {
     #[serde(default)]
     pub transition_out: Option<Transition>,
 }
-fn yes() -> bool { true }
+fn yes() -> bool {
+    true
+}
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(default)]
-pub struct ClipAudio { pub volume_db: Animated<f32>, pub pan: Animated<f32>, pub fade_in: Time, pub fade_out: Time }
-impl Default for ClipAudio { fn default() -> Self { Self { volume_db: 0.0.into(), pan: 0.0.into(), fade_in: Time::ZERO, fade_out: Time::ZERO } } }
+pub struct ClipAudio {
+    pub volume_db: Animated<f32>,
+    pub pan: Animated<f32>,
+    pub fade_in: Time,
+    pub fade_out: Time,
+}
+impl Default for ClipAudio {
+    fn default() -> Self {
+        Self { volume_db: 0.0.into(), pan: 0.0.into(), fade_in: Time::ZERO, fade_out: Time::ZERO }
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub enum TextAlign { Left, #[default] Center, Right }
+pub enum TextAlign {
+    Left,
+    #[default]
+    Center,
+    Right,
+}
 
 /// Entrance animation. It plays backwards at the end of the clip when `animate_out` is set.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub enum TextAnimation { #[default] None, Fade, Typewriter, WordByWord, SlideUp, SlideLeft, Pop, LetterRise }
-impl TextAnimation { pub const ALL: [TextAnimation; 8] = [Self::None, Self::Fade, Self::Typewriter, Self::WordByWord, Self::SlideUp, Self::SlideLeft, Self::Pop, Self::LetterRise]; }
+pub enum TextAnimation {
+    #[default]
+    None,
+    Fade,
+    Typewriter,
+    WordByWord,
+    SlideUp,
+    SlideLeft,
+    Pop,
+    LetterRise,
+}
+impl TextAnimation {
+    pub const ALL: [TextAnimation; 8] = [
+        Self::None,
+        Self::Fade,
+        Self::Typewriter,
+        Self::WordByWord,
+        Self::SlideUp,
+        Self::SlideLeft,
+        Self::Pop,
+        Self::LetterRise,
+    ];
+}
 
 /// Sizes in sequence pixels, colours in sRGB with straight alpha. Drawn centred on the canvas, `\n` breaks lines.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -297,9 +456,27 @@ pub struct TextSource {
 impl Default for TextSource {
     fn default() -> Self {
         Self {
-            text: "Texto".into(), font: "Inter".into(), weight: 700, italic: false, size: 96.0, color: [1.0; 4], align: TextAlign::Center, line_height: 1.2, letter_spacing: 0.0,
-            outline_width: 0.0, outline_color: [0.0, 0.0, 0.0, 1.0], shadow_color: [0.0; 4], shadow_offset: Vec2::new(0.0, 4.0), shadow_blur: 8.0,
-            box_color: [0.0; 4], box_padding: 24.0, box_radius: 12.0, max_width: 0.0, animation: TextAnimation::None, animation_time: Time::from_millis(500), animate_out: false,
+            text: "Texto".into(),
+            font: "Inter".into(),
+            weight: 700,
+            italic: false,
+            size: 96.0,
+            color: [1.0; 4],
+            align: TextAlign::Center,
+            line_height: 1.2,
+            letter_spacing: 0.0,
+            outline_width: 0.0,
+            outline_color: [0.0, 0.0, 0.0, 1.0],
+            shadow_color: [0.0; 4],
+            shadow_offset: Vec2::new(0.0, 4.0),
+            shadow_blur: 8.0,
+            box_color: [0.0; 4],
+            box_padding: 24.0,
+            box_radius: 12.0,
+            max_width: 0.0,
+            animation: TextAnimation::None,
+            animation_time: Time::from_millis(500),
+            animate_out: false,
         }
     }
 }
@@ -307,29 +484,64 @@ impl Default for TextSource {
 impl Clip {
     pub fn new(name: impl Into<String>, source: Source, start: Time, duration: Time) -> Self {
         Self {
-            id: ClipId::new(), name: name.into(), source, start, duration, source_in: Time::ZERO, source_len: None, speed: 1.0.into(), keep_pitch: true, link: None, enabled: true,
-            transform: Transform2D::default(), blend: BlendMode::Normal, effects: vec![], masks: vec![], audio: ClipAudio::default(), transition_in: None, transition_out: None,
+            id: ClipId::new(),
+            name: name.into(),
+            source,
+            start,
+            duration,
+            source_in: Time::ZERO,
+            source_len: None,
+            speed: 1.0.into(),
+            keep_pitch: true,
+            link: None,
+            enabled: true,
+            transform: Transform2D::default(),
+            blend: BlendMode::Normal,
+            effects: vec![],
+            masks: vec![],
+            audio: ClipAudio::default(),
+            transition_in: None,
+            transition_out: None,
         }
     }
-    pub fn end(&self) -> Time { self.start + self.duration }
-    pub fn contains(&self, t: Time) -> bool { t >= self.start && t < self.end() }
+    pub fn end(&self) -> Time {
+        self.start + self.duration
+    }
+    pub fn contains(&self, t: Time) -> bool {
+        t >= self.start && t < self.end()
+    }
     /// Sequence time to clip time, the clock of every key inside the clip.
-    pub fn local(&self, t: Time) -> Time { t - self.start }
+    pub fn local(&self, t: Time) -> Time {
+        t - self.start
+    }
     /// Sequence time to source time, following the speed.
-    pub fn source_time(&self, t: Time) -> Time { self.source_in + self.source_advance(self.local(t)) }
+    pub fn source_time(&self, t: Time) -> Time {
+        self.source_in + self.source_advance(self.local(t))
+    }
     /// Source time of the picture seen at `t`. Going backwards an instant belongs to the frame that ends there, not to the one
     /// that begins: a reversed clip shows exactly the frames of its range.
-    pub fn picture_time(&self, t: Time) -> Time { let s = self.source_time(t); if self.speed.at(self.local(t)) < 0.0 { s - Time(1) } else { s } }
+    pub fn picture_time(&self, t: Time) -> Time {
+        let s = self.source_time(t);
+        if self.speed.at(self.local(t)) < 0.0 { s - Time(1) } else { s }
+    }
     /// Source time consumed during the first `local` of the clip. Negative `local` extrapolates.
     pub fn source_advance(&self, local: Time) -> Time {
         if self.speed.keys.is_empty() {
-            if self.speed.base == 1.0 { return local; }
+            if self.speed.base == 1.0 {
+                return local;
+            }
             return local.scale(self.speed.base);
         }
         let (sign, end) = if local.0 < 0 { (-1.0, -local) } else { (1.0, local) };
         // Integral of speed, split at the keys (curves are smooth between them), Simpson's rule in each part.
         let mut cuts = vec![Time::ZERO, end];
-        cuts.extend(self.speed.keys.iter().map(|k| if sign < 0.0 { -k.t } else { k.t }).filter(|k| k.0 > 0 && *k < end));
+        cuts.extend(
+            self.speed
+                .keys
+                .iter()
+                .map(|k| if sign < 0.0 { -k.t } else { k.t })
+                .filter(|k| k.0 > 0 && *k < end),
+        );
         cuts.sort();
         let v = |t: Time| self.speed.at(if sign < 0.0 { -t } else { t });
         let mut sum = 0.0;
@@ -343,23 +555,49 @@ impl Clip {
         }
         Time((sign * sum).round() as i64)
     }
-    pub fn is_still(&self) -> bool { self.source_len.is_none() }
+    pub fn is_still(&self) -> bool {
+        self.source_len.is_none()
+    }
     /// Move every key inside the clip by `d`.
     pub fn shift_keys(&mut self, d: Time) {
         let Self { speed, transform: x, effects, masks, audio, .. } = self;
         speed.shift(d);
-        x.position.shift(d); x.scale.shift(d); x.rotation.shift(d); x.crop.shift(d); x.opacity.shift(d);
-        for e in effects { e.shift_keys(d); }
-        for m in masks { m.center.shift(d); m.size.shift(d); m.rotation.shift(d); m.feather.shift(d); }
-        audio.volume_db.shift(d); audio.pan.shift(d);
+        x.position.shift(d);
+        x.scale.shift(d);
+        x.rotation.shift(d);
+        x.crop.shift(d);
+        x.opacity.shift(d);
+        for e in effects {
+            e.shift_keys(d);
+        }
+        for m in masks {
+            m.center.shift(d);
+            m.size.shift(d);
+            m.rotation.shift(d);
+            m.feather.shift(d);
+        }
+        audio.volume_db.shift(d);
+        audio.pan.shift(d);
     }
     pub fn stretch_keys(&mut self, k: f64) {
         let Self { speed, transform: x, effects, masks, audio, .. } = self;
         speed.stretch(k);
-        x.position.stretch(k); x.scale.stretch(k); x.rotation.stretch(k); x.crop.stretch(k); x.opacity.stretch(k);
-        for e in effects { e.stretch_keys(k); }
-        for m in masks { m.center.stretch(k); m.size.stretch(k); m.rotation.stretch(k); m.feather.stretch(k); }
-        audio.volume_db.stretch(k); audio.pan.stretch(k);
+        x.position.stretch(k);
+        x.scale.stretch(k);
+        x.rotation.stretch(k);
+        x.crop.stretch(k);
+        x.opacity.stretch(k);
+        for e in effects {
+            e.stretch_keys(k);
+        }
+        for m in masks {
+            m.center.stretch(k);
+            m.size.stretch(k);
+            m.rotation.stretch(k);
+            m.feather.stretch(k);
+        }
+        audio.volume_db.stretch(k);
+        audio.pan.stretch(k);
     }
 }
 
@@ -369,12 +607,26 @@ pub enum TrackState<'a> {
     Empty,
     Clip(&'a Clip),
     /// `progress` goes 0 to 1. `from` may be past its end: read its source beyond, clamped to the last frame.
-    Mix { from: Option<&'a Clip>, to: Option<&'a Clip>, kind: TransitionKind, progress: f32 },
+    Mix {
+        from: Option<&'a Clip>,
+        to: Option<&'a Clip>,
+        kind: TransitionKind,
+        progress: f32,
+    },
 }
 
 impl Track {
     pub fn new(kind: TrackKind, name: impl Into<String>) -> Self {
-        Self { id: TrackId::new(), kind, name: name.into(), clips: vec![], locked: false, muted: false, solo: false, mix: ChannelMix::default() }
+        Self {
+            id: TrackId::new(),
+            kind,
+            name: name.into(),
+            clips: vec![],
+            locked: false,
+            muted: false,
+            solo: false,
+            mix: ChannelMix::default(),
+        }
     }
     pub fn clip_at(&self, t: Time) -> Option<&Clip> {
         let i = self.clips.partition_point(|c| c.start <= t);
@@ -390,75 +642,160 @@ impl Track {
             let d = tr.duration.min(c.duration);
             if t < c.start + d {
                 let prev = i.checked_sub(1).map(|j| &self.clips[j]).filter(|p| p.end() == c.start && some(p));
-                return TrackState::Mix { from: prev, to: Some(c).filter(|c| some(c)), kind: tr.kind, progress: prog(c.start, d) };
+                return TrackState::Mix {
+                    from: prev,
+                    to: Some(c).filter(|c| some(c)),
+                    kind: tr.kind,
+                    progress: prog(c.start, d),
+                };
             }
         }
         if let Some(tr) = c.transition_out {
             let d = tr.duration.min(c.duration);
-            let joined = self.clips.get(i + 1).is_some_and(|n| n.start == c.end() && n.transition_in.is_some());
+            let joined =
+                self.clips.get(i + 1).is_some_and(|n| n.start == c.end() && n.transition_in.is_some());
             if !joined && t >= c.end() - d {
-                return TrackState::Mix { from: Some(c).filter(|c| some(c)), to: None, kind: tr.kind, progress: prog(c.end() - d, d) };
+                return TrackState::Mix {
+                    from: Some(c).filter(|c| some(c)),
+                    to: None,
+                    kind: tr.kind,
+                    progress: prog(c.end() - d, d),
+                };
             }
         }
         if some(c) { TrackState::Clip(c) } else { TrackState::Empty }
     }
-    pub fn end(&self) -> Time { self.clips.last().map_or(Time::ZERO, |c| c.end()) }
+    pub fn end(&self) -> Time {
+        self.clips.last().map_or(Time::ZERO, |c| c.end())
+    }
 }
 
 impl Sequence {
     pub fn new(name: impl Into<String>, settings: SequenceSettings) -> Self {
         Self {
-            id: SequenceId::new(), name: name.into(), settings,
+            id: SequenceId::new(),
+            name: name.into(),
+            settings,
             video: vec![Track::new(TrackKind::Video, "V1"), Track::new(TrackKind::Video, "V2")],
             audio: vec![Track::new(TrackKind::Audio, "A1"), Track::new(TrackKind::Audio, "A2")],
-            buses: vec![], master: Master::default(), markers: vec![],
+            buses: vec![],
+            master: Master::default(),
+            markers: vec![],
         }
     }
-    pub fn tracks(&self) -> impl Iterator<Item = &Track> { self.video.iter().chain(&self.audio) }
-    pub fn tracks_mut(&mut self) -> impl Iterator<Item = &mut Track> { self.video.iter_mut().chain(&mut self.audio) }
-    pub fn track(&self, id: TrackId) -> Option<&Track> { self.tracks().find(|t| t.id == id) }
-    pub fn track_mut(&mut self, id: TrackId) -> Option<&mut Track> { self.tracks_mut().find(|t| t.id == id) }
-    pub fn clips(&self) -> impl Iterator<Item = &Clip> { self.tracks().flat_map(|t| &t.clips) }
-    pub fn clip(&self, id: ClipId) -> Option<&Clip> { self.clips().find(|c| c.id == id) }
-    pub fn clip_mut(&mut self, id: ClipId) -> Option<&mut Clip> { self.tracks_mut().flat_map(|t| &mut t.clips).find(|c| c.id == id) }
-    pub fn track_of(&self, id: ClipId) -> Option<&Track> { self.tracks().find(|t| t.clips.iter().any(|c| c.id == id)) }
-    pub fn duration(&self) -> Time { self.tracks().map(|t| t.end()).max().unwrap_or(Time::ZERO) }
-    pub fn bus(&self, id: BusId) -> Option<&Bus> { self.buses.iter().find(|b| b.id == id) }
-    pub fn bus_mut(&mut self, id: BusId) -> Option<&mut Bus> { self.buses.iter_mut().find(|b| b.id == id) }
+    pub fn tracks(&self) -> impl Iterator<Item = &Track> {
+        self.video.iter().chain(&self.audio)
+    }
+    pub fn tracks_mut(&mut self) -> impl Iterator<Item = &mut Track> {
+        self.video.iter_mut().chain(&mut self.audio)
+    }
+    pub fn track(&self, id: TrackId) -> Option<&Track> {
+        self.tracks().find(|t| t.id == id)
+    }
+    pub fn track_mut(&mut self, id: TrackId) -> Option<&mut Track> {
+        self.tracks_mut().find(|t| t.id == id)
+    }
+    pub fn clips(&self) -> impl Iterator<Item = &Clip> {
+        self.tracks().flat_map(|t| &t.clips)
+    }
+    pub fn clip(&self, id: ClipId) -> Option<&Clip> {
+        self.clips().find(|c| c.id == id)
+    }
+    pub fn clip_mut(&mut self, id: ClipId) -> Option<&mut Clip> {
+        self.tracks_mut().flat_map(|t| &mut t.clips).find(|c| c.id == id)
+    }
+    pub fn track_of(&self, id: ClipId) -> Option<&Track> {
+        self.tracks().find(|t| t.clips.iter().any(|c| c.id == id))
+    }
+    pub fn duration(&self) -> Time {
+        self.tracks().map(|t| t.end()).max().unwrap_or(Time::ZERO)
+    }
+    pub fn bus(&self, id: BusId) -> Option<&Bus> {
+        self.buses.iter().find(|b| b.id == id)
+    }
+    pub fn bus_mut(&mut self, id: BusId) -> Option<&mut Bus> {
+        self.buses.iter_mut().find(|b| b.id == id)
+    }
 }
 
-impl Default for Project { fn default() -> Self { Self::new("Sin título", SequenceSettings::default()) } }
+impl Default for Project {
+    fn default() -> Self {
+        Self::new("Sin título", SequenceSettings::default())
+    }
+}
 
 impl Project {
     pub fn new(name: impl Into<String>, settings: SequenceSettings) -> Self {
         let s = Sequence::new("Secuencia 1", settings);
-        Self { version: FORMAT_VERSION, name: name.into(), media: vec![], active: s.id, sequences: vec![s], scenes: vec![], textures: vec![] }
+        Self {
+            version: FORMAT_VERSION,
+            name: name.into(),
+            media: vec![],
+            active: s.id,
+            sequences: vec![s],
+            scenes: vec![],
+            textures: vec![],
+        }
     }
-    pub fn media(&self, id: MediaId) -> Option<&MediaItem> { self.media.iter().find(|m| m.id == id) }
-    pub fn media_mut(&mut self, id: MediaId) -> Option<&mut MediaItem> { self.media.iter_mut().find(|m| m.id == id) }
-    pub fn sequence(&self, id: SequenceId) -> Option<&Sequence> { self.sequences.iter().find(|m| m.id == id) }
-    pub fn sequence_mut(&mut self, id: SequenceId) -> Option<&mut Sequence> { self.sequences.iter_mut().find(|m| m.id == id) }
-    pub fn scene(&self, id: SceneId) -> Option<&Scene3D> { self.scenes.iter().find(|m| m.id == id) }
-    pub fn scene_mut(&mut self, id: SceneId) -> Option<&mut Scene3D> { self.scenes.iter_mut().find(|m| m.id == id) }
-    pub fn texture(&self, id: TextureId) -> Option<&TextureItem> { self.textures.iter().find(|m| m.id == id) }
-    pub fn seq(&self) -> &Sequence { self.sequence(self.active).unwrap_or(&self.sequences[0]) }
+    pub fn media(&self, id: MediaId) -> Option<&MediaItem> {
+        self.media.iter().find(|m| m.id == id)
+    }
+    pub fn media_mut(&mut self, id: MediaId) -> Option<&mut MediaItem> {
+        self.media.iter_mut().find(|m| m.id == id)
+    }
+    pub fn sequence(&self, id: SequenceId) -> Option<&Sequence> {
+        self.sequences.iter().find(|m| m.id == id)
+    }
+    pub fn sequence_mut(&mut self, id: SequenceId) -> Option<&mut Sequence> {
+        self.sequences.iter_mut().find(|m| m.id == id)
+    }
+    pub fn scene(&self, id: SceneId) -> Option<&Scene3D> {
+        self.scenes.iter().find(|m| m.id == id)
+    }
+    pub fn scene_mut(&mut self, id: SceneId) -> Option<&mut Scene3D> {
+        self.scenes.iter_mut().find(|m| m.id == id)
+    }
+    pub fn texture(&self, id: TextureId) -> Option<&TextureItem> {
+        self.textures.iter().find(|m| m.id == id)
+    }
+    pub fn seq(&self) -> &Sequence {
+        self.sequence(self.active).unwrap_or(&self.sequences[0])
+    }
     pub fn seq_mut(&mut self) -> &mut Sequence {
         let i = self.sequences.iter().position(|s| s.id == self.active).unwrap_or(0);
         &mut self.sequences[i]
     }
     /// Would putting `inner` inside `outer` make a timeline contain itself?
     pub fn would_loop(&self, outer: SequenceId, inner: SequenceId) -> bool {
-        inner == outer || self.sequence(inner).is_some_and(|s| s.clips().any(|c| matches!(c.source, Source::Sequence(x) if self.would_loop(outer, x))))
+        inner == outer
+            || self.sequence(inner).is_some_and(|s| {
+                s.clips().any(|c| matches!(c.source, Source::Sequence(x) if self.would_loop(outer, x)))
+            })
     }
     /// Clips ready to be placed for a media item: picture and/or sound, linked when both exist.
     pub fn clips_for(&self, id: MediaId, start: Time) -> (Option<Clip>, Option<Clip>) {
         let Some(m) = self.media(id) else { return (None, None) };
         let still = m.info.duration == Time::ZERO;
-        let dur = if still { Time::from_secs(5.0) } else { m.info.duration.snap_to_frame(self.seq().settings.fps).max(self.seq().settings.fps.frame_duration()) };
-        let mk = || { let mut c = Clip::new(m.name.clone(), Source::Media(id), start, dur); c.source_len = (!still).then_some(m.info.duration.max(dur)); c };
+        let dur = if still {
+            Time::from_secs(5.0)
+        } else {
+            m.info
+                .duration
+                .snap_to_frame(self.seq().settings.fps)
+                .max(self.seq().settings.fps.frame_duration())
+        };
+        let mk = || {
+            let mut c = Clip::new(m.name.clone(), Source::Media(id), start, dur);
+            c.source_len = (!still).then_some(m.info.duration.max(dur));
+            c
+        };
         let mut v = (m.kind == MediaKind::Image || (m.kind == MediaKind::Video && m.info.has_video)).then(mk);
         let mut a = (m.info.has_audio && matches!(m.kind, MediaKind::Audio | MediaKind::Video)).then(mk);
-        if let (Some(v), Some(a)) = (&mut v, &mut a) { let l = Some(LinkId::new()); v.link = l; a.link = l; }
+        if let (Some(v), Some(a)) = (&mut v, &mut a) {
+            let l = Some(LinkId::new());
+            v.link = l;
+            a.link = l;
+        }
         (v, a)
     }
 }

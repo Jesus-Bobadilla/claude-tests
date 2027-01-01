@@ -16,7 +16,8 @@ use std::{
 use ve_core::{Time, time::TICKS_PER_SECOND};
 
 pub use ffmpeg_the_third::ffi::{
-    AVChannel, AVCodecContext, AVCodecID, AVColorPrimaries, AVColorRange, AVColorSpace, AVColorTransferCharacteristic, AVFormatContext, AVFrame, AVHWDeviceType, AVMediaType, AVPacket,
+    AVChannel, AVCodecContext, AVCodecID, AVColorPrimaries, AVColorRange, AVColorSpace,
+    AVColorTransferCharacteristic, AVFormatContext, AVFrame, AVHWDeviceType, AVMediaType, AVPacket,
     AVPixelFormat, AVRational, AVSampleFormat, AVStream,
 };
 
@@ -44,7 +45,9 @@ pub const PIX_FLOAT: u64 = 512;
 pub fn init() {
     static ONCE: Once = Once::new();
     // SAFETY: a plain global setter.
-    ONCE.call_once(|| unsafe { av_log_set_level(if std::env::var_os("MONTAJE_FFMPEG_LOG").is_some() { 32 } else { 8 }) });
+    ONCE.call_once(|| unsafe {
+        av_log_set_level(if std::env::var_os("MONTAJE_FFMPEG_LOG").is_some() { 32 } else { 8 })
+    });
 }
 
 fn check(code: c_int) -> Result<c_int, AvError> {
@@ -73,7 +76,9 @@ pub fn to_time(ts: i64, tb: AVRational) -> Time {
 pub fn from_time(t: Time, tb: AVRational) -> i64 {
     (t.0 as i128 * tb.den as i128).div_euclid((tb.num as i128 * TICKS_PER_SECOND as i128).max(1)) as i64
 }
-fn known(ts: i64) -> Option<i64> { (ts != AV_NOPTS_VALUE).then_some(ts) }
+fn known(ts: i64) -> Option<i64> {
+    (ts != AV_NOPTS_VALUE).then_some(ts)
+}
 
 macro_rules! owner {
     ($(#[$m:meta])* $name:ident, $raw:ty, $free:expr) => {
@@ -97,38 +102,64 @@ macro_rules! owner {
     };
 }
 
-owner!(/// Compressed data of one frame.
-    Packet, AVPacket, |p: &mut *mut AVPacket| av_packet_free(p));
-owner!(/// Decoded picture or sound.
-    Frame, AVFrame, |p: &mut *mut AVFrame| av_frame_free(p));
-owner!(/// File being read.
-    Input, AVFormatContext, |p: &mut *mut AVFormatContext| avformat_close_input(p));
-owner!(/// Decoder or encoder.
-    Codec, AVCodecContext, |p: &mut *mut AVCodecContext| avcodec_free_context(p));
+owner!(
+    /// Compressed data of one frame.
+    Packet,
+    AVPacket,
+    |p: &mut *mut AVPacket| av_packet_free(p)
+);
+owner!(
+    /// Decoded picture or sound.
+    Frame,
+    AVFrame,
+    |p: &mut *mut AVFrame| av_frame_free(p)
+);
+owner!(
+    /// File being read.
+    Input,
+    AVFormatContext,
+    |p: &mut *mut AVFormatContext| avformat_close_input(p)
+);
+owner!(
+    /// Decoder or encoder.
+    Codec,
+    AVCodecContext,
+    |p: &mut *mut AVCodecContext| avcodec_free_context(p)
+);
 
 impl Packet {
     pub fn new() -> Result<Self> {
         // SAFETY: allocation, null is checked.
         let p = unsafe { av_packet_alloc() };
-        if p.is_null() { bail!("sin memoria") }
+        if p.is_null() {
+            bail!("sin memoria")
+        }
         Ok(Self(p))
     }
     /// Another owner of the same bytes.
     pub fn share(&self) -> Result<Self> {
         // SAFETY: `self` is valid; null is checked.
         let p = unsafe { av_packet_clone(self.0) };
-        if p.is_null() { bail!("sin memoria") }
+        if p.is_null() {
+            bail!("sin memoria")
+        }
         Ok(Self(p))
     }
-    pub fn pts(&self) -> Option<i64> { known(self.pts) }
-    pub fn dts(&self) -> Option<i64> { known(self.dts) }
+    pub fn pts(&self) -> Option<i64> {
+        known(self.pts)
+    }
+    pub fn dts(&self) -> Option<i64> {
+        known(self.dts)
+    }
 }
 
 impl Frame {
     pub fn new() -> Result<Self> {
         // SAFETY: allocation, null is checked.
         let p = unsafe { av_frame_alloc() };
-        if p.is_null() { bail!("sin memoria") }
+        if p.is_null() {
+            bail!("sin memoria")
+        }
         Ok(Self(p))
     }
     /// Picture with its own memory.
@@ -148,21 +179,29 @@ impl Frame {
         check(unsafe { av_frame_get_buffer(f.0, 0) })?;
         Ok(f)
     }
-    pub fn time(&self) -> Option<i64> { known(self.best_effort_timestamp).or(known(self.pts)) }
+    pub fn time(&self) -> Option<i64> {
+        known(self.best_effort_timestamp).or(known(self.pts))
+    }
     /// Bytes of one row. Rows may be stored bottom to top, which is why whole planes are not offered.
     pub fn row(&self, plane: usize, y: usize, bytes: usize) -> &[u8] {
         let (d, s) = (self.data[plane], self.linesize[plane] as isize);
-        if d.is_null() || bytes > s.unsigned_abs() { return &[]; }
+        if d.is_null() || bytes > s.unsigned_abs() {
+            return &[];
+        }
         // SAFETY: FFmpeg guarantees `|linesize|` readable bytes for each of the picture's rows; callers ask for rows inside it.
         unsafe { std::slice::from_raw_parts(d.offset(y as isize * s), bytes) }
     }
     /// Memory of the first `N` planes of a frame made by `picture`, with their strides.
     pub fn planes_mut<const N: usize>(&mut self) -> [(&mut [u8], usize); N] {
         let shift = pixel_info(AVPixelFormat(self.format)).map_or(0, |i| i.chroma_shift.1);
-        let rows = |i: usize| if i == 1 || i == 2 { (self.height as usize).div_ceil(1 << shift) } else { self.height as usize };
+        let rows = |i: usize| {
+            if i == 1 || i == 2 { (self.height as usize).div_ceil(1 << shift) } else { self.height as usize }
+        };
         std::array::from_fn(|i| {
             let (d, s) = (self.data[i], self.linesize[i].max(0) as usize);
-            if d.is_null() { return (&mut [][..], 1); }
+            if d.is_null() {
+                return (&mut [][..], 1);
+            }
             // SAFETY: `av_frame_get_buffer` gives positive strides and that many rows, and planes do not overlap.
             (unsafe { std::slice::from_raw_parts_mut(d, s * rows(i)) }, s)
         })
@@ -170,23 +209,32 @@ impl Frame {
     fn sound_planes(&self) -> (usize, usize, AVSampleFormat) {
         let f = AVSampleFormat(self.format);
         // SAFETY: pure functions of the format.
-        let (planar, bytes) = unsafe { (av_sample_fmt_is_planar(f) != 0, av_get_bytes_per_sample(f).max(0) as usize) };
+        let (planar, bytes) =
+            unsafe { (av_sample_fmt_is_planar(f) != 0, av_get_bytes_per_sample(f).max(0) as usize) };
         let ch = self.ch_layout.nb_channels.max(0) as usize;
-        if planar { (ch, self.nb_samples as usize * bytes, f) } else { (1, self.nb_samples as usize * bytes * ch, f) }
+        if planar {
+            (ch, self.nb_samples as usize * bytes, f)
+        } else {
+            (1, self.nb_samples as usize * bytes * ch, f)
+        }
     }
     /// Bytes of a sound plane (all channels when interleaved).
     pub fn sound_plane(&self, i: usize) -> &[u8] {
         let (n, bytes, _) = self.sound_planes();
         // SAFETY: `extended_data` has one pointer per plane with at least `bytes` bytes.
         unsafe {
-            if i >= n || self.extended_data.is_null() || (*self.extended_data.add(i)).is_null() { return &[]; }
+            if i >= n || self.extended_data.is_null() || (*self.extended_data.add(i)).is_null() {
+                return &[];
+            }
             std::slice::from_raw_parts(*self.extended_data.add(i), bytes)
         }
     }
     /// Same for a frame made by `sound`.
     pub fn sound_plane_mut(&mut self, i: usize) -> &mut [u8] {
         let (n, bytes, _) = self.sound_planes();
-        if i >= n || i >= self.data.len() || self.data[i].is_null() { return &mut []; }
+        if i >= n || i >= self.data.len() || self.data[i].is_null() {
+            return &mut [];
+        }
         // SAFETY: allocated with that size by `av_frame_get_buffer`.
         unsafe { std::slice::from_raw_parts_mut(self.data[i], bytes) }
     }
@@ -231,12 +279,24 @@ impl Input {
         // SAFETY: `streams` holds `nb_streams` valid pointers.
         (0..self.nb_streams as usize).map(|i| Stream(unsafe { &**self.streams.add(i) }))
     }
-    pub fn stream(&self, i: usize) -> Option<Stream<'_>> { self.streams().nth(i) }
+    pub fn stream(&self, i: usize) -> Option<Stream<'_>> {
+        self.streams().nth(i)
+    }
     /// Main picture track. Covers of music files are not video.
     pub fn video(&self) -> Option<usize> {
         self.streams()
-            .filter(|s| s.kind() == AVMediaType::VIDEO && s.0.disposition & (DISPOSITION_ATTACHED_PIC | DISPOSITION_TIMED_THUMBNAILS) == 0 && s.codec_id() != AVCodecID::NONE)
-            .max_by_key(|s| (s.0.disposition & DISPOSITION_DEFAULT, s.size().0 as u64 * s.size().1 as u64, std::cmp::Reverse(s.0.index)))
+            .filter(|s| {
+                s.kind() == AVMediaType::VIDEO
+                    && s.0.disposition & (DISPOSITION_ATTACHED_PIC | DISPOSITION_TIMED_THUMBNAILS) == 0
+                    && s.codec_id() != AVCodecID::NONE
+            })
+            .max_by_key(|s| {
+                (
+                    s.0.disposition & DISPOSITION_DEFAULT,
+                    s.size().0 as u64 * s.size().1 as u64,
+                    std::cmp::Reverse(s.0.index),
+                )
+            })
             .map(|s| s.0.index as usize)
     }
     /// Main sound track.
@@ -250,7 +310,10 @@ impl Input {
     pub fn select(&mut self, keep: &[usize]) {
         for i in 0..self.nb_streams as usize {
             // SAFETY: valid stream pointers, unique access through `&mut self`.
-            unsafe { (**self.streams.add(i)).discard = if keep.contains(&i) { AVDiscard::DEFAULT } else { AVDiscard::ALL } };
+            unsafe {
+                (**self.streams.add(i)).discard =
+                    if keep.contains(&i) { AVDiscard::DEFAULT } else { AVDiscard::ALL }
+            };
         }
     }
     /// Next packet; false at the end of the file. Damaged pieces are jumped over by FFmpeg.
@@ -264,7 +327,10 @@ impl Input {
             Ok(_) => Ok(true),
             Err(e) if e.is_eof() => Ok(false),
             // Files cut short end with a read error: what was read is still good.
-            Err(e) => { log::debug!("lectura interrumpida: {e}"); Ok(false) }
+            Err(e) => {
+                log::debug!("lectura interrumpida: {e}");
+                Ok(false)
+            }
         }
     }
     /// Jumps to the key frame at or before `ts` (units of the stream).
@@ -275,7 +341,9 @@ impl Input {
     }
     /// Time stamp of the key frame at or before `ts`, when the container has an index.
     pub fn key_before(&self, stream: usize, ts: i64) -> Option<i64> {
-        if stream >= self.nb_streams as usize { return None; }
+        if stream >= self.nb_streams as usize {
+            return None;
+        }
         // SAFETY: valid stream; the entry is read at once.
         unsafe {
             let st = *self.streams.add(stream);
@@ -294,18 +362,38 @@ impl Stream<'_> {
         // SAFETY: always set by libavformat.
         unsafe { &*self.0.codecpar }
     }
-    pub fn kind(&self) -> AVMediaType { self.par().codec_type }
-    pub fn codec_id(&self) -> AVCodecID { self.par().codec_id }
+    pub fn kind(&self) -> AVMediaType {
+        self.par().codec_type
+    }
+    pub fn codec_id(&self) -> AVCodecID {
+        self.par().codec_id
+    }
     /// Short name, like `h264`.
     // SAFETY: returns a static string for any id.
-    pub fn codec_name(&self) -> String { text(unsafe { avcodec_get_name(self.codec_id()) }) }
-    pub fn size(&self) -> (u32, u32) { (self.par().width.max(0) as u32, self.par().height.max(0) as u32) }
-    pub fn pixel_format(&self) -> AVPixelFormat { AVPixelFormat(self.par().format) }
-    pub fn sample_rate(&self) -> u32 { self.par().sample_rate.max(0) as u32 }
-    pub fn channels(&self) -> u32 { self.par().ch_layout.nb_channels.max(0) as u32 }
-    pub fn seek_preroll(&self) -> i64 { self.par().seek_preroll.max(0) as i64 }
-    pub fn start(&self) -> Option<i64> { known(self.0.start_time) }
-    pub fn duration(&self) -> Option<i64> { known(self.0.duration).filter(|d| *d > 0) }
+    pub fn codec_name(&self) -> String {
+        text(unsafe { avcodec_get_name(self.codec_id()) })
+    }
+    pub fn size(&self) -> (u32, u32) {
+        (self.par().width.max(0) as u32, self.par().height.max(0) as u32)
+    }
+    pub fn pixel_format(&self) -> AVPixelFormat {
+        AVPixelFormat(self.par().format)
+    }
+    pub fn sample_rate(&self) -> u32 {
+        self.par().sample_rate.max(0) as u32
+    }
+    pub fn channels(&self) -> u32 {
+        self.par().ch_layout.nb_channels.max(0) as u32
+    }
+    pub fn seek_preroll(&self) -> i64 {
+        self.par().seek_preroll.max(0) as i64
+    }
+    pub fn start(&self) -> Option<i64> {
+        known(self.0.start_time)
+    }
+    pub fn duration(&self) -> Option<i64> {
+        known(self.0.duration).filter(|d| *d > 0)
+    }
     /// Width of a pixel divided by its height.
     pub fn pixel_aspect(&self) -> f32 {
         let (a, b) = (self.0.sample_aspect_ratio, self.par().sample_aspect_ratio);
@@ -326,7 +414,11 @@ impl Stream<'_> {
             #[cfg(ffmpeg_6_1)]
             let m = {
                 let p = self.par();
-                let d = av_packet_side_data_get(p.coded_side_data, p.nb_coded_side_data, AVPacketSideDataType::DISPLAYMATRIX);
+                let d = av_packet_side_data_get(
+                    p.coded_side_data,
+                    p.nb_coded_side_data,
+                    AVPacketSideDataType::DISPLAYMATRIX,
+                );
                 if d.is_null() || (*d).size < 36 { ptr::null() } else { (*d).data as *const i32 }
             };
             #[cfg(not(ffmpeg_6_1))]
@@ -346,10 +438,15 @@ pub fn aspect(r: AVRational) -> f32 {
 }
 
 /// What came out of a codec.
-pub enum Step { Ready, NeedsInput, End }
+pub enum Step {
+    Ready,
+    NeedsInput,
+    End,
+}
 
 /// Hardware decoders of each system.
-const HARDWARE: AVHWDeviceType = if cfg!(target_os = "macos") { AVHWDeviceType::VIDEOTOOLBOX } else { AVHWDeviceType::VAAPI };
+const HARDWARE: AVHWDeviceType =
+    if cfg!(target_os = "macos") { AVHWDeviceType::VIDEOTOOLBOX } else { AVHWDeviceType::VAAPI };
 
 /// Chooses the hardware format saved in `opaque` when offered, otherwise what FFmpeg would choose alone.
 unsafe extern "C" fn pick_format(c: *mut AVCodecContext, list: *const AVPixelFormat) -> AVPixelFormat {
@@ -358,7 +455,9 @@ unsafe extern "C" fn pick_format(c: *mut AVCodecContext, list: *const AVPixelFor
         let want = (*c).opaque as usize as c_int;
         let mut p = list;
         while (*p).0 != AVPixelFormat::NONE.0 {
-            if (*p).0 == want { return *p; }
+            if (*p).0 == want {
+                return *p;
+            }
             p = p.add(1);
         }
         avcodec_default_get_format(c, list)
@@ -369,7 +468,9 @@ impl Codec {
     fn alloc(codec: *const AVCodec) -> Result<Self> {
         // SAFETY: `codec` is a static descriptor; null is checked.
         let p = unsafe { avcodec_alloc_context3(codec) };
-        if p.is_null() { bail!("sin memoria") }
+        if p.is_null() {
+            bail!("sin memoria")
+        }
         Ok(Self(p))
     }
     /// Decoder for a track. `hardware` is a wish: without a device this returns an error and the caller asks again without it.
@@ -385,8 +486,12 @@ impl Codec {
                     _ => {}
                 }
             }
-            if codec.is_null() { codec = avcodec_find_decoder(s.codec_id()); }
-            if codec.is_null() { bail!("FFmpeg no sabe leer el códec «{}»", s.codec_name()) }
+            if codec.is_null() {
+                codec = avcodec_find_decoder(s.codec_id());
+            }
+            if codec.is_null() {
+                bail!("FFmpeg no sabe leer el códec «{}»", s.codec_name())
+            }
             let mut c = Self::alloc(codec)?;
             check(avcodec_parameters_to_context(c.0, s.0.codecpar))?;
             c.pkt_timebase = s.0.time_base;
@@ -408,7 +513,9 @@ impl Codec {
         }
     }
     /// Picture memory lives in the graphics card.
-    pub fn is_hardware(&self, f: &Frame) -> bool { !f.hw_frames_ctx.is_null() }
+    pub fn is_hardware(&self, f: &Frame) -> bool {
+        !f.hw_frames_ctx.is_null()
+    }
     /// Copy of a hardware picture in normal memory.
     pub fn download(f: &Frame) -> Result<Frame> {
         let out = Frame::new()?;
@@ -452,21 +559,26 @@ impl Codec {
     }
     /// Forget everything, after a jump.
     // SAFETY: valid open context.
-    pub fn flush(&mut self) { unsafe { avcodec_flush_buffers(self.0) } }
+    pub fn flush(&mut self) {
+        unsafe { avcodec_flush_buffers(self.0) }
+    }
 
     /// Encoder not opened yet, to be configured by the caller.
     pub fn encoder(name: &CStr) -> Result<Self> {
         init();
         // SAFETY: static descriptor or null.
         let codec = unsafe { avcodec_find_encoder_by_name(name.as_ptr()) };
-        if codec.is_null() { bail!("este FFmpeg no incluye el codificador «{}»", name.to_string_lossy()) }
+        if codec.is_null() {
+            bail!("este FFmpeg no incluye el codificador «{}»", name.to_string_lossy())
+        }
         Self::alloc(codec)
     }
     /// Private option of the encoder, like `crf`.
     pub fn option(&mut self, key: &CStr, value: &str) -> Result<()> {
         let v = CString::new(value)?;
         // SAFETY: `priv_data` belongs to the context and describes its own options.
-        check(unsafe { av_opt_set(self.priv_data, key.as_ptr(), v.as_ptr(), 0) }).with_context(|| format!("opción {} = {value}", key.to_string_lossy()))?;
+        check(unsafe { av_opt_set(self.priv_data, key.as_ptr(), v.as_ptr(), 0) })
+            .with_context(|| format!("opción {} = {value}", key.to_string_lossy()))?;
         Ok(())
     }
     pub fn stereo(&mut self) {
@@ -474,16 +586,24 @@ impl Codec {
         unsafe { av_channel_layout_default(&mut self.ch_layout, 2) }
     }
     /// Makes the encoder read its pictures from the graphics card (VAAPI) and gives where to copy them.
-    pub fn upload_pool(&mut self, device: AVHWDeviceType, hw: AVPixelFormat, sw: AVPixelFormat) -> Result<()> {
+    pub fn upload_pool(
+        &mut self,
+        device: AVHWDeviceType,
+        hw: AVPixelFormat,
+        sw: AVPixelFormat,
+    ) -> Result<()> {
         // SAFETY: every reference is either moved into the context or released here.
         unsafe {
             let mut dev = ptr::null_mut();
             check(av_hwdevice_ctx_create(&mut dev, device, ptr::null(), ptr::null_mut(), 0))?;
             let pool = av_hwframe_ctx_alloc(dev);
             av_buffer_unref(&mut dev);
-            if pool.is_null() { bail!("sin memoria") }
+            if pool.is_null() {
+                bail!("sin memoria")
+            }
             let f = (*pool).data as *mut AVHWFramesContext;
-            ((*f).format, (*f).sw_format, (*f).width, (*f).height, (*f).initial_pool_size) = (hw, sw, self.width, self.height, 20);
+            ((*f).format, (*f).sw_format, (*f).width, (*f).height, (*f).initial_pool_size) =
+                (hw, sw, self.width, self.height, 20);
             self.hw_frames_ctx = pool;
             self.pix_fmt = hw;
             check(av_hwframe_ctx_init(pool))?;
@@ -507,11 +627,16 @@ impl Codec {
         check(unsafe { avcodec_open2(self.0, self.codec, ptr::null_mut()) }).map(|_| ())
     }
     /// Fixed amount of samples per packet, or zero.
-    pub fn block(&self) -> usize { self.frame_size.max(0) as usize }
+    pub fn block(&self) -> usize {
+        self.frame_size.max(0) as usize
+    }
 }
 
 /// File being written.
-pub struct Muxer { ctx: *mut AVFormatContext, header: bool }
+pub struct Muxer {
+    ctx: *mut AVFormatContext,
+    header: bool,
+}
 // SAFETY: as in `owner!`.
 unsafe impl Send for Muxer {}
 impl Muxer {
@@ -522,7 +647,13 @@ impl Muxer {
         let mut p = ptr::null_mut();
         // SAFETY: `p` is filled or an error is returned; then it has an owner.
         unsafe {
-            check(avformat_alloc_output_context2(&mut p, ptr::null(), format.map_or(ptr::null(), |f| f.as_ptr()), u.as_ptr())).context("la extensión del archivo no corresponde a ningún formato de video o audio")?;
+            check(avformat_alloc_output_context2(
+                &mut p,
+                ptr::null(),
+                format.map_or(ptr::null(), |f| f.as_ptr()),
+                u.as_ptr(),
+            ))
+            .context("la extensión del archivo no corresponde a ningún formato de video o audio")?;
             let s = Self { ctx: p, header: false };
             check(avio_open(&mut (*p).pb, u.as_ptr(), 2)).context("no se pudo crear el archivo")?;
             Ok(s)
@@ -536,14 +667,18 @@ impl Muxer {
     /// To be called before opening the encoder.
     pub fn prepare(&self, c: &mut Codec) {
         // SAFETY: `oformat` is set on every output.
-        if unsafe { (*(*self.ctx).oformat).flags } & FORMAT_GLOBAL_HEADER != 0 { c.flags |= CODEC_FLAG_GLOBAL_HEADER; }
+        if unsafe { (*(*self.ctx).oformat).flags } & FORMAT_GLOBAL_HEADER != 0 {
+            c.flags |= CODEC_FLAG_GLOBAL_HEADER;
+        }
     }
     /// Adds a track for an open encoder.
     pub fn add(&mut self, c: &Codec) -> Result<usize> {
         // SAFETY: valid contexts; the new stream belongs to the output.
         unsafe {
             let st = avformat_new_stream(self.ctx, ptr::null());
-            if st.is_null() { bail!("sin memoria") }
+            if st.is_null() {
+                bail!("sin memoria")
+            }
             check(avcodec_parameters_from_context((*st).codecpar, c.0))?;
             (*st).time_base = c.time_base;
             (*st).avg_frame_rate = c.framerate;
@@ -556,7 +691,9 @@ impl Muxer {
         // SAFETY: the dictionary is ours and freed here.
         unsafe {
             let mut d = ptr::null_mut();
-            for (k, v) in options { av_dict_set(&mut d, k.as_ptr(), v.as_ptr(), 0); }
+            for (k, v) in options {
+                av_dict_set(&mut d, k.as_ptr(), v.as_ptr(), 0);
+            }
             let r = avformat_write_header(self.ctx, &mut d);
             av_dict_free(&mut d);
             check(r).context("el formato de archivo no admite estos ajustes")?;
@@ -571,7 +708,8 @@ impl Muxer {
         unsafe {
             let st = *(*self.ctx).streams.add(stream);
             av_packet_rescale_ts(p.0, tb, (*st).time_base);
-            check(av_interleaved_write_frame(self.ctx, p.0)).context("no se pudo escribir (¿disco lleno?)")?;
+            check(av_interleaved_write_frame(self.ctx, p.0))
+                .context("no se pudo escribir (¿disco lleno?)")?;
         }
         Ok(())
     }
@@ -579,9 +717,13 @@ impl Muxer {
     pub fn finish(mut self) -> Result<()> {
         // SAFETY: called once, after the header.
         unsafe {
-            if self.header { check(av_write_trailer(self.ctx)).context("no se pudo terminar el archivo (¿disco lleno?)")?; }
+            if self.header {
+                check(av_write_trailer(self.ctx))
+                    .context("no se pudo terminar el archivo (¿disco lleno?)")?;
+            }
             self.header = false;
-            check(avio_closep(&mut (*self.ctx).pb)).context("no se pudo terminar el archivo (¿disco lleno?)")?;
+            check(avio_closep(&mut (*self.ctx).pb))
+                .context("no se pudo terminar el archivo (¿disco lleno?)")?;
         }
         Ok(())
     }
@@ -608,12 +750,28 @@ pub struct PixelInfo {
 }
 /// Where the samples of a component are inside its plane, in bytes, and how many bits they are shifted up.
 #[derive(Clone, Copy, Debug)]
-pub struct Component { pub plane: usize, pub step: usize, pub offset: usize, pub shift: u32 }
+pub struct Component {
+    pub plane: usize,
+    pub step: usize,
+    pub offset: usize,
+    pub shift: u32,
+}
 pub fn pixel_info(f: AVPixelFormat) -> Option<PixelInfo> {
     // SAFETY: static descriptor or null.
     let d = unsafe { av_pix_fmt_desc_get(f).as_ref() }?;
-    let l = |i: usize| Component { plane: d.comp[i].plane as usize, step: d.comp[i].step as usize, offset: d.comp[i].offset as usize, shift: d.comp[i].shift as u32 };
-    Some(PixelInfo { flags: d.flags as u64, components: d.nb_components as usize, depth: d.comp[0].depth as u32, chroma_shift: (d.log2_chroma_w as u32, d.log2_chroma_h as u32), layout: [l(0), l(1), l(2)] })
+    let l = |i: usize| Component {
+        plane: d.comp[i].plane as usize,
+        step: d.comp[i].step as usize,
+        offset: d.comp[i].offset as usize,
+        shift: d.comp[i].shift as u32,
+    };
+    Some(PixelInfo {
+        flags: d.flags as u64,
+        components: d.nb_components as usize,
+        depth: d.comp[0].depth as u32,
+        chroma_shift: (d.log2_chroma_w as u32, d.log2_chroma_h as u32),
+        layout: [l(0), l(1), l(2)],
+    })
 }
 
 /// One side of a conversion.
@@ -628,23 +786,57 @@ pub struct Layout {
 }
 
 /// Format and size conversion, remembered between calls with the same sizes.
-pub struct Scaler { ctx: *mut SwsContext, key: Option<(Layout, Layout)> }
+pub struct Scaler {
+    ctx: *mut SwsContext,
+    key: Option<(Layout, Layout)>,
+}
 // SAFETY: as in `owner!`.
 unsafe impl Send for Scaler {}
-impl Default for Scaler { fn default() -> Self { Self { ctx: ptr::null_mut(), key: None } } }
+impl Default for Scaler {
+    fn default() -> Self {
+        Self { ctx: ptr::null_mut(), key: None }
+    }
+}
 impl Scaler {
     fn prepare(&mut self, from: Layout, to: Layout) -> Result<()> {
-        if self.key == Some((from, to)) { return Ok(()); }
+        if self.key == Some((from, to)) {
+            return Ok(());
+        }
         self.key = None;
         let shrink = to.width < from.width || to.height < from.height;
-        let flags = if shrink { SWS_AREA } else { SWS_BILINEAR } | SWS_FULL_CHR_H_INT | SWS_ACCURATE_RND | SWS_BITEXACT;
+        let flags = if shrink { SWS_AREA } else { SWS_BILINEAR }
+            | SWS_FULL_CHR_H_INT
+            | SWS_ACCURATE_RND
+            | SWS_BITEXACT;
         // SAFETY: the old context is freed before its replacement; the tables are static.
         unsafe {
             sws_freeContext(self.ctx);
-            self.ctx = sws_getContext(from.width as c_int, from.height as c_int, from.format, to.width as c_int, to.height as c_int, to.format, flags, ptr::null_mut(), ptr::null_mut(), ptr::null());
-            if self.ctx.is_null() { bail!("formato de imagen no admitido") }
+            self.ctx = sws_getContext(
+                from.width as c_int,
+                from.height as c_int,
+                from.format,
+                to.width as c_int,
+                to.height as c_int,
+                to.format,
+                flags,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null(),
+            );
+            if self.ctx.is_null() {
+                bail!("formato de imagen no admitido")
+            }
             // Refused (and not needed) when neither side is YUV.
-            sws_setColorspaceDetails(self.ctx, sws_getCoefficients(from.matrix), from.full_range as c_int, sws_getCoefficients(to.matrix), to.full_range as c_int, 0, 1 << 16, 1 << 16);
+            sws_setColorspaceDetails(
+                self.ctx,
+                sws_getCoefficients(from.matrix),
+                from.full_range as c_int,
+                sws_getCoefficients(to.matrix),
+                to.full_range as c_int,
+                0,
+                1 << 16,
+                1 << 16,
+            );
         }
         self.key = Some((from, to));
         Ok(())
@@ -653,29 +845,69 @@ impl Scaler {
     pub fn frame(&mut self, src: &Frame, from: Layout, dst: &mut Frame, to: Layout) -> Result<()> {
         self.prepare(from, to)?;
         // SAFETY: both frames have the sizes and formats of the context.
-        check(unsafe { sws_scale(self.ctx, src.data.as_ptr() as *const *const u8, src.linesize.as_ptr(), 0, from.height as c_int, dst.data.as_ptr(), dst.linesize.as_ptr()) })?;
+        check(unsafe {
+            sws_scale(
+                self.ctx,
+                src.data.as_ptr() as *const *const u8,
+                src.linesize.as_ptr(),
+                0,
+                from.height as c_int,
+                dst.data.as_ptr(),
+                dst.linesize.as_ptr(),
+            )
+        })?;
         Ok(())
     }
     /// Converts planes in our own memory into one packed picture, with rows of `stride` bytes.
-    pub fn planes(&mut self, src: &[(&[u8], usize)], from: Layout, dst: &mut [u8], stride: usize, to: Layout) -> Result<()> {
+    pub fn planes(
+        &mut self,
+        src: &[(&[u8], usize)],
+        from: Layout,
+        dst: &mut [u8],
+        stride: usize,
+        to: Layout,
+    ) -> Result<()> {
         let i = pixel_info(from.format).context("formato de imagen no admitido")?;
         let (mut data, mut lines) = ([ptr::null::<u8>(); 4], [0; 4]);
         for (n, (d, s)) in src.iter().take(4).enumerate() {
-            let rows = if n == 0 || src.len() < 3 { from.height } else { from.height.div_ceil(1 << i.chroma_shift.1) } as usize;
-            if d.len() < s * rows { bail!("imagen incompleta") }
+            let rows = if n == 0 || src.len() < 3 {
+                from.height
+            } else {
+                from.height.div_ceil(1 << i.chroma_shift.1)
+            } as usize;
+            if d.len() < s * rows {
+                bail!("imagen incompleta")
+            }
             (data[n], lines[n]) = (d.as_ptr(), *s as c_int);
         }
-        if dst.len() < stride * to.height as usize || stride < to.width as usize * 4 { bail!("imagen incompleta") }
+        if dst.len() < stride * to.height as usize || stride < to.width as usize * 4 {
+            bail!("imagen incompleta")
+        }
         self.prepare(from, to)?;
-        let (out, out_lines) = ([dst.as_mut_ptr(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()], [stride as c_int, 0, 0, 0]);
+        let (out, out_lines) = (
+            [dst.as_mut_ptr(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()],
+            [stride as c_int, 0, 0, 0],
+        );
         // SAFETY: the sizes of every plane were checked above.
-        check(unsafe { sws_scale(self.ctx, data.as_ptr(), lines.as_ptr(), 0, from.height as c_int, out.as_ptr(), out_lines.as_ptr()) })?;
+        check(unsafe {
+            sws_scale(
+                self.ctx,
+                data.as_ptr(),
+                lines.as_ptr(),
+                0,
+                from.height as c_int,
+                out.as_ptr(),
+                out_lines.as_ptr(),
+            )
+        })?;
         Ok(())
     }
 }
 impl Drop for Scaler {
     // SAFETY: freed once; null is allowed.
-    fn drop(&mut self) { unsafe { sws_freeContext(self.ctx) } }
+    fn drop(&mut self) {
+        unsafe { sws_freeContext(self.ctx) }
+    }
 }
 
 /// Whether this FFmpeg has an encoder.

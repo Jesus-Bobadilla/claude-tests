@@ -28,6 +28,16 @@ macro_rules! ids {($($(#[$m:meta])* $n:ident),* $(,)?) => {$(
 )*}}
 
 ids!(
-    MediaId, SequenceId, TrackId, ClipId, /// Clips sharing a link move, split and delete together.
-    LinkId, EffectId, BusId, SceneId, NodeId, TextureId, MarkerId,
+    MediaId,
+    SequenceId,
+    TrackId,
+    ClipId,
+    /// Clips sharing a link move, split and delete together.
+    LinkId,
+    EffectId,
+    BusId,
+    SceneId,
+    NodeId,
+    TextureId,
+    MarkerId,
 );
