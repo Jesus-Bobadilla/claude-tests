@@ -443,7 +443,7 @@
  "settings.snapping": "Pegar los clips a los bordes al moverlos",
  "settings.safe_area": "Mostrar márgenes seguros para textos",
  "settings.chip": "Leer los videos con el chip gráfico",
- "settings.chip.tip": "Ayuda a reproducir videos 4K. A cambio, saltar de un punto a otro es algo más lento",
+ "settings.chip.tip": "Descarga al procesador. Según el equipo, puede ir mejor o peor: pruébalo solo si un video va a tirones. Las copias ligeras suelen ayudar más",
  "settings.shortcuts": "Atajos de teclado",
  "settings.shortcuts.hint": "Haz clic en una tecla para cambiarla.",
  "settings.search": "Buscar una acción",

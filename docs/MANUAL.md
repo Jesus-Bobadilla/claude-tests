@@ -77,8 +77,8 @@ hacia atrás. El sonido mantiene su tono si dejas encendido **Mantener el tono d
 Si un video va a tirones, haz clic derecho en él en **Medios** y elige **Crear copia ligera**. Solo se usa para editar: al exportar se lee
 siempre el original. También puedes bajar la calidad de la vista previa junto a **Ajustar**.
 
-Con videos 4K, prueba además **Leer los videos con el chip gráfico** en **Preferencias**. Reproduce con más soltura, aunque saltar de un punto a
-otro es algo más lento. Cuánto da tu equipo lo dice `montaje medir` ([más detalles](RENDIMIENTO.md)).
+Con videos 4K, crea siempre la copia ligera: es lo que más ayuda. En **Preferencias** también está **Leer los videos con el chip gráfico**, que
+descarga al procesador; según el equipo va mejor o peor. Cuánto da el tuyo lo dice `montaje medir` ([mediciones](RENDIMIENTO.md)).
 
 ## Color
 
