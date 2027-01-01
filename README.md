@@ -4,7 +4,7 @@
 # Montaje
 
 **Editor de video de escritorio para Linux y Mac, hecho en Rust.**
-Video, fotos, color, mezcla de sonido, animación 3D y pintura de texturas en un solo programa y un solo timeline.
+Video, fotos, color, mezcla de sonido, animación 3D y pintura de texturas en un solo programa, sobre la misma línea de tiempo.
 
 ![Montaje editando un video](docs/imagenes/editar.png)
 </div>
@@ -14,9 +14,9 @@ Video, fotos, color, mezcla de sonido, animación 3D y pintura de texturas en un
 | | |
 |---|---|
 | **Editar** | Las pistas que quieras de video y sonido. Cortar, recortar, mover con imán, transiciones, velocidad y rampas, reversa, cuadro congelado, clips compuestos, títulos animados, máscaras, 12 modos de mezcla |
-| **Color** | Luz, contraste, saturación, temperatura, curvas, ruedas, color por color, archivos LUT, estilos de un clic y monitores de señal |
-| **Audio** | Mezclador con canales, buses y master; ecualizador, compresor, puerta, limitador, reverberación y eco; la música baja sola cuando hablas; volumen medido en LUFS |
-| **3D** | Modelos glTF, OBJ y FBX, textos en 3D, luces, cámara y animación con keyframes. **Una escena 3D es un clip**: se pone encima del video como cualquier otro |
+| **Color** | Luz, contraste, saturación, temperatura, curvas, ruedas, color por color, archivos LUT, estilos de un clic y medidores |
+| **Audio** | Mezclador con una columna por pista, grupos y sonido final; ecualizador, compresor, puerta, limitador, reverberación y eco; la música baja sola cuando hablas; volumen medido en LUFS |
+| **3D** | Modelos glTF, OBJ y FBX, textos en 3D, luces, cámara y animación con puntos clave. **Una escena 3D es un clip**: se pone encima del video como cualquier otro |
 | **Texturas** | Pintar por capas en plano o directamente sobre el modelo, con relieve, brillo y metal |
 | **Exportar** | MP4 (H.264 y H.265), ProRes con transparencia, GIF, PNG, WAV y MP3, con tamaños listos para YouTube, TikTok o Instagram |
 

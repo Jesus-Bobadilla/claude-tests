@@ -2,7 +2,7 @@
 
 Necesitas Rust estable reciente (1.97 o posterior; `rustup update stable`) y FFmpeg 5.1 o posterior.
 
-## Linux (Debian, Ubuntu y derivados)
+## Linux (Ubuntu 24.04, Debian 12 o posteriores, y derivados)
 
 ```bash
 sudo bash packaging/linux/deps.sh
@@ -32,7 +32,8 @@ La primera compilación tarda varios minutos. Las siguientes, segundos.
 | macOS | `brew install dylibbundler && bash packaging/macos/dmg.sh` | `dist/Montaje-<versión>-arm64.dmg` |
 
 También se generan en GitHub: pestaña **Actions → Instaladores → Run workflow**, o al subir una etiqueta `v*`. Los dos llevan FFmpeg
-dentro, así que quien los use no tiene que instalar nada.
+dentro, así que quien los use no tiene que instalar nada. El de Linux funciona en sistemas de 2024 o posteriores (Ubuntu 24.04, Debian 13,
+Fedora 40); el de Mac, en la versión de macOS donde se creó o posterior.
 
 ### Aviso de seguridad en Mac
 

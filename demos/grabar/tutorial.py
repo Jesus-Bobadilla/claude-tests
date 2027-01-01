@@ -54,6 +54,7 @@ def main():
         part(s, 6, audio)
         s.click(*TABS["editar"]); s.key("Home"); s.wait(0.5)
         part(s, 7, three_d)
+        s.click(90, 838)
         part(s, 8, paint)
         part(s, 9, export)
 
@@ -83,7 +84,7 @@ def title(s):
 def colour(s):
     s.click(*TABS["color"], 0.7); s.wait(1.0)
     s.click(1542, 395, 0.7); s.wait(0.8)
-    for y, x in [(791, 1671), (831, 1700), (951, 1712)]: s.drag((1680, y), (x, y), 0.6); s.wait(0.2)
+    for y, x in [(791, 1671), (831, 1700), (951, 1694)]: s.drag((1680, y), (x, y), 0.6); s.wait(0.2)
     s.click(1375, 914, 0.7); s.wait(0.4)
     s.drag((731, 475), (1050, 475), 0.9); s.drag((1050, 475), (480, 475), 1.1); s.wait(0.4)
 
@@ -98,17 +99,32 @@ def audio(s):
 
 def three_d(s):
     s.wait(0.3)
-    s.drag((370, 410), (197, 790), 1.0); s.wait(0.5)
-    s.click(*TABS["tres_d"], 0.6); s.wait(5)
+    s.drag((370, 410), (818, 752), 1.0); s.wait(0.5)
+    s.click(*TABS["tres_d"], 0.6); s.wait(1.2)
+    s.click(1612, 388, 0.7); s.wait(0.6)
+    s.click(100, 337, 0.7); s.wait(0.4)
+    s.drag((890, 410), (1120, 625), 0.9); s.wait(0.2)
+    s.click(1760, 188, 0.6); s.wait(0.3)
+    s.click(1710, 322, 0.5); s.wait(0.2)
+    s.click(156, 987, 0.7); s.wait(0.3)
+    s.click(90, 838, 0.5); s.wait(3.0)
 
 
 def paint(s):
     s.click(*TABS["texturas"], 0.6); s.wait(1.2)
     s.click(960, 946, 0.6); s.wait(0.9)
+    s.click(300, 737, 0.5); s.wait(0.2)
+    s.move(850, 560, 0.4)
+    s.path([(850, 560), (930, 520), (1010, 500), (1060, 560), (1000, 600), (900, 590)], 1.8); s.wait(0.2)
+    s.click(224, 586, 0.5); s.click(115, 349, 0.5); s.wait(0.2)
+    for p in [(1080, 500), (960, 560), (820, 520)]: s.click(*p, 0.45)
+    s.wait(1)
 
 
 def export(s):
-    s.click(*TABS["exportar"], 0.7); s.wait(1.2)
+    s.click(*TABS["exportar"], 0.7); s.wait(1.8)
+    s.click(1755, 1025, 0.9); s.wait(0.3)
+    s.move(700, 800, 0.8); s.wait(6)
 
 
 main()
