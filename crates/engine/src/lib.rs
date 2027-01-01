@@ -705,14 +705,18 @@ mod tests {
         let p = Arc::new(p);
         let gpu = Gpu::headless().unwrap();
         let places = [3.1, 0.4, 4.8, 2.0];
-        let truth: Vec<Vec<u8>> = places
+        let fps = p.seq().settings.fps;
+        // The right picture, the one before and the one after.
+        let truth: Vec<[Vec<u8>; 3]> = places
             .iter()
             .map(|t| {
-                let t = Time::from_frame(s(*t).to_frame(p.seq().settings.fps), p.seq().settings.fps);
-                let img = Offline::new(&gpu, p.clone(), 48_000)
-                    .frame(p.active, t, &RenderOptions::new((w, h)))
-                    .unwrap();
-                gpu.read_raw(&gpu.encode_srgb(&img), 4).unwrap()
+                [0, -1, 1].map(|n| {
+                    let t = Time::from_frame(s(*t).to_frame(fps) + n, fps);
+                    let img = Offline::new(&gpu, p.clone(), 48_000)
+                        .frame(p.active, t, &RenderOptions::new((w, h)))
+                        .unwrap();
+                    gpu.read_raw(&gpu.encode_srgb(&img), 4).unwrap()
+                })
             })
             .collect();
         let mut e = Engine::new(gpu.clone()).unwrap();
@@ -731,8 +735,17 @@ mod tests {
                     std::thread::sleep(Duration::from_millis(1));
                 };
                 let got = gpu.read_raw(&img, 4).unwrap();
-                let worst = got.iter().zip(want).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
-                assert!(worst <= 2, "{t} s, chip {chip}: {worst}");
+                let [right, before, after] = want.each_ref().map(|w| {
+                    let d = || got.iter().zip(w).map(|(a, b)| a.abs_diff(*b));
+                    (d().max().unwrap(), d().map(f64::from).sum::<f64>() / got.len() as f64)
+                });
+                // Chips may filter the colour a little, so with them it has to be close, and never closer to another.
+                let limit = if chip { (40, 1.0) } else { (2, 0.5) };
+                assert!(right.0 <= limit.0 && right.1 < limit.1, "{t} s, chip {chip}: {right:?}");
+                assert!(
+                    right.1 < before.1 && right.1 < after.1,
+                    "{t} s, chip {chip}: {right:?} {before:?} {after:?}"
+                );
             }
         }
     }
