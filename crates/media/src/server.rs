@@ -737,11 +737,13 @@ pub struct RealtimeFrames {
     pub pending: bool,
     /// Which ones were not.
     pub missing: Vec<(MediaId, Time)>,
+    /// How old is the oldest of the ones given in their place.
+    pub behind: Time,
 }
 impl RealtimeFrames {
     /// Nothing pending yet.
     pub fn new(server: Arc<FrameServer>, rate: f64) -> Self {
-        Self { server, rate, pending: false, missing: vec![] }
+        Self { server, rate, pending: false, missing: vec![], behind: Time::ZERO }
     }
 }
 impl FrameSource for RealtimeFrames {
@@ -752,6 +754,11 @@ impl FrameSource for RealtimeFrames {
             self.pending = true;
             self.missing.push((media, t));
         }
-        r.frame()
+        let pending = r.is_pending();
+        let f = r.frame();
+        if let Some(f) = f.as_ref().filter(|_| pending) {
+            self.behind = self.behind.max((t - f.pts).abs());
+        }
+        f
     }
 }

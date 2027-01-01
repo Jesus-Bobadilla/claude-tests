@@ -25,6 +25,8 @@ pub struct Playback {
     /// Most frames lost together, and the second where it happened.
     pub gap: usize,
     pub gap_at: f64,
+    /// Seconds between what had to be seen and what was seen, at the worst moment.
+    pub behind: f64,
 }
 
 fn settle(e: &mut Engine, size: (u32, u32), limit: Duration) -> Result<()> {
@@ -55,6 +57,7 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
     std::thread::sleep(Duration::from_millis(500));
     let all = Time::from_secs(secs).to_frame(fps);
     let mut seen = vec![false; all as usize];
+    let mut behind = Time::ZERO;
     let drawing = Arc::new(AtomicUsize::new(0));
     e.play();
     let since = Instant::now();
@@ -69,6 +72,7 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
             continue;
         }
         e.preview(size);
+        behind = behind.max(e.preview_behind());
         drawing.fetch_add(1, Ordering::SeqCst);
         let done = drawing.clone();
         e.gpu().queue.on_submitted_work_done(move || {
@@ -82,6 +86,7 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
     }
     e.pause();
     finish(e.gpu())?;
+    let behind = behind.secs();
     let (mut gap, mut gap_at, mut run) = (0, 0, 0);
     for (i, ok) in seen.iter().enumerate() {
         run = if *ok { 0 } else { run + 1 };
@@ -94,6 +99,7 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
         all: seen.len(),
         gap,
         gap_at: gap_at as f64 / fps.as_f64(),
+        behind,
     })
 }
 
@@ -204,12 +210,13 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
             let size = (s.width / part, s.height / part);
             let r = playback(&mut e, &p, size, secs)?;
             println!(
-                "Reproducir a {}×{}, {way}: {} de {} cuadros a tiempo ({:.1} %); parón más largo, {} cuadros en el segundo {:.1}",
+                "Reproducir a {}×{}, {way}: {} de {} cuadros a tiempo ({:.1} %); los demás, hasta {:.2} s tarde (peor racha, {} en el segundo {:.1})",
                 size.0,
                 size.1,
                 r.seen,
                 r.all,
                 100.0 * r.seen as f64 / r.all.max(1) as f64,
+                r.behind,
                 r.gap,
                 r.gap_at
             );

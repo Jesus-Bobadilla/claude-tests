@@ -366,3 +366,32 @@ fn the_chip_gives_the_frames_of_the_processor() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Asked for more than can be decoded, the picture falls behind but goes on moving, instead of staying on one frame.
+#[test]
+fn too_slow_to_keep_up_is_late_but_not_frozen() {
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../demos/videos/viaje.mp4");
+    let m = item(p, MediaKind::Video);
+    let server = FrameServer::new(FrameServerOptions { workers: 1, ..Default::default() });
+    server.set_media(std::slice::from_ref(&m), false);
+    server.frame_blocking(m.id, Time::ZERO).unwrap();
+    let rate = 24.0;
+    let since = Instant::now();
+    let (mut shown, mut changed, mut still, mut pictures, mut behind) =
+        (Time::ZERO, Instant::now(), Duration::ZERO, 0, 0.0f64);
+    while since.elapsed() < Duration::from_secs(4) {
+        let t = Time::from_secs(since.elapsed().as_secs_f64() * rate);
+        server.request(m.id, t, rate);
+        if let Some(f) = server.try_frame(m.id, t).frame()
+            && f.pts != shown
+        {
+            (shown, changed) = (f.pts, Instant::now());
+            pictures += 1;
+        }
+        still = still.max(changed.elapsed());
+        behind = behind.max((t - shown).secs() / rate);
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    println!("{pictures} pictures, {still:?} still at most, {behind:.2} s behind at most");
+    assert!(pictures >= 4 && still < Duration::from_secs(2), "{pictures} pictures, {still:?} still");
+}

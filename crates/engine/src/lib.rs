@@ -87,6 +87,7 @@ pub struct Engine {
     waiting_since: Option<Instant>,
     /// Since when a jump waits for its frames without drawing.
     jumped: Option<Instant>,
+    behind: Time,
     /// Last drawing with frames missing: what it was, when, and which ones.
     missing: Option<(ShownKey, Instant, Vec<(MediaId, Time)>)>,
     scene_shown: Option<(String, GpuImage)>,
@@ -120,6 +121,7 @@ impl Engine {
             waiting_since: None,
             jumped: None,
             missing: None,
+            behind: Time::ZERO,
             scene_shown: None,
             sides: HashMap::new(),
             scopes: None,
@@ -272,6 +274,7 @@ impl Engine {
         // What cannot be read at all stays out without asking again and again.
         let other = self.stage.take_pending();
         self.pending = a.pending || b.pending || other;
+        self.behind = a.behind.max(b.behind);
         self.missing = (self.pending && !other).then(|| {
             a.missing.append(&mut b.missing);
             (key.clone(), Instant::now(), a.missing)
@@ -307,6 +310,11 @@ impl Engine {
     /// True while the picture shown is not the final one yet: ask for another repaint soon.
     pub fn preview_pending(&self) -> bool {
         self.pending
+    }
+
+    /// How late is the oldest video frame in the last picture, when some did not arrive on time.
+    pub fn preview_behind(&self) -> Time {
+        self.behind
     }
 
     /// Picture of another version of the project (without a correction, with only one clip...) at the current position.
