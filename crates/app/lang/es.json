@@ -507,6 +507,7 @@
  "toast.proxy_ready": "Copia ligera de «{name}» lista",
  "toast.undone": "Deshecho: {what}",
  "toast.redone": "Rehecho: {what}",
+ "toast.gap_stays": "El hueco sigue ahí: debajo suena o se ve otra cosa y se descolocaría. Arrastra los clips para juntarlos.",
  "toast.snap_on": "Imán activado",
  "toast.snap_off": "Imán desactivado",
  "toast.nothing_to_split": "No hay ningún clip bajo la línea roja. Muévela encima de uno para cortarlo.",

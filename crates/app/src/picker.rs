@@ -75,6 +75,13 @@ fn ask(r: Request, mode: Mode) -> Vec<PathBuf> {
     }
 }
 
+/// Runs something that takes the keyboard until it ends. The keys that opened it are released there, so for the window they
+/// would stay down, and the next time they would count as held and do nothing.
+fn in_this_thread(ctx: &egui::Context, work: impl FnOnce()) {
+    work();
+    ctx.input_mut(|i| i.keys_down.clear());
+}
+
 impl Picker {
     /// Opens a dialog. The answer comes later from [`Picker::poll`]; empty when cancelled.
     pub fn open(&mut self, ctx: &egui::Context, purpose: Purpose, r: Request) {
@@ -88,14 +95,14 @@ impl Picker {
             Purpose::SearchMissing | Purpose::Folder => Mode::Folder,
             _ => Mode::Files,
         };
-        let (tx, ctx) = (self.tx.clone(), ctx.clone());
+        let (tx, c, ctx) = (self.tx.clone(), ctx.clone(), ctx.clone());
         let work = move || {
             let _ = tx.send((purpose, ask(r, mode)));
             ctx.request_repaint();
         };
         // macOS only allows dialogs in the main thread, where they have their own event loop.
         if cfg!(target_os = "macos") {
-            work();
+            in_this_thread(&c, work);
             return;
         }
         if let Err(e) = std::thread::Builder::new().name("dialog".into()).spawn(work) {
@@ -128,4 +135,34 @@ pub const MEDIA_EXTENSIONS: &[(&str, &[&str])] = &[
 /// Whether the path is one of our projects.
 pub fn is_project(p: &Path) -> bool {
     p.extension().is_some_and(|e| e.eq_ignore_ascii_case(ve_core::io::EXTENSION))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shortcuts::{Command, Keymap};
+    #[test]
+    fn a_shortcut_works_again_after_its_dialog() {
+        let ctx = egui::Context::default();
+        let press = || egui::RawInput {
+            events: vec![egui::Event::Key {
+                key: egui::Key::I,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::COMMAND,
+            }],
+            ..Default::default()
+        };
+        for time in 1..=3 {
+            let mut got = vec![];
+            let mut out = ctx.run_ui(press(), |ui| {
+                got = Keymap::default().take(ui.ctx(), |_| true);
+                // The key goes up while the dialog is open: the window never knows.
+                in_this_thread(ui.ctx(), || {});
+            });
+            out.textures_delta.clear();
+            assert_eq!(got, [Command::Import], "time {time}");
+        }
+    }
 }

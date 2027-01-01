@@ -420,7 +420,8 @@ impl Sequence {
     }
 
     /// Delete clips and their links. With `ripple` the hole closes as far as other tracks allow.
-    pub fn delete(&mut self, ids: &[ClipId], ripple: bool) -> R {
+    /// Whether every hole was closed, when asked to: something in another row may be in the way.
+    pub fn delete(&mut self, ids: &[ClipId], ripple: bool) -> Result<bool, OpError> {
         let all = self.with_links(ids);
         self.unlocked(&all)?;
         let mut holes: Vec<(Time, Time)> =
@@ -437,16 +438,19 @@ impl Sequence {
                     _ => merged.push(h),
                 }
             }
+            let mut closed = true;
             for (a, b) in merged.into_iter().rev() {
-                self.close_gap(a, b);
+                let follows = self.clips().any(|c| c.start >= b);
+                closed &= self.close_gap(a, b) || !follows;
             }
+            return Ok(closed);
         }
-        Ok(())
+        Ok(true)
     }
-    /// Pull back everything after `to` by the free space in `[from, to)`.
-    pub fn close_gap(&mut self, from: Time, to: Time) {
+    /// Pull back everything after `to` by the free space in `[from, to)`. `false` if that space is not free in every row.
+    pub fn close_gap(&mut self, from: Time, to: Time) -> bool {
         if !self.tracks().filter(|t| !t.locked).all(|t| t.free(from, to)) {
-            return;
+            return false;
         }
         let d = self.ripple_room(to, from - to, &[]);
         for t in self.tracks_mut().filter(|t| !t.locked) {
@@ -461,6 +465,7 @@ impl Sequence {
                 m.t += d;
             }
         }
+        true
     }
 
     /// Show another part of the source without moving the clip.

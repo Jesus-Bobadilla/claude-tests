@@ -220,6 +220,21 @@ fn edges_trim_and_shift_closes_the_hole() {
 }
 
 #[test]
+fn a_hole_that_cannot_be_closed_is_explained() {
+    let (mut h, _dir, ids) = two_clips();
+    let m = h.state().editor.project().media[1].id;
+    h.state_mut().edit("undo.place", |p| {
+        let (_, sound) = p.clips_for(m, s(0.0));
+        let row = p.seq().audio[1].id;
+        p.seq_mut().place(row, sound.unwrap(), PlaceMode::Overwrite).unwrap();
+    });
+    h.state_mut().sel.clips = vec![ids[0]];
+    key(&mut h, Modifiers::SHIFT, Key::Delete);
+    assert_eq!(clips(&h, V1), [(4.0, 6.0)], "the music goes on under the hole, so nothing moves");
+    let said = crate::i18n::t("toast.gap_stays");
+    assert!(h.state().toasts.texts().contains(&said));
+}
+#[test]
 fn delete_leaves_a_hole_and_shift_delete_does_not() {
     let (mut h, _dir, _) = two_clips();
     let p = at(&h, 2.0, V1);

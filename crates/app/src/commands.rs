@@ -391,8 +391,10 @@ impl App {
             });
         } else if !self.sel.clips.is_empty() {
             let ids = std::mem::take(&mut self.sel.clips);
-            if self.op("undo.delete", |s| s.delete(&ids, ripple)).is_none() {
-                self.sel.clips = ids;
+            match self.op("undo.delete", |s| s.delete(&ids, ripple)) {
+                None => self.sel.clips = ids,
+                Some(false) => self.toasts.info(t("toast.gap_stays")),
+                Some(true) => {}
             }
         } else if !self.sel.media.is_empty() {
             let ids = self.sel.media.clone();
