@@ -50,6 +50,11 @@ impl Engine {
 
     /// Analyse files in the background; results come from `poll`.
     pub fn import(&mut self, _paths: Vec<PathBuf>) {}
+    /// Light copy of a video for smooth preview, made in the background. Progress and result come from `poll`.
+    pub fn make_proxy(&mut self, _media: MediaId) {}
+    pub fn cancel_proxy(&mut self, _media: MediaId) {}
+    /// Called from any thread when something is ready to be shown, so the interface can sleep meanwhile.
+    pub fn set_waker(&mut self, _f: Arc<dyn Fn() + Send + Sync>) {}
     pub fn poll(&mut self) -> Vec<EngineEvent> { vec![] }
     /// Returns what is ready and orders what is not. `height` in pixels.
     pub fn thumbnail(&mut self, _media: MediaId, _t: Time, _height: u32) -> Option<Arc<Thumb>> { None }

@@ -33,8 +33,11 @@ impl Editor {
             self.revision += 1;
             return r;
         }
+        let steps = self.revision;
+        self.merge = None;
         let r = self.apply(label, f);
-        self.merge = Some(key.to_string());
+        // Without a step of its own, the next call would join somebody else's.
+        if self.revision != steps { self.merge = Some(key.to_string()); }
         r
     }
     pub fn commit(&mut self) { self.merge = None; }
@@ -89,6 +92,15 @@ mod tests {
         e.undo();
         assert_eq!(e.project().name, "Sin título");
         assert!(e.undo().is_none());
+    }
+    #[test]
+    fn a_drag_that_starts_still_does_not_join_the_previous_step() {
+        let mut e = Editor::new(Project::default());
+        e.edit("Uno", |p| p.name = "uno".into());
+        e.edit_merged("Dos", "k", |_| ());
+        e.edit_merged("Dos", "k", |p| p.name = "dos".into());
+        e.undo();
+        assert_eq!(e.project().name, "uno");
     }
     #[test]
     fn edits_without_changes_leave_no_trace() {
