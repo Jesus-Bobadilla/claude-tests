@@ -44,5 +44,11 @@ jobs:
           system_profiler SPHardwareDataType | grep -E 'Chip|Cores|Memory'
           # Three times: these machines are virtual and share their processor.
           for i in 1 2 3; do /tmp/montaje/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
+      - name: How fast it is with a 4K film
+        run: |
+          cd demos/videos && mv viaje.mp4 pequeno.mp4
+          ffmpeg -v error -i pequeno.mp4 -vf scale=3840:2160 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a copy viaje.mp4
+          cd ../.. && ls -la demos/videos
+          for i in 1 2 3; do /tmp/montaje/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
       - uses: actions/upload-artifact@v4
         with: { name: Montaje-macos, path: dist/*.dmg }
