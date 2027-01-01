@@ -1,0 +1,212 @@
+//! Background decoding: right frames, nothing waits, memory under control.
+mod common;
+use common::*;
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::{Duration, Instant},
+};
+use ve_core::{FrameRate, FrameSource, MediaId, MediaItem, MediaKind, Time};
+use ve_media::*;
+
+const FPS: FrameRate = FrameRate::FPS_30;
+const LONG_GROUPS: &str = "-c:v libx264 -preset veryfast -bf 3 -g 60";
+
+fn item(path: PathBuf, kind: MediaKind) -> MediaItem { MediaItem { id: MediaId::new(), name: String::new(), path, kind, info: Default::default(), proxy: None } }
+fn at(n: i64) -> Time { Time::from_frame(n, FPS) }
+fn server(mb: usize) -> Arc<FrameServer> { Arc::new(FrameServer::new(FrameServerOptions { cache_bytes: mb << 20, ..Default::default() })) }
+/// Asks as the preview does until the exact frame is there.
+fn wait(s: &FrameServer, m: MediaId, t: Time, rate: f64) -> (u32, Duration) {
+    let from = Instant::now();
+    loop {
+        s.request(m, t, rate);
+        if let FrameResult::Exact(f) = s.try_frame(m, t) { return (number(&f), from.elapsed()); }
+        assert!(from.elapsed() < Duration::from_secs(20), "it never came");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+
+#[test]
+fn blocking_frames_are_exact_from_many_threads() {
+    let Some(d) = Files::new() else { return };
+    let a = item(d.counter("a.mp4", "320x180", "30", 200, LONG_GROUPS), MediaKind::Video);
+    let b = item(d.counter("b.mkv", "320x180", "30", 200, "-c:v libx264 -preset veryfast -g 30"), MediaKind::Video);
+    let s = server(20);
+    s.set_media(&[a.clone(), b.clone()], false);
+    std::thread::scope(|scope| {
+        for k in 0..4u64 {
+            let (s, m) = (s.clone(), if k % 2 == 0 { a.id } else { b.id });
+            scope.spawn(move || {
+                let mut source = BlockingFrames(s.clone());
+                let mut dice = Dice(k);
+                for i in 0..200 {
+                    let n = match k { 0 | 1 => i, 2 => 199 - i, _ => dice.below(200) as i64 };
+                    assert_eq!(number(&source.frame(m, at(n)).unwrap()) as i64, n, "thread {k}");
+                }
+            });
+        }
+    });
+    assert_eq!(number(&s.frame_blocking(a.id, Time::from_secs(99.0)).unwrap()), 199);
+    assert!(s.cached_bytes() <= 20 << 20 && s.take_errors().is_empty());
+}
+
+#[test]
+fn memory_has_a_limit() {
+    let Some(d) = Files::new() else { return };
+    let files: Vec<_> = (0..3).map(|i| item(d.counter(&format!("{i}.mp4"), "640x360", "30", 150, LONG_GROUPS), MediaKind::Video)).collect();
+    // A frame takes 345 600 bytes: six megabytes are eighteen frames.
+    let s = server(6);
+    s.set_media(&files, false);
+    let mut most = 0;
+    for n in 0..150 {
+        for (k, f) in files.iter().enumerate() {
+            let n = if k == 1 { 149 - n } else { n };
+            s.request(f.id, at(n), if k == 1 { -1.0 } else { 1.0 });
+            most = most.max(s.cached_bytes());
+            assert_eq!(number(&s.frame_blocking(f.id, at(n)).unwrap()) as i64, n);
+        }
+    }
+    eprintln!("most memory used: {} of {}", most, 6 << 20);
+    assert!(most <= 6 << 20 && most > 3 << 20);
+    // Even less than a frame works.
+    let s = FrameServer::new(FrameServerOptions { cache_bytes: 1000, ..Default::default() });
+    s.set_media(&files, false);
+    for n in [0, 1, 80, 20] { assert_eq!(wait(&s, files[0].id, at(n), 1.0).0 as i64, n); }
+    s.set_media(&[], false);
+    assert_eq!(s.cached_bytes(), 0);
+}
+
+/// Two clips of the same file, one file more, at 30 pictures per second in both directions.
+#[test]
+fn playing_in_real_time_keeps_up() {
+    let Some(d) = Files::new() else { return };
+    let a = item(d.counter("a.mp4", "640x360", "30", 250, LONG_GROUPS), MediaKind::Video);
+    let b = item(d.counter("b.mp4", "640x360", "30", 250, LONG_GROUPS), MediaKind::Video);
+    let s = server(300);
+    s.set_media(&[a.clone(), b.clone()], false);
+    for (rate, start) in [(1i64, [0, 120, 30]), (-1, [70, 200, 90])] {
+        let places = [(a.id, start[0]), (a.id, start[1]), (b.id, start[2])];
+        for (m, n) in places { wait(&s, m, at(n), rate as f64); }
+        let (mut late, from) = (0, Instant::now());
+        for i in 0..60 {
+            let mut source = RealtimeFrames::new(s.clone(), rate as f64);
+            for (m, n) in places {
+                let n = n + i * rate;
+                let f = source.frame(m, at(n)).expect("there is always something to show");
+                if !source.pending { assert_eq!(number(&f) as i64, n); }
+            }
+            late += source.pending as u32;
+            std::thread::sleep((from + Duration::from_millis(33) * (i as u32 + 1)).saturating_duration_since(Instant::now()));
+        }
+        eprintln!("rate {rate}: {late} of 60 pictures were late");
+        // The machine of the tests is shared: some lateness is not a fault.
+        assert!(late <= 12, "rate {rate}: {late}");
+    }
+}
+
+#[test]
+fn scrubbing_answers_to_the_last_position() {
+    let Some(d) = Files::new() else { return };
+    let p = d.counter("a.mp4", "1280x720", "30", 250, "-c:v libx264 -preset ultrafast -bf 3 -g 250");
+    let m = item(p, MediaKind::Video);
+    let s = server(200);
+    s.set_media(std::slice::from_ref(&m), false);
+    wait(&s, m.id, Time::ZERO, 0.0);
+    let (mut dice, mut slowest, mut shown) = (Dice(1), Duration::ZERO, 0);
+    for _ in 0..120 {
+        let t = at(dice.below(250) as i64);
+        let from = Instant::now();
+        s.request(m.id, t, 0.0);
+        shown += s.try_frame(m.id, t).frame().is_some() as u32;
+        slowest = slowest.max(from.elapsed());
+        std::thread::sleep(Duration::from_millis(4));
+    }
+    let (n, took) = wait(&s, m.id, at(240), 0.0);
+    // Time that the same jump takes with nothing else to do.
+    let alone = Instant::now();
+    VideoReader::open(&m.path, ReaderOptions::default()).unwrap().frame_at(at(240)).unwrap();
+    let alone = alone.elapsed();
+    eprintln!("the slowest answer took {slowest:?}; the last frame came in {took:?} (alone: {alone:?})");
+    assert!(n == 240 && shown == 120 && slowest < Duration::from_millis(50));
+    assert!(took < alone * 6 + Duration::from_millis(300), "old requests were not dropped");
+}
+
+#[test]
+fn images_failures_and_proxies() {
+    let Some(d) = Files::new() else { return };
+    save_image(&d.path("i.png"), 8, 4, &[9, 8, 7, 255].repeat(32)).unwrap();
+    std::fs::write(d.path("bad.mp4"), "nothing".repeat(999)).unwrap();
+    let image = item(d.path("i.png"), MediaKind::Image);
+    let bad = item(d.path("bad.mp4"), MediaKind::Video);
+    let sound = item(d.path("x.wav"), MediaKind::Audio);
+    let mut video = item(d.counter("v.mp4", "1280x720", "30", 40, LONG_GROUPS), MediaKind::Video);
+    let s = server(100);
+    let list = |v: &MediaItem| vec![image.clone(), bad.clone(), sound.clone(), v.clone()];
+    s.set_media(&list(&video), true);
+    assert_eq!(s.frame_blocking(image.id, Time::from_secs(77.0)).unwrap().width, 8);
+    assert!(matches!(s.try_frame(image.id, Time::ZERO), FrameResult::Exact(_)));
+    assert!(matches!(s.try_frame(sound.id, Time::ZERO), FrameResult::Nothing));
+    for _ in 0..5 {
+        assert!(format!("{:#}", s.frame_blocking(bad.id, Time::ZERO).unwrap_err()).contains("bad.mp4"));
+        s.request(bad.id, Time::ZERO, 1.0);
+        assert!(matches!(s.try_frame(bad.id, Time::ZERO), FrameResult::Nothing));
+    }
+    let e = s.take_errors();
+    assert!(e.len() == 1 && e[0].0 == bad.id, "{e:?}");
+    assert!(s.take_errors().is_empty());
+
+    // The proxy is used only when asked for, and while it opens the old picture stays.
+    assert_eq!(s.frame_blocking(video.id, at(5)).unwrap().width, 1280);
+    make_proxy(&video.path, &d.path("p.mp4"), &mut |_| true).unwrap();
+    video.proxy = Some(d.path("p.mp4"));
+    s.set_media(&list(&video), true);
+    assert!(s.try_frame(video.id, at(5)).frame().is_some());
+    let f = s.frame_blocking(video.id, at(5)).unwrap();
+    assert_eq!((f.width, number(&f)), (960, 5));
+    s.set_media(&list(&video), false);
+    assert_eq!(s.frame_blocking(video.id, at(6)).unwrap().width, 1280);
+    // A damaged proxy is not the end of the world.
+    std::fs::write(d.path("q.mp4"), "nothing".repeat(999)).unwrap();
+    video.proxy = Some(d.path("q.mp4"));
+    s.set_media(&list(&video), true);
+    let f = s.frame_blocking(video.id, at(7)).unwrap();
+    assert!(f.width == 1280 && number(&f) == 7 && s.take_errors().is_empty());
+    // A file that gets repaired.
+    std::fs::copy(&video.path, &bad.path).unwrap();
+    s.reload(bad.id);
+    assert_eq!(number(&s.frame_blocking(bad.id, at(3)).unwrap()), 3);
+}
+
+/// Not a check, a measure: `cargo test -p ve-media --test server speed -- --ignored --nocapture`.
+#[test]
+#[ignore = "measure"]
+fn speed() {
+    let Some(d) = Files::new() else { return };
+    let fast = |p: &Path, name: &str| {
+        let n = 300;
+        let mut r = VideoReader::open(p, ReaderOptions::default()).unwrap();
+        let t = Instant::now();
+        for i in 0..n { r.frame_at(at(i)).unwrap(); }
+        let reader = n as f64 / t.elapsed().as_secs_f64();
+        let m = item(p.into(), MediaKind::Video);
+        let s = server(768);
+        s.set_media(std::slice::from_ref(&m), false);
+        let t = Instant::now();
+        for i in 0..n { s.frame_blocking(m.id, at(i)).unwrap(); }
+        let served = n as f64 / t.elapsed().as_secs_f64();
+        let t = Instant::now();
+        std::process::Command::new("ffmpeg").args(["-v", "error", "-i"]).arg(p).args(["-f", "null", "-"]).status().unwrap();
+        eprintln!("{name}: reader {reader:.0} frames/s, server {served:.0}, ffmpeg alone {:.0}", n as f64 / t.elapsed().as_secs_f64());
+    };
+    let src = "-f lavfi -i testsrc2=s=1920x1080:r=30,noise=alls=12:allf=t -frames:v 300 -pix_fmt";
+    fast(&d.make("h.mp4", &format!("{src} yuv420p -c:v libx264 -preset veryfast -bf 3 -b:v 12M")), "H.264 1080p 12 Mbit/s");
+    fast(&d.make("p.mov", &format!("{src} yuv422p10le -c:v prores_ks -profile:v 2")), "ProRes 422 1080p");
+    let px = vec![90u8; 1920 * 1080 * 4];
+    for codec in [VideoCodec::H264, VideoCodec::ProRes4444] {
+        let mut e = Encoder::create(&d.path("o.mov"), EncoderSettings { video: Some(VideoSettings { preset: "veryfast".into(), ..VideoSettings::new(1920, 1080, FPS, codec) }), audio: None }).unwrap();
+        let t = Instant::now();
+        for i in 0..100 { e.push_video(FramePixels::Rgba8(&px), i).unwrap(); }
+        e.finish().unwrap();
+        eprintln!("{codec:?} encoding of 1080p flat frames: {:.0} frames/s", 100.0 / t.elapsed().as_secs_f64());
+    }
+}

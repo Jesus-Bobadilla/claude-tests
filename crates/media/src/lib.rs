@@ -1,4 +1,28 @@
 //! Reading and writing media files with FFmpeg.
+//!
+//! Times given by this crate count from the first frame of a file (or from its first sample if it only has sound),
+//! whatever clock the container uses, and picture and sound share that origin.
+mod audio;
+mod av;
+mod encode;
+mod errors;
+mod picture;
+mod probe;
+mod proxy;
+mod server;
+mod small;
+mod still;
+mod video;
+
+pub use audio::{AudioReader, AudioServer};
+pub use encode::{AudioCodec, AudioSettings, Encoder, EncoderSettings, FramePixels, VideoCodec, VideoSettings, available_encoders};
+pub use probe::{import, probe};
+pub use proxy::make_proxy;
+pub use server::{BlockingFrames, FrameResult, FrameServer, FrameServerOptions, RealtimeFrames};
+pub use small::{MediaCache, Thumb, thumbnail, waveform};
+pub use still::{load_image, save_image};
+pub use video::{ReaderOptions, VideoReader};
+
 use ve_core::Time;
 
 /// Peaks of a sound file, for drawing.

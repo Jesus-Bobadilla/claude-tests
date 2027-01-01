@@ -14,6 +14,5 @@ ve-media.workspace = true
 ve-engine.workspace = true
 ve-audio.workspace = true
 anyhow.workspace = true
-ffmpeg-the-third.workspace = true
 log.workspace = true
-crossbeam-channel.workspace = true
+parking_lot.workspace = true

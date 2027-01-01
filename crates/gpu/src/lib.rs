@@ -152,14 +152,16 @@ impl Gpu {
     }
     /// Working picture to tightly packed sRGB RGBA8 with straight alpha. Waits for the GPU.
     pub fn read_rgba8(&self, src: &GpuImage) -> Result<Vec<u8>> { self.read_raw(&self.encode_srgb(src), 4) }
-    /// Same with 16 bits per channel (ProRes 4444).
-    pub fn read_rgba16(&self, src: &GpuImage) -> Result<Vec<u16>> {
+    /// Like [`Gpu::encode_srgb`] with half floats, for formats deeper than 8 bits.
+    pub fn encode_srgb16(&self, src: &GpuImage) -> GpuImage {
         let t = self.target(src.width(), src.height(), "srgb16");
         let mut e = self.device.create_command_encoder(&Default::default());
         self.fullscreen(&mut e, &self.encode_pipes()[1], &src.view, &t.view, wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT));
         self.queue.submit([e.finish()]);
-        Ok(self.read_raw(&t, 8)?.chunks_exact(2).map(|b| (half_to_f32(u16::from_le_bytes([b[0], b[1]])).clamp(0.0, 1.0) * 65535.0 + 0.5) as u16).collect())
+        t
     }
+    /// Same as `read_rgba8` with 16 bits per channel (ProRes 4444).
+    pub fn read_rgba16(&self, src: &GpuImage) -> Result<Vec<u16>> { Ok(half_to_unorm16(&self.read_raw(&self.encode_srgb16(src), 8)?)) }
     /// Working picture as linear premultiplied floats, for tests and scopes.
     pub fn read_f32(&self, src: &GpuImage) -> Result<Vec<[f32; 4]>> {
         Ok(self.read_raw(src, 8)?.chunks_exact(8).map(|p| std::array::from_fn(|i| half_to_f32(u16::from_le_bytes([p[i * 2], p[i * 2 + 1]])))).collect())
@@ -192,6 +194,13 @@ impl PendingRead {
     }
 }
 
+/// Half floats in 0..=1, as read from a texture, to 16 bit integers.
+pub fn half_to_unorm16(bytes: &[u8]) -> Vec<u16> {
+    // Every possible half, so that a whole frame is a look-up.
+    static TABLE: OnceLock<Vec<u16>> = OnceLock::new();
+    let t = TABLE.get_or_init(|| (0..=u16::MAX).map(|h| (half_to_f32(h).clamp(0.0, 1.0) * 65535.0 + 0.5) as u16).collect());
+    bytes.chunks_exact(2).map(|b| t[u16::from_le_bytes([b[0], b[1]]) as usize]).collect()
+}
 pub fn half_to_f32(h: u16) -> f32 {
     let (s, e, m) = ((h >> 15) as u32, (h >> 10 & 31) as i32, (h & 1023) as u32);
     let v = match e { 0 => m as f32 * 2f32.powi(-24), 31 => if m == 0 { f32::INFINITY } else { f32::NAN }, _ => (1.0 + m as f32 / 1024.0) * 2f32.powi(e - 15) };

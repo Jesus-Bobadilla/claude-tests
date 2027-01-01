@@ -19,4 +19,15 @@ tobj.workspace = true
 ufbx.workspace = true
 image.workspace = true
 log.workspace = true
+parking_lot.workspace = true
 rayon.workspace = true
+# Same versions cosmic-text brings in, so nothing new is compiled. MIT / Apache-2.0.
+harfrust = "0.5.2"
+skrifa = "0.40"
+# MIT or Apache-2.0.
+earcut = "0.4"
+half = { version = "2.7", features = ["bytemuck"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

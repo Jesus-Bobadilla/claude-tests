@@ -10,13 +10,16 @@ workspace = true
 [dependencies]
 ve-core.workspace = true
 anyhow.workspace = true
+bytemuck.workspace = true
 ffmpeg-the-third.workspace = true
+# Only so that build.rs is told which FFmpeg was found (cargo gives that to direct dependents alone).
+ffmpeg-sys-the-third = { version = "6", default-features = false }
 image.workspace = true
 log.workspace = true
+# Already used by `image`; here to honour the colour profile of photos.
+moxcms = "0.8"
 parking_lot.workspace = true
-crossbeam-channel.workspace = true
-serde.workspace = true
-serde_json.workspace = true
+rayon.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
