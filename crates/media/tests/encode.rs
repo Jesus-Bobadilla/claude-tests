@@ -139,6 +139,54 @@ fn colours_come_back_as_they_went() {
     }
 }
 
+/// The graphics chip writes and reads the same pictures in the same order, where there is one.
+#[test]
+fn the_chip_writes_and_reads_like_the_processor() {
+    let d = tempfile::tempdir().unwrap();
+    let fps = FrameRate::FPS_30;
+    for (name, codec) in [
+        ("a.mp4", VideoCodec::H264VideoToolbox),
+        ("b.mp4", VideoCodec::H265VideoToolbox),
+        ("c.mp4", VideoCodec::H264Vaapi),
+    ] {
+        if !can(codec) {
+            continue;
+        }
+        let p = d.path().join(name);
+        let mut s = video(1280, 720, fps, codec);
+        if let Some(v) = &mut s.video {
+            v.quality = 12;
+        }
+        let mut e = Encoder::create(&p, s).unwrap();
+        for i in 0..60 {
+            e.push_video(FramePixels::Rgba8(&counter(1280, 720, i)), i as i64).unwrap();
+        }
+        for i in 60..70 {
+            e.push_video(FramePixels::Rgba8(&patches(1280, 720)), i).unwrap();
+        }
+        e.finish().unwrap();
+        for hardware in [false, true] {
+            let mut r = VideoReader::open(&p, ReaderOptions { hardware }).unwrap();
+            for i in (0..60).chain([5, 59, 33]) {
+                assert_eq!(number(&r.frame_at(Time::from_frame(i, fps)).unwrap()) as i64, i, "{name}");
+            }
+            let f = r.frame_at(Time::from_frame(69, fps)).unwrap();
+            let mut worst = 0.0f64;
+            for (i, want) in PATCHES.iter().enumerate() {
+                let got = rgb(&f, (i % 8) * 160 + 80, (i / 8) * 360 + 180);
+                for c in 0..3 {
+                    worst = worst.max((got[c] - want[c] as f64).abs());
+                }
+            }
+            eprintln!(
+                "{codec:?}: read with the chip {}, largest colour error {worst:.2} of 255",
+                r.uses_hardware()
+            );
+            assert!(worst < 6.0, "{name}: {worst}");
+        }
+    }
+}
+
 /// What another program understands from our files.
 #[test]
 fn other_programs_read_the_same_colours_and_labels() {

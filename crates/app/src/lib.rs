@@ -12,6 +12,7 @@ pub mod files;
 pub mod geometry;
 pub mod i18n;
 pub mod library;
+pub mod measure;
 pub mod panels;
 pub mod picker;
 pub mod pictures;

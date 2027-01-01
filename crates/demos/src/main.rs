@@ -1,10 +1,11 @@
 //! Builds the demo projects with the editor's own operations, and exports them with its own exporter.
 //!
-//! `montaje-demos <demos folder> [viaje|tres_d|tutorial]... [--frames 1.5,20] [--draft] [--projects]`
+//! `montaje-demos <demos folder> [viaje|tres_d|tutorial|velocidad]... [--frames 1.5,20] [--draft] [--projects]`
 mod kit;
 mod pintura;
 mod tres_d;
 mod tutorial;
+mod velocidad;
 mod viaje;
 
 use anyhow::{Context, Result};
@@ -60,6 +61,10 @@ fn main() -> Result<()> {
     }
     if want("tutorial") {
         todo.push(("tutorial", tutorial::build(&media)?));
+    }
+    // Only to measure: it is never one of the videos.
+    if which.iter().any(|w| w == "velocidad") {
+        todo.push(("velocidad", velocidad::build(&media)?));
     }
     for (name, ed) in todo {
         let p = ed.project();

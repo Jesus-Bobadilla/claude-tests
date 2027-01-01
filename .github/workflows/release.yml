@@ -39,5 +39,9 @@ jobs:
           otool -L "$m" | grep -v ':$' | grep /opt/homebrew && exit 1
           $m cuadro demos/proyectos/tres_d.montaje 9 cuadro.png && test -s cuadro.png
           $m exportar demos/proyectos/viaje.montaje prueba.mp4 --altura 360 --desde 3 --hasta 5 && test -s prueba.mp4
+      - name: How fast it is
+        run: |
+          system_profiler SPHardwareDataType | grep -E 'Chip|Cores|Memory'
+          /tmp/montaje/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje
       - uses: actions/upload-artifact@v4
         with: { name: Montaje-macos, path: dist/*.dmg }

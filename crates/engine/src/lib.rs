@@ -154,6 +154,13 @@ impl Engine {
         self.frames.set_media(&self.project.media, on);
         self.version += 1;
     }
+    /// Decode with the graphics chip when it can. What it cannot read goes through the processor.
+    pub fn use_hardware(&mut self, on: bool) {
+        self.frames =
+            Arc::new(FrameServer::new(FrameServerOptions { hardware: on, ..FrameServerOptions::default() }));
+        self.frames.set_media(&self.project.media, self.proxies);
+        self.version += 1;
+    }
     /// The file behind a media item is back or is another one.
     pub fn reload_media(&mut self, id: MediaId) {
         self.frames.reload(id);

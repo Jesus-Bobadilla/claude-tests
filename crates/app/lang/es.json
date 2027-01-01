@@ -568,7 +568,7 @@
  "marker.name": "Marcador {n}",
  "demo.name": "Viaje al mar",
  "demo.marker": "Cambio de lugar",
- "cli.help": "Montaje, editor de video\n\nUso:\n  montaje [proyecto.montaje] [archivos…]\n      abre la ventana\n  montaje exportar proyecto.montaje salida.mp4 [--altura 720] [--calidad ligera|normal|alta|maxima]\n      crea el video sin abrir la ventana\n  montaje cuadro proyecto.montaje 12.5 imagen.png\n      guarda la imagen de ese segundo\n\n  --help     muestra esta ayuda\n  --version  muestra la versión",
+ "cli.help": "Montaje, editor de video\n\nUso:\n  montaje [proyecto.montaje] [archivos…]\n      abre la ventana\n  montaje exportar proyecto.montaje salida.mp4 [--altura 720] [--calidad ligera|normal|alta|maxima]\n      crea el video sin abrir la ventana\n  montaje cuadro proyecto.montaje 12.5 imagen.png\n      guarda la imagen de ese segundo\n  montaje medir proyecto.montaje [--segundos 10]\n      dice cómo de rápido va este equipo\n\n  --help     muestra esta ayuda\n  --version  muestra la versión",
  "cli.no_window": "No se pudo abrir la ventana",
  "fx.basic": "Corrección básica",
  "fx.basic.exposure": "Exposición",

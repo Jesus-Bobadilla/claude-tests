@@ -1,0 +1,2404 @@
+{
+  "next_id": 48,
+  "project": {
+    "version": 1,
+    "name": "Prueba de velocidad",
+    "media": [
+      {
+        "id": 6,
+        "name": "viaje.mp4",
+        "path": "../media/../videos/viaje.mp4",
+        "kind": "Video",
+        "info": {
+          "duration": 51602880000,
+          "width": 1920,
+          "height": 1080,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": true,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 2,
+          "codec": "h264"
+        },
+        "proxy": null
+      },
+      {
+        "id": 10,
+        "name": "conejo.mp4",
+        "path": "../media/video/conejo.mp4",
+        "kind": "Video",
+        "info": {
+          "duration": 3725568000,
+          "width": 1280,
+          "height": 720,
+          "fps": {
+            "num": 25,
+            "den": 1
+          },
+          "has_video": true,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 6,
+          "codec": "h264"
+        },
+        "proxy": null
+      },
+      {
+        "id": 25,
+        "name": "1.mp4",
+        "path": "../media/video/tutorial/1.mp4",
+        "kind": "Video",
+        "info": {
+          "duration": 6326880000,
+          "width": 1920,
+          "height": 1080,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": true,
+          "has_audio": false,
+          "has_alpha": false,
+          "sample_rate": 0,
+          "channels": 0,
+          "codec": "h264"
+        },
+        "proxy": null
+      },
+      {
+        "id": 36,
+        "name": "zorro.glb",
+        "path": "../media/modelos/zorro.glb",
+        "kind": "Model",
+        "info": {
+          "duration": 0,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": false,
+          "has_alpha": false,
+          "sample_rate": 0,
+          "channels": 0,
+          "codec": "glb"
+        },
+        "proxy": null
+      }
+    ],
+    "sequences": [
+      {
+        "id": 1,
+        "name": "Secuencia 1",
+        "settings": {
+          "width": 1920,
+          "height": 1080,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "sample_rate": 48000,
+          "background": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "video": [
+          {
+            "id": 2,
+            "kind": "Video",
+            "name": "V1",
+            "clips": [
+              {
+                "id": 7,
+                "name": "Película con color",
+                "source": {
+                  "Media": 6
+                },
+                "start": 0,
+                "duration": 51508800000,
+                "source_in": 0,
+                "source_len": 51602880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 8,
+                    "kind": "basic",
+                    "enabled": true,
+                    "params": {
+                      "blacks": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "contrast": {
+                        "Float": {
+                          "base": 0.15
+                        }
+                      },
+                      "exposure": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "highlights": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "saturation": {
+                        "Float": {
+                          "base": 1.2
+                        }
+                      },
+                      "shadows": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "temperature": {
+                        "Float": {
+                          "base": 0.1
+                        }
+                      },
+                      "tint": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "vibrance": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "whites": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": 9,
+                    "kind": "curves",
+                    "enabled": true,
+                    "params": {
+                      "blue": {
+                        "Curve": [
+                          [
+                            0.0,
+                            0.0
+                          ],
+                          [
+                            1.0,
+                            1.0
+                          ]
+                        ]
+                      },
+                      "green": {
+                        "Curve": [
+                          [
+                            0.0,
+                            0.0
+                          ],
+                          [
+                            1.0,
+                            1.0
+                          ]
+                        ]
+                      },
+                      "master": {
+                        "Curve": [
+                          [
+                            0.0,
+                            0.03
+                          ],
+                          [
+                            0.25,
+                            0.2
+                          ],
+                          [
+                            0.75,
+                            0.82
+                          ],
+                          [
+                            1.0,
+                            0.98
+                          ]
+                        ]
+                      },
+                      "red": {
+                        "Curve": [
+                          [
+                            0.0,
+                            0.0
+                          ],
+                          [
+                            1.0,
+                            1.0
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 3,
+            "kind": "Video",
+            "name": "V2",
+            "clips": [
+              {
+                "id": 11,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 0,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 12,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 3716160000,
+                "duration": 3739680000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 13,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 7455840000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 14,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 11172000000,
+                "duration": 3739680000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 15,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 14911680000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 16,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 18627840000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 17,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 22344000000,
+                "duration": 3739680000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 18,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 26083680000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 19,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 29799840000,
+                "duration": 3739680000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 20,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 33539520000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 21,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 37255680000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 22,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 40971840000,
+                "duration": 3739680000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 23,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 44711520000,
+                "duration": 3716160000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 24,
+                "name": "video/conejo.mp4",
+                "source": {
+                  "Media": 10
+                },
+                "start": 48427680000,
+                "duration": 3081120000,
+                "source_in": 0,
+                "source_len": 3725568000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 27,
+            "kind": "Video",
+            "name": "V3",
+            "clips": [
+              {
+                "id": 26,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 0,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 28,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 6326880000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 29,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 12653760000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 30,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 18980640000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 31,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 25307520000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 32,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 31634400000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 33,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 37961280000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 34,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 44288160000,
+                "duration": 6326880000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 35,
+                "name": "video/tutorial/1.mp4",
+                "source": {
+                  "Media": 25
+                },
+                "start": 50615040000,
+                "duration": 893760000,
+                "source_in": 0,
+                "source_len": 6326880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      600.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      0.3,
+                      0.3
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 44,
+            "kind": "Video",
+            "name": "V4",
+            "clips": [
+              {
+                "id": 43,
+                "name": "Zorro",
+                "source": {
+                  "Scene": 39
+                },
+                "start": 0,
+                "duration": 51508800000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 46,
+            "kind": "Video",
+            "name": "V5",
+            "clips": [
+              {
+                "id": 45,
+                "name": "Tres videos, color, un texto y 3D a la vez",
+                "source": {
+                  "Text": {
+                    "text": "Tres videos, color, un texto y 3D a la vez",
+                    "font": "Inter",
+                    "weight": 500,
+                    "italic": false,
+                    "size": 40.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.05,
+                      0.06,
+                      0.09,
+                      0.72
+                    ],
+                    "box_padding": 20.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "SlideUp",
+                    "animation_time": 317520000,
+                    "animate_out": true
+                  }
+                },
+                "start": 0,
+                "duration": 51508800000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      430.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          }
+        ],
+        "audio": [
+          {
+            "id": 4,
+            "kind": "Audio",
+            "name": "A1",
+            "clips": [
+              {
+                "id": 47,
+                "name": "viaje.mp4",
+                "source": {
+                  "Media": 6
+                },
+                "start": 0,
+                "duration": 51508800000,
+                "source_in": 0,
+                "source_len": 51602880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 5,
+            "kind": "Audio",
+            "name": "A2",
+            "clips": [],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          }
+        ],
+        "buses": [],
+        "master": {
+          "volume_db": {
+            "base": 0.0
+          },
+          "effects": []
+        },
+        "markers": []
+      }
+    ],
+    "scenes": [
+      {
+        "id": 39,
+        "name": "Zorro",
+        "duration": 51508800000,
+        "nodes": [
+          {
+            "id": 37,
+            "name": "Cámara",
+            "parent": null,
+            "position": {
+              "base": [
+                2.2,
+                1.2,
+                3.4
+              ]
+            },
+            "rotation": {
+              "base": [
+                -12.0,
+                0.0,
+                0.0
+              ]
+            },
+            "scale": {
+              "base": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "visible": true,
+            "kind": {
+              "Camera": {
+                "fov": {
+                  "base": 40.0
+                },
+                "near": 0.05,
+                "far": 200.0,
+                "look_at": 40
+              }
+            }
+          },
+          {
+            "id": 38,
+            "name": "Sol",
+            "parent": null,
+            "position": {
+              "base": [
+                2.0,
+                4.0,
+                3.0
+              ]
+            },
+            "rotation": {
+              "base": [
+                -50.0,
+                35.0,
+                0.0
+              ]
+            },
+            "scale": {
+              "base": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "visible": true,
+            "kind": {
+              "Light": {
+                "kind": "Directional",
+                "color": {
+                  "base": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                "intensity": {
+                  "base": 1.0
+                },
+                "angle": 45.0,
+                "softness": 0.3,
+                "shadows": true
+              }
+            }
+          },
+          {
+            "id": 40,
+            "name": "Objetivo",
+            "parent": null,
+            "position": {
+              "base": [
+                0.0,
+                0.5,
+                0.0
+              ]
+            },
+            "rotation": {
+              "base": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "scale": {
+              "base": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "visible": true,
+            "kind": "Empty"
+          },
+          {
+            "id": 41,
+            "name": "Zorro",
+            "parent": null,
+            "position": {
+              "base": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "rotation": {
+              "base": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "scale": {
+              "base": [
+                0.012,
+                0.012,
+                0.012
+              ]
+            },
+            "visible": true,
+            "kind": {
+              "Model": {
+                "media": 36,
+                "animation": {
+                  "index": 1,
+                  "speed": 1.0,
+                  "offset": 0,
+                  "looped": true
+                },
+                "materials": {}
+              }
+            }
+          },
+          {
+            "id": 42,
+            "name": "Suelo invisible",
+            "parent": null,
+            "position": {
+              "base": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "rotation": {
+              "base": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "scale": {
+              "base": [
+                8.0,
+                8.0,
+                8.0
+              ]
+            },
+            "visible": true,
+            "kind": {
+              "ShadowCatcher": {
+                "opacity": {
+                  "base": 0.6
+                }
+              }
+            }
+          }
+        ],
+        "camera": 37,
+        "environment": {
+          "hdri": null,
+          "intensity": {
+            "base": 1.0
+          },
+          "rotation": 0.0,
+          "visible": false,
+          "background": null,
+          "exposure": {
+            "base": 0.0
+          },
+          "tonemap": true
+        }
+      }
+    ],
+    "textures": [],
+    "active": 1
+  }
+}

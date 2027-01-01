@@ -1,0 +1,157 @@
+//! `montaje medir`: how fast this computer plays, jumps and exports a project. The same paths as the window.
+use anyhow::{Context, Result};
+use std::{
+    path::Path,
+    sync::Arc,
+    time::{Duration, Instant},
+};
+use ve_core::{MediaKind, Project, Time};
+use ve_engine::Engine;
+use ve_export::{ExportSettings, Format, export};
+use ve_gpu::Gpu;
+use ve_media::{ReaderOptions, VideoCodec, VideoReader, available_encoders};
+
+/// Goals of docs/PLAN.md.
+const JUMP_GOAL: f64 = 150.0;
+
+/// What was found out.
+pub struct Playback {
+    /// Frames seen in their moment, and how many there were.
+    pub seen: usize,
+    pub all: usize,
+}
+
+fn settle(e: &mut Engine, size: (u32, u32), limit: Duration) -> Result<()> {
+    let since = Instant::now();
+    loop {
+        e.preview(size);
+        finish(e.gpu())?;
+        if !e.preview_pending() || since.elapsed() > limit {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+/// The picture is done, not only asked for.
+fn finish(gpu: &Gpu) -> Result<()> {
+    gpu.device.poll(wgpu::PollType::wait_indefinitely()).map(|_| ()).context("la gráfica no responde")
+}
+
+/// Plays `secs` seconds at the real speed and counts the frames that were complete before the next one.
+pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
+    let s = p.seq();
+    let (size, fps) = ((s.settings.width, s.settings.height), s.settings.fps);
+    let secs = secs.min(s.duration().secs() - 0.1).max(0.1);
+    e.pause();
+    e.seek(Time::ZERO);
+    settle(e, size, Duration::from_secs(20))?;
+    let all = Time::from_secs(secs).to_frame(fps);
+    let mut seen = vec![false; all as usize];
+    e.play();
+    let since = Instant::now();
+    while since.elapsed().as_secs_f64() < secs * 3.0 + 5.0 {
+        let n = e.position().to_frame(fps);
+        if n >= all {
+            break;
+        }
+        if seen[n.max(0) as usize] {
+            std::thread::sleep(Duration::from_micros(500));
+            continue;
+        }
+        e.preview(size);
+        finish(e.gpu())?;
+        // One that is ready when the next one should be there is late.
+        if !e.preview_pending() && e.position().to_frame(fps) <= n + 1 {
+            seen[n.max(0) as usize] = true;
+        } else {
+            std::thread::sleep(Duration::from_micros(500));
+        }
+    }
+    e.pause();
+    Ok(Playback { seen: seen.iter().filter(|x| **x).count(), all: seen.len() })
+}
+
+/// Milliseconds from a jump to another place until its picture is complete, sorted.
+pub fn jumps(e: &mut Engine, p: &Project, count: u64) -> Result<Vec<f64>> {
+    let s = p.seq();
+    let (size, frames) =
+        ((s.settings.width, s.settings.height), s.duration().to_frame(s.settings.fps).max(1) as u64);
+    let mut out = vec![];
+    for i in 0..count {
+        // Spread and always the same, so that two computers can be compared.
+        let f = (i * 7919 + 401) % frames;
+        let since = Instant::now();
+        e.seek(Time::from_frame(f as i64, s.settings.fps));
+        settle(e, size, Duration::from_secs(20))?;
+        out.push(since.elapsed().as_secs_f64() * 1000.0);
+    }
+    out.sort_by(f64::total_cmp);
+    Ok(out)
+}
+
+/// Frames per second of an export of the beginning.
+fn exporting(gpu: &Gpu, p: &Arc<Project>, hardware: bool, secs: f64) -> Result<f64> {
+    let dir = std::env::temp_dir().join(format!("montaje-medir-{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    let mut s = ExportSettings::new(p, p.active, dir.join("medida.mp4"));
+    (s.format, s.hardware) = (Format::H264, hardware);
+    s.range = Some((Time::ZERO, Time::from_secs(secs).min(p.seq().duration())));
+    let r = export(gpu, p, &s, &mut |_| true);
+    let _ = std::fs::remove_dir_all(&dir);
+    let r = r?;
+    Ok(r.frames as f64 / r.elapsed.as_secs_f64().max(0.001))
+}
+
+/// First video of the project that the graphics chip decodes.
+fn chip_decodes(p: &Project) -> bool {
+    p.media.iter().filter(|m| m.kind == MediaKind::Video).any(|m| {
+        VideoReader::open(Path::new(&m.path), ReaderOptions { hardware: true })
+            .and_then(|mut r| r.frame_at(Time::ZERO).map(|_| r.uses_hardware()))
+            .unwrap_or(false)
+    })
+}
+
+/// Runs everything and prints it.
+pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
+    let s = &p.seq().settings;
+    println!("Proyecto: {} ({}×{}, {} cuadros/s)", p.name, s.width, s.height, s.fps.as_f64());
+    println!("Núcleos del procesador: {}", std::thread::available_parallelism().map_or(0, |n| n.get()));
+    let chip: Vec<String> = available_encoders()
+        .0
+        .iter()
+        .filter(|c| {
+            matches!(c, VideoCodec::H264VideoToolbox | VideoCodec::H264Vaapi | VideoCodec::H265VideoToolbox)
+        })
+        .map(|c| format!("{c:?}"))
+        .collect();
+    let decodes = chip_decodes(&p);
+    println!("El chip exporta: {}", if chip.is_empty() { "no".into() } else { chip.join(", ") });
+    println!("El chip lee los videos: {}", if decodes { "sí" } else { "no" });
+    for hardware in [false, true] {
+        if hardware && !decodes {
+            continue;
+        }
+        let way = if hardware { "leyendo con el chip" } else { "leyendo con el procesador" };
+        let mut e = Engine::new(gpu.clone())?;
+        e.use_hardware(hardware);
+        e.set_project(p.clone());
+        let r = playback(&mut e, &p, secs)?;
+        println!(
+            "Reproducir, {way}: {} de {} cuadros a tiempo ({:.1} %)",
+            r.seen,
+            r.all,
+            100.0 * r.seen as f64 / r.all.max(1) as f64
+        );
+        let j = jumps(&mut e, &p, 25)?;
+        println!(
+            "Saltar a otro punto, {way}: {:.0} ms normalmente, {:.0} ms el peor (meta: {JUMP_GOAL:.0} ms)",
+            j[j.len() / 2],
+            j[j.len() - 1]
+        );
+    }
+    println!("Exportar con el procesador: {:.1} cuadros/s", exporting(&gpu, &p, false, secs)?);
+    if chip.iter().any(|c| c.starts_with("H264")) {
+        println!("Exportar con el chip: {:.1} cuadros/s", exporting(&gpu, &p, true, secs)?);
+    }
+    Ok(())
+}

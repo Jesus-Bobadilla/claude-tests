@@ -4,11 +4,12 @@ use std::{io::Write, path::PathBuf, sync::Arc};
 use ve_core::{Time, io};
 use ve_export::{ExportSettings, Format, Quality, export, export_frame, size_for};
 
-/// Runs `exportar` or `cuadro`. `None` if the arguments are for the window.
+/// Runs `exportar`, `cuadro` or `medir`. `None` if the arguments are for the window.
 pub fn run(args: &[String]) -> Option<Result<()>> {
     match args.first()?.as_str() {
         "exportar" => Some(export_command(&args[1..])),
         "cuadro" => Some(frame_command(&args[1..])),
+        "medir" => Some(measure_command(&args[1..])),
         _ => None,
     }
 }
@@ -153,6 +154,13 @@ fn frame_command(args: &[String]) -> Result<()> {
     )?;
     println!("{}", out.display());
     Ok(())
+}
+
+fn measure_command(args: &[String]) -> Result<()> {
+    let (options, files) = split(args, &["segundos"])?;
+    let [project] = files.as_slice() else { bail!("uso: montaje medir proyecto.montaje [--segundos 10]") };
+    let secs = options.last().map_or(Ok(10.0), |(_, v)| seconds(v).map(Time::secs))?;
+    crate::measure::run(ve_gpu::Gpu::headless()?, open(project)?, secs)
 }
 
 #[cfg(test)]
