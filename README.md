@@ -50,7 +50,7 @@ Los proyectos están en [`demos/`](demos/README.md): ábrelos en el editor y mir
 
 - [Manual de uso](docs/MANUAL.md)
 - [Atajos de teclado](docs/ATAJOS.md) · [Efectos, transiciones y mezclas](docs/EFECTOS.md)
-- [Compilar e instalar](docs/COMPILAR.md) · [Rendimiento medido](docs/RENDIMIENTO.md)
+- [Compilar e instalar](docs/COMPILAR.md) · [Probarlo en tu Mac](docs/PROBAR_EN_MAC.md) · [Rendimiento medido](docs/RENDIMIENTO.md)
 - Para programar: [Arquitectura](docs/ARQUITECTURA.md) · [Formato de los proyectos](docs/FORMATO.md) · [Plan original](docs/PLAN.md)
 
 ## Desde la terminal
