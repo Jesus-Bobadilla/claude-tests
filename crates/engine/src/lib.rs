@@ -29,6 +29,8 @@ pub enum EngineEvent {
     ImportFailed { path: PathBuf, error: String },
     ProxyProgress { media: MediaId, progress: f32 },
     ProxyReady { media: MediaId, path: PathBuf },
+    /// Cancelled or failed: there will be no more news of it.
+    ProxyEnded { media: MediaId },
     /// Something the person should know, already written for them.
     Warning(String),
 }
@@ -57,6 +59,8 @@ pub struct Engine {
     sides: HashMap<&'static str, Side>,
     scopes: Option<(ShownKey, Instant, Arc<Scopes>)>,
     small: wgpu::RenderPipeline,
+    /// The next project was just opened.
+    fresh: bool,
 }
 
 /// While playing, a frame that is late this long is shown with what there is.
@@ -69,7 +73,7 @@ impl Engine {
         Ok(Self {
             stage: Stage::new(&gpu), project: Arc::new(Project::default()), version: 0, frames: Arc::new(FrameServer::new(FrameServerOptions::default())),
             player: ve_audio::Player::new(Box::new(audio.clone())), audio, rate: 1.0, jobs: Jobs::new(), proxies: true, shown: None, pending: false, waiting_since: None,
-            scene_shown: None, sides: HashMap::new(), scopes: None, small,
+            scene_shown: None, sides: HashMap::new(), scopes: None, small, fresh: false,
         })
     }
     pub fn gpu(&self) -> &Gpu { self.stage.gpu() }
@@ -79,6 +83,7 @@ impl Engine {
         self.frames.set_media(&p.media, self.proxies);
         self.audio.set_media(&p.media);
         self.player.set_project(p.clone());
+        if std::mem::take(&mut self.fresh) { self.stage.expect_textures(&p); }
         self.project = p;
         self.version += 1;
     }
@@ -87,6 +92,8 @@ impl Engine {
         self.pause();
         self.seek(Time::ZERO);
         self.stage.clear();
+        self.jobs.reset();
+        self.fresh = true;
         self.shown = None;
         self.scene_shown = None;
         self.sides.clear();
@@ -123,11 +130,14 @@ impl Engine {
         let t = Time::from_frame(frame, fps);
         let rate = if self.is_playing() { self.rate } else { 0.0 };
         let (mut a, mut b) = (RealtimeFrames::new(self.frames.clone(), rate), RealtimeFrames::new(self.frames.clone(), rate));
+        self.stage.set_background(true);
         let img = self.stage.render(&project, seq.id, t, &RenderOptions::new(size), &mut a, &mut b);
-        self.pending = a.pending || b.pending || self.stage.is_incomplete();
+        self.stage.set_background(false);
+        // What cannot be read at all stays out without asking again and again.
+        self.pending = a.pending || b.pending || self.stage.take_pending();
         if rate != 0.0 { self.look_ahead(&project, t, rate); }
         // Better the previous picture for a moment than one with holes.
-        if self.stage.is_incomplete() && self.shown.as_ref().is_some_and(|(k, _)| k.seq == key.seq && k.size == key.size) {
+        if self.pending && self.stage.is_incomplete() && self.shown.as_ref().is_some_and(|(k, _)| k.seq == key.seq && k.size == key.size) {
             let since = *self.waiting_since.get_or_insert_with(Instant::now);
             if since.elapsed() < PATIENCE { return self.shown.as_ref().map(|s| s.1.clone()); }
         } else { self.waiting_since = None; }
@@ -155,9 +165,11 @@ impl Engine {
         if let Some(s) = self.sides.get(slot) && !s.pending && same(s) { return Some(s.img.clone()); }
         let rate = if self.is_playing() { self.rate } else { 0.0 };
         let (mut a, mut b) = (RealtimeFrames::new(self.frames.clone(), rate), RealtimeFrames::new(self.frames.clone(), rate));
+        self.stage.set_background(true);
         let img = self.stage.render(project, seq.id, Time::from_frame(frame, seq.settings.fps), opts, &mut a, &mut b);
-        let holes = self.stage.is_incomplete();
-        let pending = a.pending || b.pending || holes;
+        self.stage.set_background(false);
+        let pending = a.pending || b.pending || self.stage.take_pending();
+        let holes = pending && self.stage.is_incomplete();
         if holes && let Some(s) = self.sides.get_mut(slot) && s.opts.size == opts.size { s.pending = true; return Some(s.img.clone()); }
         let img = self.stage.gpu().encode_srgb(&img);
         self.sides.insert(slot, Side { project: project.clone(), paint, frame, opts: opts.clone(), img: img.clone(), pending });
@@ -196,12 +208,11 @@ impl Engine {
             let opts = RenderOptions { up_to_track: Some(track), ..RenderOptions::new(size) };
             self.stage.render(&p, p.active, at.clamp(c.start, c.end() - Time(1)), &opts, &mut frames, &mut more)
         }) } else { None };
-        let holes = back.is_some() && self.stage.is_incomplete();
         let view = SceneView { project: &p, scene: s, time: t, size, camera, backdrop: back.as_ref(), editor: overlay };
         let img = self.stage.render_scene(&view, &mut frames);
         let out = self.stage.gpu().encode_srgb(&img);
         // An unfinished picture is shown but not kept.
-        let key = if frames.pending || more.pending || holes { String::new() } else { key };
+        let key = if frames.pending || more.pending { String::new() } else { key };
         self.scene_shown = Some((key, out.clone()));
         Some(out)
     }

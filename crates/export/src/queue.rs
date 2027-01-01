@@ -72,7 +72,9 @@ fn run(s: &Shared, gpu: &Gpu) {
             (s.notify)();
             go
         };
-        let r = export(gpu, &project, &settings, &mut |p| set(JobState::Running(Some(p))));
+        // A mistake in one export must not stop those that wait.
+        let work = || export(gpu, &project, &settings, &mut |p| set(JobState::Running(Some(p))));
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).unwrap_or_else(|_| Err(anyhow::anyhow!("fallo interno al exportar")));
         set(match r { Ok(r) => JobState::Done(r), Err(e) if e.is::<Cancelled>() => JobState::Cancelled, Err(e) => JobState::Failed(format!("{e:#}")) });
     }
 }

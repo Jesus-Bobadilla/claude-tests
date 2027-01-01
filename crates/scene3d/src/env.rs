@@ -23,6 +23,8 @@ pub struct EnvCache {
     dummy_cube: wgpu::TextureView,
     pub brdf: GpuImage,
     studio: Option<EnvMaps>,
+    /// Panoramas that could not be read, for whoever asks.
+    pub problems: Vec<String>,
     files: HashMap<PathBuf, (Option<SystemTime>, Option<EnvMaps>)>,
 }
 
@@ -52,7 +54,7 @@ impl EnvCache {
         }));
         let sampler = d.create_sampler(&wgpu::SamplerDescriptor { label: Some("environment"), address_mode_u: wgpu::AddressMode::Repeat, mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, mipmap_filter: wgpu::MipmapFilterMode::Linear, ..Default::default() });
         let brdf = gpu.target(128, 128, "brdf");
-        let mut me = Self { pipes, layout, sampler, dummy_cube: cube_view(&cube(gpu, 1, 1, "none")), brdf, studio: None, files: HashMap::new() };
+        let mut me = Self { pipes, layout, sampler, dummy_cube: cube_view(&cube(gpu, 1, 1, "none")), brdf, problems: vec![], studio: None, files: HashMap::new() };
         let mut e = d.create_command_encoder(&Default::default());
         let none = gpu.target(1, 1, "none");
         me.pass(gpu, &mut e, 3, Params::default(), &none.view, &me.dummy_cube, &me.brdf.view);
@@ -121,7 +123,7 @@ impl EnvCache {
         if let Some(p) = hdri {
             let time = std::fs::metadata(p).and_then(|m| m.modified()).ok();
             if self.files.get(p).is_none_or(|(t, _)| *t != time) {
-                let m = self.load(gpu, p).with_context(|| format!("no se pudo leer el panorama {}", p.display())).map_err(|e| log::warn!("{e:#}")).ok();
+                let m = self.load(gpu, p).with_context(|| format!("no se pudo leer el panorama {}", p.display())).map_err(|e| { log::warn!("{e:#}"); self.problems.push(format!("{e:#}")); }).ok();
                 // Panoramas are big: only the last few stay.
                 if self.files.len() > 3 { self.files.clear(); }
                 self.files.insert(p.into(), (time, m));

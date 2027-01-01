@@ -3,7 +3,7 @@ use crate::{import, model::*, shapes};
 use anyhow::{Result, anyhow};
 use glam::Mat4;
 use parking_lot::Mutex;
-use std::{collections::HashMap, path::{Path, PathBuf}, sync::Arc, time::SystemTime};
+use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::Arc, time::SystemTime};
 use ve_core::*;
 
 type Entry = (Option<SystemTime>, Result<Arc<Model>, String>);
@@ -13,14 +13,27 @@ type Entry = (Option<SystemTime>, Result<Arc<Model>, String>);
 /// Loading takes a while with big files. Call [`ModelCache::load`] from a background thread before the first
 /// picture to avoid a pause in the interface.
 #[derive(Clone, Default)]
-pub struct ModelCache(Arc<Mutex<HashMap<PathBuf, Entry>>>);
+pub struct ModelCache(Arc<Shared>);
+#[derive(Default)]
+struct Shared { models: Mutex<HashMap<PathBuf, Entry>>, busy: Mutex<HashSet<PathBuf>>, problems: Mutex<Vec<String>> }
 impl ModelCache {
+    /// The model if it is in memory; otherwise a thread begins to read it.
+    fn get_soon(&self, path: &Path) -> Option<Result<Arc<Model>>> {
+        let time = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+        if let Some((t, m)) = self.0.models.lock().get(path) && *t == time { return Some(m.clone().map_err(|e| anyhow!(e))); }
+        if self.0.busy.lock().insert(path.into()) {
+            let (cache, p) = (self.clone(), path.to_path_buf());
+            let read = move || { let _ = cache.get(&p); cache.0.busy.lock().remove(&p); };
+            if let Err(e) = std::thread::Builder::new().name("modelo".into()).spawn(read) { log::error!("no se pudo crear un hilo: {e}"); self.0.busy.lock().remove(path); return Some(self.get(path)); }
+        }
+        None
+    }
     pub(crate) fn get(&self, path: &Path) -> Result<Arc<Model>> {
         let time = std::fs::metadata(path).and_then(|m| m.modified()).ok();
-        if let Some((t, m)) = self.0.lock().get(path) && *t == time { return m.clone().map_err(|e| anyhow!(e)); }
+        if let Some((t, m)) = self.0.models.lock().get(path) && *t == time { return m.clone().map_err(|e| anyhow!(e)); }
         let m = import::load(path).map(Arc::new).map_err(|e| format!("{e:#}"));
-        if let Err(e) = &m { log::warn!("{e}"); }
-        self.0.lock().insert(path.into(), (time, m.clone()));
+        if let Err(e) = &m { log::warn!("{e}"); self.0.problems.lock().push(e.clone()); }
+        self.0.models.lock().insert(path.into(), (time, m.clone()));
         m.map_err(|e| anyhow!(e))
     }
     /// Reads a model if it is not there yet, and describes it.
@@ -60,8 +73,16 @@ fn animation_time(a: &ModelAnimation, t: Time, duration: f32) -> f32 {
 }
 
 #[derive(Default)]
-pub struct Library { pub models: ModelCache, shapes: HashMap<String, Arc<Model>> }
+pub struct Library {
+    pub models: ModelCache,
+    shapes: HashMap<String, Arc<Model>>,
+    /// Do not wait for files: what is still being read is left out and `pending` says so.
+    pub background: bool,
+    pub pending: bool,
+}
 impl Library {
+    /// Files that could not be read since the last call.
+    pub fn take_problems(&mut self) -> Vec<String> { std::mem::take(&mut *self.models.0.problems.lock()) }
     fn shape(&mut self, s: &Shape) -> Arc<Model> {
         // Every letter typed in a title makes a new mesh.
         if self.shapes.len() > 64 { self.shapes.clear(); }
@@ -71,7 +92,11 @@ impl Library {
     pub fn item<'a>(&mut self, project: &Project, scene: &'a Scene3D, node: &'a Node, t: Time) -> Option<Item<'a>> {
         let (model, anim, catcher) = match &node.kind {
             NodeKind::Model(m) => {
-                let model = self.models.get(&project.media(m.media)?.path).ok()?;
+                let path = &project.media(m.media)?.path;
+                let model = if self.background {
+                    let Some(r) = self.models.get_soon(path) else { self.pending = true; return None };
+                    r.ok()?
+                } else { self.models.get(path).ok()? };
                 let anim = m.animation.as_ref().and_then(|a| Some((a.index, animation_time(a, t, model.animations.get(a.index)?.duration))));
                 (model, anim, None)
             }

@@ -219,6 +219,11 @@ impl Sequence {
                 }
             }
         }
+        // Two of them on the same place would erase each other.
+        let span = |i: &ClipId| self.clip(*i).map_or((Time::ZERO, Time::ZERO), |c| (c.start, c.end()));
+        for (k, (a, ta)) in targets.iter().enumerate() {
+            for (b, _) in targets[k + 1..].iter().filter(|(_, t)| t == ta) { let (x, y) = (span(a), span(b)); if x.0 < y.1 && y.0 < x.1 { return Err(OpError::NoRoom); } }
+        }
         let mut lifted = vec![];
         for t in self.tracks_mut() { let (m, s) = std::mem::take(&mut t.clips).into_iter().partition::<Vec<_>, _>(|c| all.contains(&c.id)); t.clips = s; lifted.extend(m); }
         for mut c in lifted {
@@ -257,13 +262,17 @@ impl Sequence {
     pub fn slip(&mut self, id: ClipId, d: Time) -> R {
         let ids = self.with_links(&[id]);
         self.unlocked(&ids)?;
-        for i in ids {
-            let Some(c) = self.clip_mut(i) else { continue };
+        // One shift for the whole group, or picture and sound would part.
+        let (mut lo, mut hi) = (-Time::MAX, Time::MAX);
+        for c in ids.iter().filter_map(|i| self.clip(*i)) {
             let Some(len) = c.source_len else { continue };
             let used = c.source_advance(c.duration);
-            let (lo, hi) = (Time::ZERO.max(-used), len - Time::ZERO.max(used));
-            if lo <= hi { c.source_in = (c.source_in + d).clamp(lo, hi); }
+            lo = lo.max(Time::ZERO.max(-used) - c.source_in);
+            hi = hi.min(len - Time::ZERO.max(used) - c.source_in);
         }
+        if lo > hi { return Ok(()); }
+        let d = d.clamp(lo, hi);
+        for i in ids { if let Some(c) = self.clip_mut(i) && c.source_len.is_some() { c.source_in += d; } }
         Ok(())
     }
 
@@ -323,11 +332,12 @@ impl Sequence {
             (t, c)
         }).collect()
     }
+    /// Puts copies back on the tracks they came from. Fails, changing nothing, if one of those tracks is gone or locked.
     pub fn paste(&mut self, clips: Vec<(TrackId, Clip)>, at: Time) -> R<Vec<ClipId>> {
+        for (t, _) in &clips { if self.track(*t).ok_or(OpError::NotFound)?.locked { return Err(OpError::Locked); } }
         clips.into_iter().map(|(t, mut c)| {
             c.start += at;
             c.id = ClipId::new();
-            let t = self.track(t).map(|t| t.id).or_else(|| self.video.first().map(|t| t.id)).ok_or(OpError::NotFound)?;
             self.place(t, c, PlaceMode::Overwrite)
         }).collect()
     }
@@ -421,12 +431,24 @@ impl Project {
         let (v, a) = (rows(&seq.video), rows(&seq.audio));
         while inner.video.len() < v.len() { inner.add_track(TrackKind::Video); }
         while inner.audio.len() < a.len() { inner.add_track(TrackKind::Audio); }
+        // Hidden or silenced tracks stay so inside. Levels and effects go inside too, unless the only track keeps them outside.
+        let mixed = a.len() > 1 && a.iter().any(|i| seq.audio[*i].mix != ChannelMix::default() || seq.audio[*i].muted || seq.audio[*i].solo);
+        let hidden = v.len() > 1 && v.iter().any(|i| seq.video[*i].muted);
+        for (k, i) in v.iter().enumerate() { inner.video[k].muted = hidden && seq.video[*i].muted; }
+        if mixed {
+            inner.buses = seq.buses.clone();
+            for (k, i) in a.iter().enumerate() { let t = &seq.audio[*i]; (inner.audio[k].mix, inner.audio[k].muted, inner.audio[k].solo) = (t.mix.clone(), t.muted, t.solo); }
+        }
         for (t, c) in clips {
             let dst = if let Some(k) = v.iter().position(|i| seq.video[*i].id == t) { inner.video[k].id } else { inner.audio[a.iter().position(|i| seq.audio[*i].id == t)?].id };
             inner.place(dst, c, PlaceMode::Overwrite).ok()?;
         }
-        let (vt, at) = (v.first().map(|i| seq.video[*i].id), a.first().map(|i| seq.audio[*i].id));
+        let solo = mixed && a.iter().any(|i| seq.audio[*i].solo);
         seq.delete(&ids, false).ok()?;
+        let end = start + inner.duration();
+        // Something not selected may lie between the clips: the compound goes above it then, instead of erasing it.
+        let vt = v.iter().copied().find(|i| !(hidden && seq.video[*i].muted)).map(|i| if seq.video[i].free(start, end) { seq.video[i].id } else { seq.free_track(TrackKind::Video, start, end, i + 1) });
+        let at = a.first().map(|i| if mixed { let id = seq.add_track(TrackKind::Audio); if let Some(t) = seq.track_mut(id) { t.solo = solo; } id } else if seq.audio[*i].free(start, end) { seq.audio[*i].id } else { seq.free_track(TrackKind::Audio, start, end, i + 1) });
         let mut c = Clip::new(name, Source::Sequence(inner.id), start, inner.duration());
         c.source_len = Some(inner.duration());
         if vt.is_some() && at.is_some() { c.link = Some(LinkId::new()); }
@@ -618,5 +640,58 @@ mod tests {
             while e.redo().is_some() {}
             prop_assert_eq!(&last, e.project());
         }
+    }
+    #[test]
+    fn linked_clips_do_not_erase_each_other() {
+        let mut s = seq();
+        s.add_track(TrackKind::Video);
+        let (v1, v2) = (s.video[0].id, s.video[1].id);
+        let a = s.place(v1, media(0, 50), PlaceMode::Overwrite).unwrap();
+        let b = s.place(v2, media(0, 50), PlaceMode::Overwrite).unwrap();
+        s.link(&[a, b]);
+        let before = s.clone();
+        assert_eq!(s.move_clips(&[a], Time::ZERO, 1), Err(OpError::NoRoom));
+        assert_eq!(s, before);
+    }
+    #[test]
+    fn slip_keeps_picture_and_sound_together() {
+        let mut s = seq();
+        let (v, a) = (s.video[0].id, s.audio[0].id);
+        let clip = |len| { let mut c = media(0, 50); c.source_len = Some(f(len)); c.source_in = f(10); c };
+        let (x, y) = (s.place(v, clip(100), PlaceMode::Overwrite).unwrap(), s.place(a, clip(120), PlaceMode::Overwrite).unwrap());
+        s.link(&[x, y]);
+        s.slip(x, f(60)).unwrap();
+        assert_eq!((s.clip(x).unwrap().source_in, s.clip(y).unwrap().source_in), (f(50), f(50)));
+    }
+    #[test]
+    fn compound_respects_what_is_not_selected() {
+        let mut p = Project::default();
+        let (v, a) = (p.seq().video[0].id, p.seq().audio[0].id);
+        let s = p.seq_mut();
+        let ids: Vec<_> = (0..3).map(|i| s.place(v, media(i * 50, 50), PlaceMode::Overwrite).unwrap()).collect();
+        let a2 = s.add_track(TrackKind::Audio);
+        let sounds = [s.place(a, media(0, 50), PlaceMode::Overwrite).unwrap(), s.place(a2, media(0, 50), PlaceMode::Overwrite).unwrap()];
+        s.track_mut(a2).unwrap().mix.volume_db = (-12.0).into();
+        let c = p.make_compound(&[ids[0], ids[2], sounds[0], sounds[1]], "c").unwrap();
+        let s = p.seq();
+        assert!(s.clip(ids[1]).is_some() && s.clip(c).is_some());
+        assert_ne!(s.track_of(c).unwrap().id, v);
+        s.validate().unwrap();
+        let inner = p.sequences.last().unwrap();
+        assert_eq!(inner.audio.iter().map(|t| t.mix.volume_db.base).collect::<Vec<_>>(), [0.0, -12.0]);
+        // The track outside is neutral, so nothing is lowered twice.
+        assert!(s.audio.iter().filter(|t| !t.clips.is_empty()).all(|t| t.mix == ChannelMix::default()));
+    }
+    #[test]
+    fn reversed_clip_shows_its_own_frames() {
+        let mut s = seq();
+        let v = s.video[0].id;
+        let mut c = media(0, 60);
+        (c.source_in, c.source_len) = (f(10), Some(f(100)));
+        let id = s.place(v, c, PlaceMode::Overwrite).unwrap();
+        s.set_speed(id, -1.0).unwrap();
+        let c = s.clip(id).unwrap();
+        let seen: Vec<_> = (0..60).map(|n| c.picture_time(f(n)).to_frame(FrameRate::FPS_30)).collect();
+        assert_eq!(seen, (10..70).rev().collect::<Vec<_>>());
     }
 }

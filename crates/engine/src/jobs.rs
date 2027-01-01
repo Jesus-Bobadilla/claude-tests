@@ -34,6 +34,8 @@ impl Jobs {
         }
         Self { shared, events, tx, asked: HashSet::new() }
     }
+    /// Everything of the old project is dropped, also what its threads are still doing: numbers of media repeat between projects.
+    pub fn reset(&mut self) { let w = self.shared.waker.lock().take(); *self = Self::new(); *self.shared.waker.lock() = w; }
     fn push(&self, j: Job) { self.shared.queue.lock().jobs.push_back(j); self.shared.wake.notify_all(); }
     pub fn import(&self, paths: Vec<PathBuf>) { for p in paths { self.push(Job::Import(p)); } }
     pub fn proxy(&self, media: MediaId, input: PathBuf, output: PathBuf) { self.shared.cancelled.lock().remove(&media); self.push(Job::Proxy(media, input, output)); }
@@ -101,11 +103,14 @@ fn work(s: &Shared, tx: &Sender<EngineEvent>, proxies: bool) {
                 s.waves.lock().insert(id, Some(Arc::new(w)));
             }
             Next::Job(Job::Proxy(media, input, output)) => {
-                let mut progress = |progress: f32| { let _ = tx.send(EngineEvent::ProxyProgress { media, progress }); !s.stop.load(Ordering::Relaxed) && !s.cancelled.lock().contains(&media) };
+                let go = || !s.stop.load(Ordering::Relaxed) && !s.cancelled.lock().contains(&media);
+                // Cancelled while it was waiting: nothing to begin.
+                if !go() { s.cancelled.lock().remove(&media); let _ = tx.send(EngineEvent::ProxyEnded { media }); continue; }
+                let mut progress = |progress: f32| { let on = go(); if on { let _ = tx.send(EngineEvent::ProxyProgress { media, progress }); } on };
                 match ve_media::make_proxy(&input, &output, &mut progress) {
                     Ok(true) => { let _ = tx.send(EngineEvent::ProxyReady { media, path: output }); }
-                    Ok(false) => { s.cancelled.lock().remove(&media); }
-                    Err(e) => { let _ = tx.send(EngineEvent::Warning(format!("No se pudo crear la copia ligera de {}: {e:#}", input.display()))); },
+                    Ok(false) => { s.cancelled.lock().remove(&media); let _ = tx.send(EngineEvent::ProxyEnded { media }); }
+                    Err(e) => { let _ = tx.send(EngineEvent::Warning(format!("No se pudo crear la copia ligera de {}: {e:#}", input.display()))); let _ = tx.send(EngineEvent::ProxyEnded { media }); }
                 }
             }
         }

@@ -20,7 +20,8 @@ pub struct Loaded { pub image: GpuImage, pub has_alpha: bool }
 struct Entry { tex: Option<Arc<Loaded>>, time: Option<SystemTime>, used: u64, _model: Option<Arc<Model>> }
 
 #[derive(Default)]
-pub struct Textures { all: HashMap<Key, Entry>, videos: Vec<(MediaId, Time, GpuImage, u64)> }
+pub struct Textures { /// Pictures that could not be read, for whoever asks.
+    pub problems: Vec<String>, all: HashMap<Key, Entry>, videos: Vec<(MediaId, Time, GpuImage, u64)> }
 
 fn premultiply(img: &mut RgbaImage) {
     let lin: Vec<f32> = (0..256).map(|i| srgb_to_linear(i as f32 / 255.0)).collect();
@@ -47,13 +48,13 @@ impl Textures {
         for batch in missing.chunks(8) {
             let done: Vec<_> = batch.par_iter().map(|(k, m, _)| {
                 let (img, usage) = match k { Key::Embedded(_, i, u) => (import::decode(&m.images, *i, limit), *u), Key::File(p, u) => (import::decode_file(p, limit), *u) };
-                let mut img = img.map_err(|e| log::warn!("{e:#}")).ok()?;
+                let mut img = img.map_err(|e| format!("{e:#}"))?;
                 let has_alpha = usage != Usage::Data && img.par_chunks_exact(4).with_min_len(4096).any(|p| p[3] < 255);
                 if has_alpha && usage == Usage::Cutout { premultiply(&mut img); }
-                Some((img, usage, has_alpha))
+                Ok::<_, String>((img, usage, has_alpha))
             }).collect();
             for ((k, m, time), d) in batch.iter().zip(done) {
-                let tex = d.map(|(img, usage, has_alpha)| Arc::new(Loaded { image: gpu.upload_rgba8(img.width(), img.height(), &img, usage != Usage::Data, true, "material"), has_alpha }));
+                let tex = d.map_err(|e| { log::warn!("{e}"); self.problems.push(e); }).ok().map(|(img, usage, has_alpha)| Arc::new(Loaded { image: gpu.upload_rgba8(img.width(), img.height(), &img, usage != Usage::Data, true, "material"), has_alpha }));
                 self.all.insert((*k).clone(), Entry { tex, time: *time, used: frame, _model: matches!(k, Key::Embedded(..)).then(|| (*m).clone()) });
             }
         }

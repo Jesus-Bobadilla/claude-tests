@@ -118,6 +118,18 @@ impl SceneRenderer {
     }
     /// The models in memory, to load them from another thread.
     pub fn models(&self) -> ModelCache { self.lib.models.clone() }
+    /// With `true`, models that are not in memory are read by another thread and the picture comes without them;
+    /// `take_pending` tells it. With `false`, the default, the picture waits.
+    pub fn set_background(&mut self, on: bool) { self.lib.background = on; }
+    /// Whether something was left out since the last call because it was still being read.
+    pub fn take_pending(&mut self) -> bool { std::mem::take(&mut self.lib.pending) }
+    /// Models, pictures and panoramas that could not be read since the last call.
+    pub fn take_problems(&mut self) -> Vec<String> {
+        let mut v = self.lib.take_problems();
+        v.append(&mut self.textures.problems);
+        v.append(&mut self.env.problems);
+        v
+    }
 
     fn pipe(&mut self, p: Pipe, c: Cull) -> wgpu::RenderPipeline {
         if let Some(x) = self.pipes.get(&(p, c)) { return x.clone(); }

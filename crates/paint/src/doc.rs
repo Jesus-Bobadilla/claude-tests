@@ -87,13 +87,17 @@ impl PaintDoc {
         l.rebuild(self.size, None);
         self.insert(l, "Añadir capa")
     }
+    /// Same picture without history, to write it from another thread. The pixels are shared, so it costs nothing.
+    pub fn copy(&self) -> Self { Self::from_state(self.size, self.state.clone()) }
     pub fn add_paint_layer(&mut self) -> LayerId { let n = self.free_name("Capa"); self.add_layer(&n, LayerKind::Paint) }
     pub fn add_fill_layer(&mut self, m: PaintMaterial) -> LayerId { let n = self.free_name("Relleno"); self.add_layer(&n, LayerKind::Fill(m)) }
     /// With a mesh the pattern follows the surface of the model and has no seams. That pattern is kept in the file.
-    pub fn add_noise_layer(&mut self, noise: Noise, mesh: Option<&MeshIndex>) -> Result<LayerId> {
+    pub fn add_noise_layer(&mut self, noise: Noise, mesh: Option<&MeshIndex>) -> Result<LayerId> { let n = self.free_name("Ruido"); self.add_named_noise_layer(&n, noise, mesh) }
+    /// Same with a name of its own.
+    pub fn add_named_noise_layer(&mut self, name: &str, noise: Noise, mesh: Option<&MeshIndex>) -> Result<LayerId> {
         self.check_mesh(mesh)?;
         self.end_stroke();
-        let mut l = Layer::new(self.new_id(), self.free_name("Ruido"), LayerKind::Noise(noise));
+        let mut l = Layer::new(self.new_id(), name, LayerKind::Noise(noise));
         l.rebuild(self.size, mesh);
         Ok(self.insert(l, "Añadir ruido"))
     }

@@ -23,9 +23,9 @@ impl Time {
     pub fn secs(self) -> f64 {
         self.0 as f64 / TICKS_PER_SECOND as f64
     }
-    /// Start of frame `n`.
+    /// Start of frame `n`. Rounds up, so that `to_frame` gives `n` back also with rates that do not divide a second exactly.
     pub fn from_frame(n: i64, fps: FrameRate) -> Self {
-        Time((n as i128 * TICKS_PER_SECOND as i128 * fps.den as i128 / fps.num as i128) as i64)
+        Time(-(-(n as i128 * TICKS_PER_SECOND as i128 * fps.den as i128)).div_euclid(fps.num as i128) as i64)
     }
     /// Frame being shown at this instant (floor).
     pub fn to_frame(self, fps: FrameRate) -> i64 {
@@ -109,5 +109,11 @@ mod tests {
     #[test]
     fn timecode() {
         assert_eq!(Time::from_secs(3661.5).timecode(FrameRate::FPS_30), "01:01:01:15");
+    }
+    #[test]
+    fn odd_rates_come_back() {
+        for fps in [FrameRate { num: 2983, den: 100 }, FrameRate { num: 1499, den: 100 }, FrameRate::FPS_29_97, FrameRate { num: 7, den: 3 }] {
+            for n in -2000..2000 { assert_eq!(Time::from_frame(n, fps).to_frame(fps), n); }
+        }
     }
 }

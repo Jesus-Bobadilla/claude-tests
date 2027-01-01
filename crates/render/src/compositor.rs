@@ -234,7 +234,7 @@ impl Compositor {
         match &c.source {
             Source::Solid(v) if v[3] >= 1.0 => covers_canvas(&place(canvas, canvas, c, job.t), c, canvas, job.t),
             Source::Media(id) => {
-                let Some(f) = job.frames.frame(*id, c.source_time(job.t)) else { return false };
+                let Some(f) = job.frames.frame(*id, c.picture_time(job.t)) else { return false };
                 let size = picture_size(job.project, job.seq, c, Some(f.display_size()));
                 matches!(f.pixels, Pixels::Yuv { .. }) && covers_canvas(&place(canvas, size, c, job.t), c, canvas, job.t)
             }
@@ -333,7 +333,7 @@ impl Compositor {
         let frame = match &clip.source {
             Source::Media(id) => {
                 if job.project.media(*id).is_some_and(|m| matches!(m.kind, MediaKind::Audio | MediaKind::Model)) { return; }
-                let Some(f) = job.frames.frame(*id, clip.source_time(job.t)) else { self.incomplete = true; return };
+                let Some(f) = job.frames.frame(*id, clip.picture_time(job.t)) else { self.incomplete = true; return };
                 Some(f)
             }
             _ => None,
@@ -414,7 +414,7 @@ impl Compositor {
                 let stack: Vec<SequenceId> = job.stack.iter().copied().chain([*id]).collect();
                 // Without its background: a timeline with titles can go over a video.
                 let opts = RenderOptions { transparent: true, ..RenderOptions::new((w, h)) };
-                self.sequence(job.project, inner, clip.source_time(job.t), &opts, &t, &mut *job.frames, &mut *job.scenes, &stack);
+                self.sequence(job.project, inner, clip.picture_time(job.t), &opts, &t, &mut *job.frames, &mut *job.scenes, &stack);
                 let k = Vec2::new(w as f32, h as f32) / size;
                 Content::Image(Image::new(&t, Affine2::from_scale(k)))
             }
@@ -700,8 +700,8 @@ impl Compositor {
                 let clips = match tr.state_at(t) { TrackState::Empty => [None, None], TrackState::Clip(c) => [Some(c), None], TrackState::Mix { from, to, .. } => [from, to] };
                 for c in clips.into_iter().flatten() {
                     match c.source {
-                        Source::Media(m) => { out.insert((m, c.source_time(t))); }
-                        Source::Sequence(q) => walk(p, q, c.source_time(t), stack, out),
+                        Source::Media(m) => { out.insert((m, c.picture_time(t))); }
+                        Source::Sequence(q) => walk(p, q, c.picture_time(t), stack, out),
                         _ => {}
                     }
                 }

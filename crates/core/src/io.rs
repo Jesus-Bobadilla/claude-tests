@@ -2,7 +2,7 @@
 use crate::{effects::{Effect, ParamValue}, ids, project::*, scene::Scene3D};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use std::path::{Component, Path, PathBuf};
+use std::{collections::HashSet, io::Write, path::{Component, Path, PathBuf}};
 
 pub const EXTENSION: &str = "montaje";
 
@@ -53,7 +53,10 @@ pub fn save(p: &Project, path: &Path) -> Result<()> {
     // Write aside and rename, so a crash never leaves half a project.
     let mut tmp = path.clone().into_os_string();
     tmp.push(".tmp");
-    std::fs::write(&tmp, text).with_context(|| format!("no se pudo escribir {}", path.display()))?;
+    // What was written must be readable: a number that is not finite would be lost in JSON.
+    serde_json::from_str::<File>(&text).context("el proyecto tiene un valor que no se puede guardar")?;
+    let write = || -> std::io::Result<()> { let mut f = std::fs::File::create(&tmp)?; f.write_all(text.as_bytes())?; f.sync_all() };
+    write().with_context(|| format!("no se pudo escribir {}", path.display()))?;
     std::fs::rename(&tmp, &path)?;
     Ok(())
 }
@@ -68,6 +71,11 @@ pub fn load(path: &Path) -> Result<Project> {
     let base = path.parent().context("ruta sin carpeta")?;
     each_path(&mut project, &mut |x| if x.is_relative() { *x = clean(&base.join(&*x)); });
     if project.sequences.is_empty() { bail!("el proyecto no tiene secuencias"); }
+    for m in &mut project.media { if m.info.fps.num == 0 || m.info.fps.den == 0 { m.info.fps = Default::default(); } }
+    for s in &project.sequences {
+        let x = &s.settings;
+        if x.fps.num == 0 || x.fps.den == 0 || x.width == 0 || x.height == 0 { bail!("secuencia dañada: «{}» no tiene tamaño o velocidad", s.name); }
+    }
     for s in &project.sequences { s.validate().map_err(|e| anyhow::anyhow!("secuencia dañada: {e}"))?; }
     Ok(project)
 }
@@ -83,20 +91,34 @@ fn migrate(v: &mut serde_json::Value) -> Result<()> {
 /// Media whose file is not where the project says.
 pub fn missing_media(p: &Project) -> Vec<ids::MediaId> { p.media.iter().filter(|m| !m.path.exists()).map(|m| m.id).collect() }
 
-/// Look for missing files by name inside `dir` and its subfolders. Returns how many were found.
-pub fn relink(p: &mut Project, dir: &Path) -> usize {
-    let mut wanted: Vec<&mut MediaItem> = p.media.iter_mut().filter(|m| !m.path.exists()).collect();
-    let (mut stack, mut found, mut seen) = (vec![dir.to_path_buf()], 0, 0);
-    while let Some(d) = stack.pop() {
+/// Look for missing files by name inside `dir` and its subfolders. Changes nothing, and may take long in big folders.
+/// Between files with the same name, the one in the most similar folder is chosen; the same file is not given to two media.
+pub fn find_missing(p: &Project, dir: &Path) -> Vec<(ids::MediaId, PathBuf)> {
+    let (missing, here): (Vec<_>, Vec<_>) = p.media.iter().partition(|m| !m.path.exists());
+    let names: HashSet<_> = missing.iter().filter_map(|m| m.path.file_name()).collect();
+    let taken: HashSet<_> = here.iter().map(|m| m.path.as_path()).collect();
+    let (mut stack, mut files, mut seen) = (vec![dir.to_path_buf()], vec![], 0);
+    'walk: while let Some(d) = stack.pop() {
         for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
             seen += 1;
-            if seen > 200_000 { return found; }
-            let (Ok(t), path) = (e.file_type(), e.path()) else { continue };
-            if t.is_dir() { stack.push(path); continue; }
-            if let Some(m) = wanted.iter_mut().find(|m| !m.path.exists() && m.path.file_name() == path.file_name()) { m.path = path; found += 1; }
+            if seen > 200_000 { break 'walk; }
+            let Ok(t) = e.file_type() else { continue };
+            if t.is_dir() { stack.push(e.path()); } else if names.contains(e.file_name().as_os_str()) { files.push(e.path()); }
         }
     }
-    found
+    files.sort();
+    let alike = |a: &Path, b: &Path| a.components().rev().zip(b.components().rev()).take_while(|(x, y)| x == y).count();
+    let mut pairs: Vec<(usize, &MediaItem, &PathBuf)> = missing.iter().flat_map(|m| files.iter().filter(|f| f.file_name() == m.path.file_name() && !taken.contains(f.as_path())).map(move |f| (alike(&m.path, f), *m, f))).collect();
+    pairs.sort_by_key(|x| std::cmp::Reverse(x.0));
+    let mut out: Vec<(&MediaItem, &PathBuf)> = vec![];
+    for (_, m, f) in pairs { if !out.iter().any(|(n, g)| n.id == m.id || (*g == f && n.path != m.path)) { out.push((m, f)); } }
+    out.into_iter().map(|(m, f)| (m.id, f.clone())).collect()
+}
+/// Uses what [`find_missing`] found. The light copy belonged to the old file, so it is forgotten.
+pub fn relink(p: &mut Project, dir: &Path) -> usize {
+    let found = find_missing(p, dir);
+    for (id, path) in &found { if let Some(m) = p.media.iter_mut().find(|m| m.id == *id) { m.path = path.clone(); m.proxy = None; } }
+    found.len()
 }
 
 #[cfg(test)]
@@ -127,5 +149,38 @@ mod tests {
         assert_eq!(missing_media(&q).len(), 1);
         assert_eq!(relink(&mut q, d.path()), 1);
         assert!(missing_media(&q).is_empty());
+    }
+    fn item(path: PathBuf) -> MediaItem { MediaItem { id: ids::MediaId::new(), name: "x".into(), path, kind: MediaKind::Video, info: MediaInfo::default(), proxy: Some("/cache/x.mp4".into()) } }
+    #[test]
+    fn cameras_repeat_names() {
+        let d = tempfile::tempdir().unwrap();
+        for c in ["nuevo/A", "nuevo/B"] { std::fs::create_dir_all(d.path().join(c)).unwrap(); }
+        let mut p = Project::default();
+        p.media = vec![item("/viejo/A/C0001.MP4".into()), item("/viejo/B/C0001.MP4".into())];
+        std::fs::write(d.path().join("nuevo/B/C0001.MP4"), b"b").unwrap();
+        assert_eq!(relink(&mut p, d.path()), 1);
+        assert_eq!((p.media[0].path.to_str(), p.media[1].path.clone(), p.media[1].proxy.clone()), (Some("/viejo/A/C0001.MP4"), d.path().join("nuevo/B/C0001.MP4"), None));
+        // The file of B is in use: it is not offered to A either.
+        assert_eq!(relink(&mut p, d.path()), 0);
+        std::fs::write(d.path().join("nuevo/A/C0001.MP4"), b"a").unwrap();
+        assert_eq!((relink(&mut p, d.path()), missing_media(&p).len()), (1, 0));
+    }
+    #[test]
+    fn damaged_values_are_refused() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("p.montaje");
+        let mut p = Project::default();
+        save(&p, &f).unwrap();
+        let good = std::fs::read_to_string(&f).unwrap();
+        let t = p.seq().video[0].id;
+        let mut c = Clip::new("t", Source::Text(TextSource::default()), crate::Time::ZERO, crate::Time::from_secs(1.0));
+        c.transform.opacity = f32::NAN.into();
+        p.seq_mut().place(t, c, crate::ops::PlaceMode::Overwrite).unwrap();
+        assert!(save(&p, &f).is_err());
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), good, "the good file stays");
+        let mut v: serde_json::Value = serde_json::from_str(&good).unwrap();
+        v["project"]["sequences"][0]["settings"]["fps"]["num"] = 0.into();
+        std::fs::write(&f, v.to_string()).unwrap();
+        assert!(load(&f).is_err());
     }
 }

@@ -317,6 +317,9 @@ impl Clip {
     pub fn local(&self, t: Time) -> Time { t - self.start }
     /// Sequence time to source time, following the speed.
     pub fn source_time(&self, t: Time) -> Time { self.source_in + self.source_advance(self.local(t)) }
+    /// Source time of the picture seen at `t`. Going backwards an instant belongs to the frame that ends there, not to the one
+    /// that begins: a reversed clip shows exactly the frames of its range.
+    pub fn picture_time(&self, t: Time) -> Time { let s = self.source_time(t); if self.speed.at(self.local(t)) < 0.0 { s - Time(1) } else { s } }
     /// Source time consumed during the first `local` of the clip. Negative `local` extrapolates.
     pub fn source_advance(&self, local: Time) -> Time {
         if self.speed.keys.is_empty() {

@@ -23,7 +23,9 @@ impl Offline {
         frames.set_media(&project.media, false);
         let audio = AudioServer::new();
         audio.set_media(&project.media);
-        Self { stage: Stage::new(gpu), frames, audio, mixer: Mixer::new(sample_rate), project }
+        let mut stage = Stage::new(gpu);
+        stage.expect_textures(&project);
+        Self { stage, frames, audio, mixer: Mixer::new(sample_rate), project }
     }
     /// Picture at `t`. Fails if a file cannot be read, instead of leaving a hole in the result.
     pub fn frame(&mut self, seq: SequenceId, t: Time, opts: &RenderOptions) -> Result<GpuImage> {
@@ -31,6 +33,7 @@ impl Offline {
         let (mut a, mut b) = (BlockingFrames(self.frames.clone()), BlockingFrames(self.frames.clone()));
         let img = self.stage.render(&p, seq, t, opts, &mut a, &mut b);
         self.check(self.frames.take_errors())?;
+        if let Some(w) = self.stage.warnings().into_iter().next() { bail!("{w}"); }
         Ok(img)
     }
     /// Sound from sample `start` of the sequence, interleaved stereo.
