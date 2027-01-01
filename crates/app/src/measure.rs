@@ -12,7 +12,7 @@ use ve_core::{MediaKind, Project, Time};
 use ve_engine::Engine;
 use ve_export::{ExportSettings, Format, export};
 use ve_gpu::Gpu;
-use ve_media::{ReaderOptions, VideoCodec, VideoReader, available_encoders};
+use ve_media::{ReaderOptions, VideoCodec, VideoReader, available_encoders, make_proxy};
 
 /// Goals of docs/PLAN.md.
 const JUMP_GOAL: f64 = 150.0;
@@ -221,6 +221,36 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
             j[j.len() - 1]
         );
     }
+    // With light copies, the way for videos that are too heavy. They are made again each time, in a folder that is deleted.
+    let dir = std::env::temp_dir().join(format!("montaje-copias-{}", std::process::id()));
+    let r = (|| -> Result<()> {
+        let mut light = (*p).clone();
+        for (i, m) in light.media.iter_mut().filter(|m| m.kind == MediaKind::Video).enumerate() {
+            let to = dir.join(format!("{i}.mp4"));
+            make_proxy(&m.path, &to, &mut |_| true)?;
+            m.proxy = Some(to);
+        }
+        let light = Arc::new(light);
+        let size = (s.width, s.height);
+        let start = || -> Result<Engine> {
+            let mut e = Engine::new(gpu.clone())?;
+            e.set_project(light.clone());
+            Ok(e)
+        };
+        let r = playback(&mut start()?, &light, size, secs)?;
+        let j = jumps(&mut start()?, &light, 25)?;
+        println!(
+            "Con copias ligeras: {} de {} cuadros a tiempo ({:.1} %); saltar, {:.0} ms normalmente, {:.0} ms el peor",
+            r.seen,
+            r.all,
+            100.0 * r.seen as f64 / r.all.max(1) as f64,
+            j[j.len() / 2],
+            j[j.len() - 1]
+        );
+        Ok(())
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    r?;
     println!("Exportar con el procesador: {:.1} cuadros/s", exporting(&gpu, &p, false, secs)?);
     if chip.iter().any(|c| c.starts_with("H264")) {
         println!("Exportar con el chip: {:.1} cuadros/s", exporting(&gpu, &p, true, secs)?);

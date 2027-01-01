@@ -300,7 +300,7 @@ impl Engine {
         let now = ve_render::Compositor::needed_frames(p, p.active, t);
         for (m, at) in ve_render::Compositor::needed_frames(p, p.active, t + Time::from_secs(0.6 * rate)) {
             if !now.iter().any(|(n, x)| *n == m && (at - *x).abs() < Time::from_secs(3.0)) {
-                self.frames.request(m, at, 0.0);
+                self.frames.request(m, at, rate);
             }
         }
     }

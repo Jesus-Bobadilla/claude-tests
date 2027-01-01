@@ -1129,7 +1129,7 @@ fn a_compound_clip_stays_on_its_last_frame_while_it_leaves() {
         let p = r.rgba(t);
         let seen = p.iter().filter(|c| **c == [255, 0, 0, 255] || **c == [0, 0, 255, 255]).count();
         assert!(seen > 98 * 50, "{t}: {seen}");
-        assert!(p.iter().any(|c| *c == [255, 0, 0, 255]), "{t}");
+        assert!(p.contains(&[255, 0, 0, 255]), "{t}");
     }
 }
 #[test]

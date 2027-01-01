@@ -24,6 +24,8 @@ const LANES: usize = 4;
 /// Readers of one file, and of all of them.
 const READERS_PER_FILE: usize = 4;
 const READERS: usize = 16;
+/// Time in one place after which it is worth preparing to play from there.
+const REST: Duration = Duration::from_millis(250);
 /// Largest side of a picture that every graphics card takes.
 const LARGEST_IMAGE: u32 = 8192;
 
@@ -275,6 +277,7 @@ impl State {
             }
             let (size, length) = f.typical();
             let fits = (share / size).max(1);
+            let newest = f.lanes.iter().map(|l| l.asked).max().unwrap_or(0);
             for (n, l) in f.lanes.iter().enumerate() {
                 if l.busy || best.as_ref().is_some_and(|b| b.0 >= (if l.waited { 3 } else { 2 }, l.asked)) {
                     continue;
@@ -283,8 +286,10 @@ impl State {
                 let ahead = match l.rate {
                     r if r > 0.0 => ((0.4 * r / length.secs()) as usize).clamp(4, 32).min(fits),
                     r if r < 0.0 => (fits / 2).min(60),
-                    // Still: enough to begin to play without a stop.
-                    _ => 10.min(fits),
+                    // Still: enough to begin to play without a stop, but only after resting there. Before, the next jump
+                    // would have to share the processor.
+                    _ if l.asked == newest && l.at.elapsed() >= REST => 10.min(fits),
+                    _ => 2.min(fits),
                 };
                 let (mut t, mut missing) = (l.t, None);
                 for i in 0..=if recent(l) { ahead } else { 0 } {
@@ -598,7 +603,13 @@ fn work(shared: &Shared) {
                 if let Some(j) = s.next_job(options) {
                     break j;
                 }
-                shared.work.wait(&mut s);
+                // Someone who has just stopped may be about to play: look again when the rest is over.
+                let stopped = |l: &Lane| l.rate == 0.0 && l.at.elapsed() < REST;
+                if s.files.values().flat_map(|f| &f.lanes).any(stopped) {
+                    shared.work.wait_for(&mut s, REST);
+                } else {
+                    shared.work.wait(&mut s);
+                }
             }
         };
         // There may be more to do for the others.
