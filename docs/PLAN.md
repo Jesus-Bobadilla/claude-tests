@@ -1,10 +1,11 @@
 # Plan: editor de video en Rust
 
-Estado: **propuesta, sin código todavía**. Las decisiones que faltan están en la [sección 11](#11-decisiones-abiertas).
+Estado: **plan cerrado, sin código todavía**. Las decisiones están en la [sección 11](#11-decisiones-tomadas) y las tareas
+de cada fase en la [sección 12](#12-tareas-por-fase).
 
 ## 1. Qué vamos a construir
 
-Una aplicación de escritorio nativa con cinco áreas que comparten un mismo proyecto:
+Una aplicación de escritorio nativa para **Linux y macOS**, de código abierto, con cinco áreas que comparten un mismo proyecto:
 
 | Área | Qué hace en la versión 1 |
 |---|---|
@@ -15,7 +16,7 @@ Una aplicación de escritorio nativa con cinco áreas que comparten un mismo pro
 | **Texturas** | Pintar por capas, en plano 2D o directo sobre el modelo |
 
 **Fuera de la versión 1:** modelado 3D (crear o esculpir mallas), simulación física, seguimiento de cámara
-(*camera tracking*), plugins VST/CLAP, HDR, edición colaborativa. El diseño no los impide.
+(*camera tracking*), plugins VST/CLAP, HDR, edición colaborativa, Windows. El diseño no los impide.
 
 ## 2. La idea central
 
@@ -40,10 +41,10 @@ Versiones comprobadas el 1 de enero de 2027. Compilan juntas en Linux con Rust 1
 
 | Pieza | Elección | Por qué |
 |---|---|---|
-| GPU | `wgpu` **30** | Vulkan, Metal y DX12 con un solo código. Ya existe la 31, pero `egui` 0.38 exige la 30 |
+| GPU | `wgpu` **30** | Vulkan en Linux y Metal en Mac con un solo código. Ya existe la 31, pero `egui` 0.38 exige la 30 |
 | Interfaz | `egui`/`eframe` 0.38 + `egui_dock` | Paneles acoplables, y muestra texturas de `wgpu` directamente |
 | Leer y exportar video | FFmpeg vía `ffmpeg-the-third` 6 | Admite FFmpeg 5.1 a 9.0. `ffmpeg-next`, más conocido, está en mantenimiento |
-| Salida de audio | `cpal` 0.18 | Windows, macOS y Linux |
+| Salida de audio | `cpal` 0.18 | CoreAudio en Mac; ALSA en Linux, con PipeWire opcional |
 | Remuestreo | `rubato` | Para mezclar archivos de 44.1 y 48 kHz |
 | Cambiar velocidad sin cambiar tono | `signalsmith-stretch` | Licencia MIT; incluye C++, así que se necesita un compilador de C++ |
 | Modelos 3D | `gltf` (principal), `tobj` (OBJ), `ufbx` (FBX) | glTF/GLB trae materiales, esqueletos y animaciones. Blender lo exporta |
@@ -225,23 +226,23 @@ Cada fase termina con algo que se puede usar. El tamaño es relativo.
 
 | # | Fase | Contenido | Lista cuando… | Tamaño |
 |---|---|---|---|---|
-| 0 | **Cimientos** | Workspace, CI, ventana, reproducir un video con audio, un GLB girando encima | El audio sigue sincronizado tras 10 minutos y el modelo se ve sobre el video | M |
+| 0 | **Cimientos** | Workspace, CI, ventana, reproducir un video con audio, un GLB girando encima | El audio sigue sincronizado tras 10 minutos y el modelo se ve sobre el video, en Linux y en Mac | M |
 | 1 | **Timeline** | Pistas, cortar, recortar, mover, imán, enlazar, miniaturas, formas de onda, deshacer, guardar | Editas 20 clips, cierras, abres y todo sigue igual | L |
 | 2 | **Exportar** | H.264 + AAC en MP4, cola, progreso, proxies | Exportas un video completo y cada cuadro coincide con la vista previa. **Primer editor usable** | M |
 | 3 | **Imagen** | Fotos, texto, transformar, keyframes, curvas, color, transiciones, croma, máscaras | Un video con títulos, corrección de color y fotos animadas | L |
-| 4 | **Mixer** | Canales, buses, efectos, automatización, LUFS | Voz con EQ y compresor, y música que baja sola al hablar | M |
-| 5 | **3D** | Importar, visor, materiales, luces, sombras, animador, video de fondo | Un modelo animado con sombra, integrado en un video y exportado | L |
+| 4 | **3D** | Importar, visor, materiales, luces, sombras, animador, video de fondo | Un modelo animado con sombra, integrado en un video y exportado | L |
+| 5 | **Mixer** | Canales, buses, efectos, automatización, LUFS | Voz con EQ y compresor, y música que baja sola al hablar | M |
 | 6 | **Texturas** | Capas, pinceles, canales, pintar sobre el modelo | Pintas el modelo y el cambio se ve al instante en el video | M |
 | 7 | **Pulido** | Decodificación y codificación por GPU, instaladores, atajos editables, recuperación tras fallo | Se instala y funciona en un equipo limpio | M |
 
-Después de la fase 3, las fases 4 y 5 son independientes y se puede cambiar su orden. La 6 necesita la 5.
+Se hacen todas, en este orden. El volumen básico por clip y por pista ya existe desde la fase 1; la 5 añade el mixer completo.
 
 La fase 0 une video, audio y 3D desde el primer día a propósito: si esa combinación va a dar problemas, conviene
 saberlo antes de construir encima.
 
 ### Objetivos de rendimiento
 
-- 1080p a 30 fps, con 3 capas, color y una escena 3D, sin perder cuadros en un portátil normal.
+- 1080p a 30 fps, con 3 capas, color y una escena 3D, sin perder cuadros en un portátil normal (Apple Silicon base o gráfica integrada reciente).
 - Saltar a otro punto: menos de 150 ms hasta ver el cuadro.
 - 4K mediante proxies; exportación siempre desde los originales.
 
@@ -254,7 +255,8 @@ Son metas, no mediciones. Se medirán desde la fase 0.
 | Saltar dentro de un video H.264 es lento, porque hay que decodificar desde el último cuadro clave | Proxies con muchos cuadros clave, caché de cuadros, peticiones cancelables |
 | Audio y video se separan, sobre todo en grabaciones de celular con fps variable | Reloj maestro de audio y uso de la marca de tiempo de cada cuadro, no de su número |
 | Colores distintos entre vista previa y archivo | Leer la matriz y el rango de cada video; comparar cuadros automáticamente |
-| Empaquetar FFmpeg en tres sistemas | CI en los tres desde la fase 0 |
+| Empaquetar FFmpeg en dos sistemas | CI en Linux y macOS desde la fase 0 |
+| La fase 0 funciona en Linux y falla en Mac | La pruebas en los dos antes de seguir con la fase 1 |
 | `egui` cambia en cada versión | Actualizar solo entre fases; aislar el timeline en su propio módulo |
 | El proyecto crece sin fin | No se empieza una fase sin cerrar la anterior |
 
@@ -266,7 +268,7 @@ Son metas, no mediciones. Se medirán desde la fase 0.
 - *Exportación:* exportar, volver a leer, comprobar duración, número de cuadros y sincronía.
 
 **Lo que no se puede probar en la nube:** el entorno donde trabaja Claude no tiene GPU ni altavoces. La fluidez, el sonido
-y el rendimiento real hay que comprobarlos en tu computadora al final de cada fase.
+y el rendimiento real hay que comprobarlos en tus equipos al final de cada fase.
 
 ### Ya comprobado
 
@@ -278,13 +280,97 @@ Una prueba desechable, fuera del repositorio, confirmó en Linux que:
 - Detalle para la fase 0: hay que vaciar el decodificador al llegar al final. Sin ese paso se perdieron los 2 últimos
   cuadros de 120.
 
-No se ha probado aún: Windows, macOS, reproducción de audio, ni la interfaz en pantalla.
+- Las dependencias escritas en Rust pasan la comprobación de tipos para Mac con Apple Silicon (`cargo check`), con Metal y
+  CoreAudio. Las que incluyen C o C++ (FFmpeg, `ufbx`, `signalsmith-stretch`) necesitan un Mac para comprobarse.
+- Las licencias declaradas por todas las dependencias de la prueba son compatibles con GPL-3.0.
 
-## 11. Decisiones abiertas
+No se ha probado aún: ejecutar nada en un Mac, la reproducción de audio, ni la interfaz en pantalla.
 
-| Decisión | Propuesta | Qué cambia |
+## 11. Decisiones tomadas
+
+| Tema | Decisión | Motivo |
 |---|---|---|
-| ¿En qué sistema lo usarás? | Los tres, con prioridad al tuyo | Dónde se prueba primero y qué aceleración de video se hace antes |
-| ¿Uso personal, código abierto o producto cerrado? | Personal o abierto | El codificador `x264` es GPL: en un producto cerrado hay que usar otro, como los de la GPU o del sistema |
-| ¿Qué va primero tras la fase 3? | 3D | El orden de las fases 4 y 5 |
-| ¿Idioma de la interfaz? | Español, con textos preparados para traducir | Barato ahora, costoso después |
+| Sistemas | Linux y macOS | Son los que usas. Nada en el diseño impide Windows más adelante |
+| Licencia | **GPL-3.0 o posterior** | La vía más simple siendo código abierto: permite usar `x264` y cualquier FFmpeg con partes GPL. Consecuencia: quien distribuya una versión modificada debe publicar su código |
+| Orden | 3D antes que el mixer | Tu preferencia |
+| Idioma | Español, con los textos en un archivo aparte | Añadir inglés después no exige tocar el código |
+| Exportar | MP4 (H.264 + AAC) y **ProRes 4444 con transparencia** | El segundo permite llevar una animación 3D sola a otro editor |
+| Codificar por GPU | VideoToolbox en Mac y VAAPI en Linux, en la fase 7 | Hasta entonces `x264` por CPU, igual en los dos sistemas |
+| FFmpeg | El del sistema al desarrollar (`apt`, `brew`); incluido en los instaladores | Compilar sencillo y usuario final sin instalar nada |
+| Instaladores | AppImage en Linux, `.dmg` en Mac | Un solo archivo en cada uno |
+
+Dos cosas que solo te tocan a ti, y ninguna bloquea el inicio:
+
+- **Firma en Mac.** Sin una cuenta de pago de Apple Developer, macOS avisa al abrir la app descargada y hay que autorizarla a
+  mano. Para usarla tú, compilada en tu Mac, no hace falta.
+- **Repositorio privado.** Hoy lo es. Para que sea código abierto habrá que hacerlo público; además, en un repositorio privado
+  las pruebas en Mac de GitHub Actions consumen minutos de tu cuota.
+
+## 12. Tareas por fase
+
+### Fase 0: Cimientos
+1. Workspace con los ocho crates, licencia, formato, lints y CI en Linux y macOS.
+2. `core`: `Time` con conversión exacta a cuadros y muestras, y sus pruebas.
+3. `media`: abrir un archivo, leer fps, color, rotación y duración; decodificar, saltar a un punto y vaciar al final.
+4. `render`: YUV a RGB lineal en la GPU y mezcla de capas con alfa.
+5. `audio`: salida con `cpal`, cola sin candados y reloj maestro.
+6. `scene3d`: cargar un GLB y dibujarlo con alfa, color base y una luz.
+7. `app`: ventana con vista previa, reproducir, pausar y barra de posición.
+
+### Fase 1: Timeline
+1. Modelo de pistas y clips, con las reglas que impiden solapamientos.
+2. Comandos: insertar, cortar, recortar, mover, borrar, borrar cerrando hueco, enlazar. Deshacer y rehacer.
+3. Pruebas con secuencias aleatorias de operaciones.
+4. Widget del timeline: zoom, desplazamiento, selección múltiple, imán, arrastrar desde Medios.
+5. Miniaturas y formas de onda en segundo plano, guardadas en caché.
+6. Reproducción de varias pistas, con caché de cuadros y volumen básico.
+7. Guardar, abrir, autoguardar y reubicar archivos perdidos.
+
+### Fase 2: Exportar
+1. Render completo sin saltar cuadros, a cualquier resolución y fps.
+2. MP4 con `x264` y AAC; ajustes por calidad y plantillas (YouTube, vertical, máxima calidad).
+3. ProRes 4444 con transparencia.
+4. Cola en segundo plano, con progreso y cancelar.
+5. Proxies automáticos para archivos pesados.
+6. Prueba automática: lo exportado coincide con la vista previa dentro de la tolerancia de compresión.
+
+### Fase 3: Imagen
+1. Fotos (PNG, JPEG, WebP, TIFF) y texto con fuente, borde y sombra.
+2. Transformar con controles sobre la imagen: mover, escalar, rotar, recortar.
+3. Keyframes y editor de curvas, compartidos con 3D y audio.
+4. Sistema de efectos con panel generado, y los efectos básicos y de color de la sección 6.
+5. Curvas, ruedas, LUT e instrumentos de análisis.
+6. Transiciones, modos de fusión, croma y máscaras.
+
+### Fase 4: 3D
+1. Importar glTF, OBJ y FBX a una estructura común, con aviso claro de lo que no se admite.
+2. Materiales PBR, luz de entorno, tipos de luz, sombras, antialiasing.
+3. Visor con cámara orbital, rejilla, selección y gizmos propios.
+4. Esqueletos, *morph targets* y animaciones del archivo.
+5. Animador: keyframes de objetos, cámara, luces y materiales.
+6. Escena como clip: video de fondo al animar, plano receptor de sombra y video como textura.
+
+### Fase 5: Mixer
+1. Grafo de pista a bus a master, con compensación de retardo entre efectos.
+2. Interfaz: faders, paneo, silenciar, solo, medidores.
+3. EQ, compresor, puerta, limitador, reverb y eco, cada uno con pruebas de señal.
+4. Automatización, *ducking*, velocidad sin cambiar el tono, LUFS y normalización.
+
+### Fase 6: Texturas
+1. Documento por capas con modos de fusión y deshacer por bloques.
+2. Pincel con tamaño, dureza, flujo y espaciado; borrador, relleno, degradado, sello, ruido.
+3. Lienzo UV con la malla dibujada encima.
+4. Pintar sobre el modelo: del cursor al triángulo y a la coordenada UV, sin costuras visibles.
+5. Canales de material y exportar a PNG.
+
+### Fase 7: Pulido
+1. Decodificar y codificar con VideoToolbox y VAAPI.
+2. Atajos editables (`Cmd` en Mac, `Ctrl` en Linux), disposiciones guardadas.
+3. Recuperación tras un cierre inesperado.
+4. Medir contra los objetivos de la sección 9 y corregir.
+5. AppImage, `.dmg`, manual breve y proyecto de ejemplo.
+
+### Al cerrar cada fase
+- Pruebas, formato y lints en verde en los dos sistemas.
+- Instrucciones para ejecutarla y una lista corta de lo que debes mirar y escuchar en tus equipos.
+- Informe de lo que quedó pendiente o no se pudo comprobar.
