@@ -18,6 +18,7 @@ pub mod picker;
 pub mod pictures;
 pub mod settings;
 pub mod shortcuts;
+pub mod system;
 pub mod theme;
 pub mod toasts;
 pub mod widgets;

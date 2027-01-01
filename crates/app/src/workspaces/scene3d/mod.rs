@@ -434,7 +434,7 @@ fn take_dropped(app: &mut App, st: &mut State, ctx: &egui::Context) {
     let dropped: Vec<PathBuf> = if app.dialog.is_none() {
         ctx.input_mut(|i| std::mem::take(&mut i.raw.dropped_files))
             .iter()
-            .map(|f| f.path().to_path_buf())
+            .map(|f| crate::system::composed(f.path().to_path_buf()))
             .collect()
     } else {
         vec![]

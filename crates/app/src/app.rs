@@ -9,13 +9,14 @@ use crate::{
     pictures::Pictures,
     settings::{self, Settings},
     shortcuts::{Command, Keymap},
+    system::{self, Requests},
     theme::{self, icon},
     toasts::Toasts,
     widgets,
     workspaces::{self, Workspace},
 };
 use egui::{Align, Color32, Layout, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
 use ve_core::{
     ops::{Edge, OpError},
     *,
@@ -78,6 +79,8 @@ pub struct App {
     pub dialog: Option<Dialog>,
     pub files: Files,
     pub picker: Picker,
+    /// What the system asks for from outside the window.
+    pub requests: Arc<Requests>,
     pub pictures: Pictures,
     pub media: panels::media::State,
     pub timeline: panels::timeline::State,
@@ -180,6 +183,7 @@ impl App {
             dialog: None,
             files: Files::default(),
             picker: Picker::default(),
+            requests: Arc::default(),
             pictures: Pictures::default(),
             media: Default::default(),
             timeline: Default::default(),
@@ -209,10 +213,11 @@ impl App {
     /// Work of the first frame: files from the command line, or recovery after a crash.
     pub fn start(&mut self, ctx: &egui::Context, paths: Vec<PathBuf>) {
         let c = ctx.clone();
-        self.engine.set_waker(std::sync::Arc::new(move || c.request_repaint()));
+        self.engine.set_waker(Arc::new(move || c.request_repaint()));
+        self.requests.attach(ctx);
         let (projects, media): (Vec<_>, Vec<_>) = paths
             .into_iter()
-            .map(|p| std::path::absolute(&p).unwrap_or(p))
+            .map(|p| system::composed(std::path::absolute(&p).unwrap_or(p)))
             .partition(|p| crate::picker::is_project(p));
         if cfg!(debug_assertions) && std::env::var_os("MONTAJE_DEMO").is_some() {
             self.editor = Editor::new(crate::demo::project());
@@ -565,6 +570,11 @@ impl App {
         for (purpose, paths) in self.picker.poll() {
             self.on_picked(ctx, purpose, paths);
         }
+        let (files, quit) = self.requests.take();
+        self.take_files(ctx, files, None);
+        if quit {
+            self.ask_quit(ctx);
+        }
         self.take_search();
         workspaces::scene3d::background(self, ctx);
         // Not in the middle of a gesture, which is a step of its own.
@@ -636,7 +646,7 @@ impl App {
     /// Files dropped over the window or given by the system.
     pub fn take_files(&mut self, ctx: &egui::Context, paths: Vec<PathBuf>, spot: Option<Spot>) {
         let (projects, media): (Vec<_>, Vec<_>) =
-            paths.into_iter().partition(|p| crate::picker::is_project(p));
+            paths.into_iter().map(system::composed).partition(|p| crate::picker::is_project(p));
         if let Some(p) = projects.into_iter().next() {
             self.guard(ctx, dialogs::After::Open(Some(p)));
         }
@@ -659,6 +669,7 @@ impl App {
         } else if busy {
             ctx.request_repaint_after_secs(0.12);
         }
+        self.requests.set_unsaved(self.is_dirty() || workspaces::export::is_busy(self));
         let title = format!(
             "{}{} — {}",
             if self.is_dirty() { "• " } else { "" },

@@ -112,7 +112,8 @@ impl Picker {
     }
     /// Answers that arrived.
     pub fn poll(&mut self) -> Vec<(Purpose, Vec<PathBuf>)> {
-        let v: Vec<_> = self.rx.try_iter().collect();
+        let whole = |v: Vec<PathBuf>| v.into_iter().map(crate::system::composed).collect();
+        let v: Vec<_> = self.rx.try_iter().map(|(purpose, v)| (purpose, whole(v))).collect();
         self.open = self.open.saturating_sub(v.len());
         v
     }

@@ -291,7 +291,9 @@ impl App {
         let mut moved = vec![];
         for (id, from) in list {
             let to = dir.join(format!("textura_{}.{}", id.0, ve_paint::EXTENSION));
-            if from.exists() {
+            // The same file with another name, as through a link, is in its place: a copy over itself would empty it.
+            let same = || from.canonicalize().ok() == to.canonicalize().ok();
+            if from.exists() && !same() {
                 std::fs::create_dir_all(&dir)?;
                 std::fs::copy(&from, &to)?;
             }

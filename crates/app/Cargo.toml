@@ -39,6 +39,13 @@ image.workspace = true
 parking_lot.workspace = true
 crossbeam-channel.workspace = true
 
+# The versions that rfd already brings.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder", "NSRunningApplication", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSNotification", "NSObject", "NSOperation", "NSString", "NSURL"] }
+
 [dev-dependencies]
 egui_kittest = { version = "0.38.1", features = ["wgpu"] }
 tempfile.workspace = true

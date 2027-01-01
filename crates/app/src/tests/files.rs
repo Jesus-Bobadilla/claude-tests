@@ -232,3 +232,77 @@ fn own_files_are_recognised() {
         assert!(files::is_own_media(p, &dir.path().join("atajo.mp4")));
     }
 }
+
+/// Cmd+Q and the menu of a Mac do not close the window: they end the program, and with it what was not saved.
+#[test]
+fn quitting_from_the_system_with_changes_asks_first() {
+    let (app, _dir, m) = app();
+    let mut h = window(app, vec2(1280.0, 800.0));
+    assert!(h.state().requests.may_quit(), "nothing to lose");
+    h.state_mut().add(&Item::Media(vec![m[1]]));
+    h.run_steps(2);
+    assert!(!h.state().requests.may_quit());
+    h.run_steps(2);
+    assert!(matches!(h.state().dialog, Some(Dialog::Unsaved(After::Quit))));
+}
+
+/// A double click on a project in the Finder arrives like this, with the program open or starting.
+#[test]
+fn a_project_given_by_the_system_opens() {
+    let (mut app, dir, m) = app();
+    app.add(&Item::Media(vec![m[1]]));
+    let path = dir.path().join("mi año.montaje");
+    app.save_to(&egui::Context::default(), &path);
+    app.proceed(&egui::Context::default(), After::New);
+    app.requests.open(vec![path]);
+    let mut h = window(app, vec2(1280.0, 800.0));
+    assert_eq!(h.state().editor.project().name, "mi año");
+    // With changes, it asks before leaving them.
+    h.state_mut().dialog = None;
+    h.state_mut().add(&Item::Media(vec![m[1]]));
+    h.state().requests.open(vec![dir.path().join("otro.montaje")]);
+    h.run_steps(2);
+    assert!(matches!(h.state().dialog, Some(Dialog::Unsaved(After::Open(Some(_))))));
+}
+
+/// A Mac gives the names of its files with the accents apart.
+#[cfg(target_os = "macos")]
+#[test]
+fn accents_of_the_system_arrive_in_one_piece() {
+    let (mut app, dir, m) = app();
+    let ctx = egui::Context::default();
+    app.add(&Item::Media(vec![m[1]]));
+    app.save_to(&ctx, &dir.path().join("mi a\u{f1}o.montaje"));
+    app.take_files(&ctx, vec![dir.path().join("mi an\u{303}o.montaje")], None);
+    assert!(
+        app.settings.recent.iter().all(|p| p.ends_with("mi a\u{f1}o.montaje")),
+        "{:?}",
+        app.settings.recent
+    );
+    app.take_files(&ctx, vec![dir.path().join("cancio\u{301}n.wav")], None);
+    assert!(app.importing[0].0.ends_with("canci\u{f3}n.wav"));
+}
+
+/// The same folder can be written in two ways: through a link, with other capitals, or with the accents apart. Copying a
+/// texture over itself would empty it.
+#[cfg(unix)]
+#[test]
+fn saving_through_another_name_of_the_folder_keeps_the_textures() {
+    let (mut app, dir, _) = app();
+    let ctx = egui::Context::default();
+    let (real, link) = (dir.path().join("real"), dir.path().join("enlace"));
+    std::fs::create_dir(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let id = TextureId::new();
+    let loose = app.new_texture_path(id);
+    std::fs::create_dir_all(loose.parent().unwrap()).unwrap();
+    ve_paint::PaintDoc::new(256).save(&loose).unwrap();
+    app.edit("undo.place", |p| {
+        p.textures.push(TextureItem { id, name: "Madera".into(), size: 256, path: loose.clone() })
+    });
+    app.save_to(&ctx, &real.join("uno.montaje"));
+    app.save_to(&ctx, &link.join("uno.montaje"));
+    let path = &app.editor.project().texture(id).unwrap().path;
+    assert!(path.starts_with(&link));
+    ve_paint::PaintDoc::load(path).unwrap();
+}

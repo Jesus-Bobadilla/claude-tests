@@ -55,6 +55,8 @@ fn run(paths: Vec<PathBuf>) -> eframe::Result {
     setup.power_preference = wgpu::PowerPreference::HighPerformance;
     // The engines share this device, so it is created with what they need.
     setup.device_descriptor = Arc::new(ve_gpu::device_descriptor);
+    #[cfg(target_os = "macos")]
+    ve_app::system::macos::listen();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(ve_core::APP_NAME)
@@ -70,9 +72,12 @@ fn run(paths: Vec<PathBuf>) -> eframe::Result {
         options,
         Box::new(move |cc| {
             theme::install(&cc.egui_ctx);
+            #[cfg(target_os = "macos")]
+            ve_app::system::macos::menu();
             let rs = cc.wgpu_render_state.clone().ok_or("sin GPU")?;
             let gpu = ve_gpu::Gpu::new(rs.device.clone(), rs.queue.clone());
             let mut app = App::new(gpu, Some(rs))?;
+            app.requests = ve_app::system::Requests::shared();
             app.start(&cc.egui_ctx, paths);
             Ok(Box::new(app))
         }),
