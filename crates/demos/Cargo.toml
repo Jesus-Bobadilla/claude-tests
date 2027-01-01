@@ -1,0 +1,23 @@
+[package]
+name = "ve-demos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "montaje-demos"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+ve-core.workspace = true
+ve-media.workspace = true
+ve-paint.workspace = true
+ve-scene3d.workspace = true
+ve-engine.workspace = true
+ve-export.workspace = true
+ve-gpu.workspace = true
