@@ -299,12 +299,12 @@ No se ha probado aún: ejecutar nada en un Mac, la reproducción de audio, ni la
 | FFmpeg | El del sistema al desarrollar (`apt`, `brew`); incluido en los instaladores | Compilar sencillo y usuario final sin instalar nada |
 | Instaladores | AppImage en Linux, `.dmg` en Mac | Un solo archivo en cada uno |
 
-Dos cosas que solo te tocan a ti, y ninguna bloquea el inicio:
+El repositorio ya es público, así que las pruebas en Linux y Mac de GitHub Actions no gastan cuota.
+
+Queda una cosa que solo te toca a ti, y no bloquea el inicio:
 
 - **Firma en Mac.** Sin una cuenta de pago de Apple Developer, macOS avisa al abrir la app descargada y hay que autorizarla a
   mano. Para usarla tú, compilada en tu Mac, no hace falta.
-- **Repositorio privado.** Hoy lo es. Para que sea código abierto habrá que hacerlo público; además, en un repositorio privado
-  las pruebas en Mac de GitHub Actions consumen minutos de tu cuota.
 
 ## 12. Tareas por fase
 
