@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Montaje
+GenericName=Editor de video
+Comment=Edita video, audio, 3D y texturas
+Exec=montaje %F
+Icon=montaje
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-montaje;video/mp4;video/quicktime;

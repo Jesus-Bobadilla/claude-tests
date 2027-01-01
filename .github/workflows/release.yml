@@ -1,0 +1,30 @@
+name: Instaladores
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo bash packaging/linux/deps.sh
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: bash packaging/linux/appimage.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Montaje-linux, path: dist/*.AppImage }
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash packaging/macos/deps.sh && brew install dylibbundler
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: bash packaging/macos/dmg.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Montaje-macos, path: dist/*.dmg }
