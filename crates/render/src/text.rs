@@ -22,10 +22,11 @@ pub const DEFAULT_FONT: &str = "Inter";
 /// Longest side of a text picture. Bigger text is drawn at this size and enlarged.
 const MAX_SIDE: f32 = 8192.0;
 
-fn bundled() -> [&'static [u8]; 6] {
+fn bundled() -> [&'static [u8]; 7] {
     [
         include_bytes!("../assets/fonts/Inter-Regular.otf"),
         include_bytes!("../assets/fonts/Inter-Medium.otf"),
+        include_bytes!("../assets/fonts/Inter-SemiBold.otf"),
         include_bytes!("../assets/fonts/Inter-Bold.otf"),
         include_bytes!("../assets/fonts/Inter-Black.otf"),
         include_bytes!("../assets/fonts/Inter-Italic.otf"),
@@ -152,10 +153,11 @@ impl Fonts {
         let known = fs.db_mut().faces().any(|f| f.families.iter().any(|n| n.0 == t.font));
         let family = if known { t.font.as_str() } else { DEFAULT_FONT };
         let weight = Weight(t.weight.clamp(1, 1000));
+        let style = if t.italic { Style::Italic } else { Style::Normal };
         let attrs = Attrs::new()
             .family(Family::Name(family))
-            .weight(weight)
-            .style(if t.italic { Style::Italic } else { Style::Normal })
+            .weight(nearest_weight(fs, family, weight, style))
+            .style(style)
             .letter_spacing(spacing / size);
         let mut b = Buffer::new(fs, Metrics::new(size, size * leading));
         b.set_wrap(Wrap::WordOrGlyph);
@@ -291,6 +293,22 @@ fn word_starts(s: &str) -> Vec<usize> {
         })
         .map(|(i, _)| i)
         .collect()
+}
+/// The weight of this family that comes closest. Without an exact one, cosmic-text takes any other family of the system that has it.
+fn nearest_weight(fs: &mut FontSystem, family: &str, weight: Weight, style: Style) -> Weight {
+    let query = fontdb::Query { families: &[Family::Name(family)], weight, style, ..Default::default() };
+    let Some((id, have)) = fs.db_mut().query(&query).and_then(|id| Some((id, fs.db_mut().face(id)?.weight)))
+    else {
+        return weight;
+    };
+    let axis = fs.get_font(id, have).and_then(|f| {
+        let v = f.as_swash().variations().find_by_tag(swash::tag_from_bytes(b"wght"))?;
+        Some((v.min_value(), v.max_value()))
+    });
+    match axis {
+        Some((lo, hi)) if lo <= hi => Weight((weight.0 as f32).clamp(lo, hi) as u16),
+        _ => have,
+    }
 }
 fn variable_weight(fs: &mut FontSystem, id: fontdb::ID) -> bool {
     fs.get_font(id, Weight::NORMAL)
@@ -824,6 +842,39 @@ mod tests {
             )
             .is_finite()
         );
+    }
+    /// Inter has five weights. The ones in between came from whatever font of the system had them, different in each computer.
+    #[test]
+    fn every_weight_stays_in_its_family() {
+        for weight in [1, 100, 300, 400, 500, 600, 650, 700, 800, 900, 1000] {
+            for italic in [false, true] {
+                let t = TextSource { text: "Hola".into(), weight, italic, ..Default::default() };
+                let l = layout(&t, 1920.0);
+                let mut f = fonts();
+                let faces: Vec<_> = l
+                    .glyphs
+                    .iter()
+                    .map(|g| {
+                        let face = f.system.db_mut().face(g.font).unwrap();
+                        (face.families[0].0.clone(), face.weight.0)
+                    })
+                    .collect();
+                let want = match weight {
+                    ..=400 => 400,
+                    401..=500 if italic => 400,
+                    401..=500 => 500,
+                    501..=600 if !italic => 600,
+                    501..=700 => 700,
+                    _ if italic => 700,
+                    _ => 900,
+                };
+                assert_eq!(
+                    faces,
+                    vec![(DEFAULT_FONT.to_string(), want); 4],
+                    "weight {weight}, italic {italic}"
+                );
+            }
+        }
     }
     #[test]
     fn families() {
