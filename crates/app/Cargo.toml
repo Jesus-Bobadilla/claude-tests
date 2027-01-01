@@ -1,0 +1,32 @@
+[package]
+name = "ve-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ve-core.workspace = true
+ve-gpu.workspace = true
+ve-media.workspace = true
+ve-render.workspace = true
+ve-audio.workspace = true
+ve-scene3d.workspace = true
+ve-paint.workspace = true
+ve-engine.workspace = true
+ve-export.workspace = true
+anyhow.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_dock.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+wgpu.workspace = true
+glam.workspace = true
+image.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true

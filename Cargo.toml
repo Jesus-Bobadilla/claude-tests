@@ -1,0 +1,64 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+ve-core = { path = "crates/core" }
+ve-gpu = { path = "crates/gpu" }
+ve-media = { path = "crates/media" }
+ve-render = { path = "crates/render" }
+ve-audio = { path = "crates/audio" }
+ve-scene3d = { path = "crates/scene3d" }
+ve-paint = { path = "crates/paint" }
+ve-engine = { path = "crates/engine" }
+ve-export = { path = "crates/export" }
+
+anyhow = "1"
+bytemuck = { version = "1.25", features = ["derive"] }
+cosmic-text = "0.19"
+cpal = "0.18"
+crossbeam-channel = "0.5"
+ebur128 = "0.1"
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu", "default_fonts", "wayland", "x11"] }
+egui = "0.38.1"
+egui_dock = "0.23"
+ffmpeg-the-third = "6"
+glam = { version = "0.34", features = ["serde", "bytemuck"] }
+gltf = { version = "1.4", features = ["KHR_lights_punctual", "KHR_materials_emissive_strength", "KHR_materials_unlit", "KHR_texture_transform", "names", "extras"] }
+image = "0.25"
+log = "0.4"
+parking_lot = "0.12"
+pollster = "0.4"
+proptest = "1"
+rayon = "1"
+rfd = "0.18"
+rtrb = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+signalsmith-stretch = "0.1"
+tempfile = "3"
+tobj = "4"
+ufbx = "0.11"
+wgpu = "30"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+[profile.release]
+debug = false
+lto = "thin"

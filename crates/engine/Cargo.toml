@@ -1,0 +1,23 @@
+[package]
+name = "ve-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ve-core.workspace = true
+ve-gpu.workspace = true
+ve-media.workspace = true
+ve-render.workspace = true
+ve-audio.workspace = true
+ve-scene3d.workspace = true
+ve-paint.workspace = true
+anyhow.workspace = true
+wgpu.workspace = true
+glam.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true

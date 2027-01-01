@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc da07e938ab4cde0f6dd815a8efc5af921e1ee4a948ad1ac7ed479cf97e90dea8 # shrinks to ops = [Place(0, 0, 1, false), Speed(0, 0.5), Dup(0, 1), Link(12653884369796291498, 2446464416068482031), Speed(0, 0.5)]
+cc 97aaaf365d1ef9fb8affdab38e80ac1f077f6df8d2e146d76ba336fce4c20267 # shrinks to ops = [Place(0, 0, 1, false), Speed(0, 0.0), Slip(0, 1), Speed(0, 2.0)]

@@ -1,0 +1,18 @@
+[package]
+name = "ve-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ve-core.workspace = true
+anyhow.workspace = true
+cpal.workspace = true
+rtrb.workspace = true
+ebur128.workspace = true
+signalsmith-stretch.workspace = true
+log.workspace = true
+parking_lot.workspace = true

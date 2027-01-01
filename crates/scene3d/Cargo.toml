@@ -1,0 +1,22 @@
+[package]
+name = "ve-scene3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ve-core.workspace = true
+ve-gpu.workspace = true
+anyhow.workspace = true
+wgpu.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
+gltf.workspace = true
+tobj.workspace = true
+ufbx.workspace = true
+image.workspace = true
+log.workspace = true
+rayon.workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "ve-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ve-core.workspace = true
+ve-gpu.workspace = true
+ve-media.workspace = true
+ve-engine.workspace = true
+ve-audio.workspace = true
+anyhow.workspace = true
+ffmpeg-the-third.workspace = true
+log.workspace = true
+crossbeam-channel.workspace = true
