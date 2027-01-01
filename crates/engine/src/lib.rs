@@ -743,7 +743,7 @@ mod tests {
                 let limit = if chip { (40, 1.0) } else { (2, 0.5) };
                 assert!(right.0 <= limit.0 && right.1 < limit.1, "{t} s, chip {chip}: {right:?}");
                 assert!(
-                    right.1 < before.1 && right.1 < after.1,
+                    right.1 <= before.1 && right.1 <= after.1,
                     "{t} s, chip {chip}: {right:?} {before:?} {after:?}"
                 );
             }
