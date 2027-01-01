@@ -35,20 +35,24 @@ jobs:
       - name: What was packed can open a project and export
         run: |
           brew unlink ffmpeg && hdiutil attach dist/*.dmg -mountpoint /tmp/montaje
-          m=/tmp/montaje/Montaje.app/Contents/MacOS/montaje
+          # As people do: drag it to the applications and eject the disk.
+          cp -R /tmp/montaje/Montaje.app /Applications/ && hdiutil detach /tmp/montaje
+          m=/Applications/Montaje.app/Contents/MacOS/montaje
           otool -L "$m" | grep -v ':$' | grep /opt/homebrew && exit 1
+          for i in $(seq 40); do $m --version >/dev/null || exit 1; done
           $m cuadro demos/proyectos/tres_d.montaje 9 cuadro.png && test -s cuadro.png
           $m exportar demos/proyectos/viaje.montaje prueba.mp4 --altura 360 --desde 3 --hasta 5 && test -s prueba.mp4
       - name: How fast it is
         run: |
           system_profiler SPHardwareDataType | grep -E 'Chip|Cores|Memory'
           # Three times: these machines are virtual and share their processor.
-          for i in 1 2 3; do /tmp/montaje/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
+          for i in 1 2 3; do /Applications/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
       - name: How fast it is with a 4K film
         run: |
-          cd demos/videos && mv viaje.mp4 pequeno.mp4
-          ffmpeg -v error -i pequeno.mp4 -vf scale=3840:2160 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a copy viaje.mp4
-          cd ../.. && ls -la demos/videos
-          for i in 1 2 3; do /tmp/montaje/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
+          mv demos/videos/viaje.mp4 pequeno.mp4
+          /opt/homebrew/opt/ffmpeg/bin/ffmpeg -v error -i pequeno.mp4 -vf scale=3840:2160 -c:v libx264 -preset veryfast \
+            -crf 20 -pix_fmt yuv420p -c:a copy demos/videos/viaje.mp4
+          ls -la demos/videos
+          for i in 1 2 3; do /Applications/Montaje.app/Contents/MacOS/montaje medir demos/proyectos/velocidad.montaje; done
       - uses: actions/upload-artifact@v4
         with: { name: Montaje-macos, path: dist/*.dmg }
