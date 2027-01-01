@@ -493,6 +493,15 @@ impl FrameServer {
         }
     }
 
+    /// The answer for `t` will not change for now. Keeps the request alive.
+    pub fn is_coming(&self, media: MediaId, t: Time, rate: f64) -> bool {
+        let pending = self.try_frame(media, t).is_pending();
+        if pending {
+            self.request(media, t, rate);
+        }
+        pending
+    }
+
     /// Waits for the exact frame. The following ones are prepared meanwhile, in the direction of the last calls.
     pub fn frame_blocking(&self, media: MediaId, t: Time) -> Result<Arc<VideoFrame>> {
         let t = t.max(Time::ZERO);
@@ -714,18 +723,23 @@ pub struct RealtimeFrames {
     pub rate: f64,
     /// Set when some frame given was not the right one yet. The owner clears it before each picture.
     pub pending: bool,
+    /// Which ones were not.
+    pub missing: Vec<(MediaId, Time)>,
 }
 impl RealtimeFrames {
     /// Nothing pending yet.
     pub fn new(server: Arc<FrameServer>, rate: f64) -> Self {
-        Self { server, rate, pending: false }
+        Self { server, rate, pending: false, missing: vec![] }
     }
 }
 impl FrameSource for RealtimeFrames {
     fn frame(&mut self, media: MediaId, t: Time) -> Option<Arc<VideoFrame>> {
         self.server.request(media, t, self.rate);
         let r = self.server.try_frame(media, t);
-        self.pending |= r.is_pending();
+        if r.is_pending() {
+            self.pending = true;
+            self.missing.push((media, t));
+        }
         r.frame()
     }
 }

@@ -4,7 +4,7 @@ use crate::{
     errors::quoted,
     picture::{self, Converter, Look},
 };
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use std::{
     collections::VecDeque,
     path::{Path, PathBuf},
@@ -62,6 +62,11 @@ pub(crate) fn frame_rate(s: Stream) -> FrameRate {
     }
 }
 
+enum Walk {
+    Done(Option<Arc<VideoFrame>>),
+    /// A picture that was left out is needed.
+    Gap,
+}
 struct Decoded {
     frame: Frame,
     pts: Time,
@@ -89,6 +94,10 @@ pub struct VideoReader {
     finished: bool,
     last_dts: i64,
     last_pts: Option<Time>,
+    /// Pictures before this instant are only decoded if others are built on them.
+    hurry: Time,
+    /// Instant of the last picture left out for that reason since the last jump.
+    skipped: Option<Time>,
     /// Frame after the last one of `held`. A frame is only handed over once its successor is known.
     next: Option<Decoded>,
     /// Consecutive frames already converted.
@@ -145,6 +154,8 @@ impl VideoReader {
             finished: false,
             last_dts: i64::MIN,
             last_pts: None,
+            hurry: Time::ZERO,
+            skipped: None,
             next: None,
             held: VecDeque::new(),
             held_bytes: 0,
@@ -199,12 +210,32 @@ impl VideoReader {
         if let Some(f) = self.find(t) {
             return Ok(Some(f));
         }
+        // Half of the frames of a usual video are not needed by any other. On the way to a distant one they are not decoded.
+        // The margin is for the frame wanted itself, which starts before `t`.
+        let margin = (self.frame_duration * 4).max(Time::from_millis(100));
+        self.hurry = t - keep - margin;
+        let r = self.walk(t, keep, sink);
+        self.hurry = Time::ZERO;
+        match r? {
+            Walk::Done(f) => Ok(f),
+            // A frame lasted longer than the margin, so something left out was needed after all.
+            Walk::Gap => {
+                self.reset();
+                match self.walk(t, keep, sink)? {
+                    Walk::Done(f) => Ok(f),
+                    Walk::Gap => bail!("los cuadros no están en orden"),
+                }
+            }
+        }
+    }
+
+    fn walk(&mut self, t: Time, keep: Time, sink: Sink) -> Result<Walk> {
         if self.must_jump(t) && !self.jump(t, sink)? {
-            return Ok(None);
+            return Ok(Walk::Done(None));
         }
         loop {
             if let Some(f) = self.find(t) {
-                return Ok(Some(f));
+                return Ok(Walk::Done(Some(f)));
             }
             let Some(n) = self.next.take() else {
                 // The end: nothing newer exists. Empty only if the file cannot be read any more.
@@ -212,7 +243,7 @@ impl VideoReader {
                     .held
                     .back()
                     .cloned()
-                    .map(Some)
+                    .map(|f| Walk::Done(Some(f)))
                     .context("no queda ningún cuadro que se pueda leer");
             };
             self.next = self.decode()?;
@@ -220,6 +251,8 @@ impl VideoReader {
             let go = if end <= t - keep {
                 self.forget();
                 sink(None)
+            } else if self.skipped.is_some_and(|s| s > n.pts) {
+                return Ok(Walk::Gap);
             } else {
                 let downloaded =
                     if self.codec.is_hardware(&n.frame) { Some(Codec::download(&n.frame)?) } else { None };
@@ -238,7 +271,7 @@ impl VideoReader {
                 sink(Some((&f, end)))
             };
             if !go && self.find(t).is_none() {
-                return Ok(None);
+                return Ok(Walk::Done(None));
             }
         }
     }
@@ -343,6 +376,7 @@ impl VideoReader {
         self.forget();
         self.next = None;
         (self.pending, self.finished, self.last_dts, self.last_pts) = (false, false, i64::MIN, None);
+        self.skipped = None;
     }
 
     /// Next frame in showing order; `None` at the end.
@@ -392,6 +426,10 @@ impl VideoReader {
                 if let Some(d) = self.packet.dts().or(self.packet.pts()) {
                     self.last_dts = d;
                 }
+                let at = self.packet.pts().map(|p| av::to_time(p, self.time_base) - self.origin);
+                let hurry = at.filter(|t| *t < self.hurry);
+                self.codec.only_needed(hurry.is_some());
+                self.skipped = self.skipped.max(hurry);
                 match self.codec.send_packet(Some(&self.packet)) {
                     Ok(taken) => self.pending = !taken,
                     Err(e) if self.hardware || errors > 100 => return Err(e.into()),

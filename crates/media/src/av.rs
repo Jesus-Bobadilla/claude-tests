@@ -526,6 +526,10 @@ impl Codec {
         }
         Ok(out)
     }
+    /// From the next packet on, pictures that no other one needs are not decoded.
+    pub fn only_needed(&mut self, on: bool) {
+        self.skip_frame = if on { AVDiscard::NONREF } else { AVDiscard::DEFAULT };
+    }
     /// Gives a packet, or `None` to announce the end. False when output has to be taken first.
     pub fn send_packet(&mut self, p: Option<&Packet>) -> Result<bool, AvError> {
         // SAFETY: null means "no more"; FFmpeg keeps its own reference.

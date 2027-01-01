@@ -84,6 +84,8 @@ pub struct Engine {
     shown: Option<(ShownKey, GpuImage)>,
     pending: bool,
     waiting_since: Option<Instant>,
+    /// Last drawing with frames missing: what it was, when, and which ones.
+    missing: Option<(ShownKey, Instant, Vec<(MediaId, Time)>)>,
     scene_shown: Option<(String, GpuImage)>,
     sides: HashMap<&'static str, Side>,
     scopes: Option<(ShownKey, Instant, Arc<Scopes>)>,
@@ -112,6 +114,7 @@ impl Engine {
             shown: None,
             pending: false,
             waiting_since: None,
+            missing: None,
             scene_shown: None,
             sides: HashMap::new(),
             scopes: None,
@@ -222,13 +225,29 @@ impl Engine {
         }
         let t = Time::from_frame(frame, fps);
         let rate = if self.is_playing() { self.rate } else { 0.0 };
+        // Drawing again what is already known to have holes would only delay the frames that fill them.
+        if let Some((k, at, list)) = &self.missing
+            && *k == key
+            && let Some((shown, img)) = &self.shown
+            && (*shown == key || self.waiting_since.is_some_and(|w| w.elapsed() < PATIENCE))
+        {
+            let left = list.iter().filter(|(m, t)| self.frames.is_coming(*m, *t, rate)).count();
+            if left == list.len() || left > 0 && at.elapsed() < Duration::from_millis(100) {
+                return Some(img.clone());
+            }
+        }
         let (mut a, mut b) =
             (RealtimeFrames::new(self.frames.clone(), rate), RealtimeFrames::new(self.frames.clone(), rate));
         self.stage.set_background(true);
         let img = self.stage.render(&project, seq.id, t, &RenderOptions::new(size), &mut a, &mut b);
         self.stage.set_background(false);
         // What cannot be read at all stays out without asking again and again.
-        self.pending = a.pending || b.pending || self.stage.take_pending();
+        let other = self.stage.take_pending();
+        self.pending = a.pending || b.pending || other;
+        self.missing = (self.pending && !other).then(|| {
+            a.missing.append(&mut b.missing);
+            (key.clone(), Instant::now(), a.missing)
+        });
         if rate != 0.0 {
             self.look_ahead(&project, t, rate);
         }

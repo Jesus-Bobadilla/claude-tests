@@ -163,7 +163,7 @@ fn length(k: &Kit, m: MediaId) -> f64 {
 pub fn build(media: &Path) -> Result<Editor> {
     // One bar per second: this video follows the voice, not the music.
     let mut k = Kit::new("Tutorial", media, SequenceSettings::default(), 240.0);
-    let total = INTRO + PARTS.iter().map(|p| p.len).sum::<f64>() + END;
+    let total = INTRO + PARTS.iter().map(|p| p.len).sum::<f64>() + sounds_length(&mut k)? + END;
     k.put(
         0,
         "Fondo",
@@ -267,7 +267,7 @@ pub fn build(media: &Path) -> Result<Editor> {
         0.8,
         &[
             (0.0, "Hola. Esto es Montaje, un editor de video escrito en Rust."),
-            (0.57, "Te lo enseño en poco más de un minuto."),
+            (0.57, "Te lo enseño en dos minutos."),
         ],
     )?;
 
@@ -299,6 +299,9 @@ pub fn build(media: &Path) -> Result<Editor> {
         })?;
         voice(&mut k, p.n, t + p.voice, p.lines)?;
         t += p.len;
+        if p.n == 6 {
+            t = sounds(&mut k, t)?;
+        }
     }
 
     // Ending
@@ -340,8 +343,14 @@ pub fn build(media: &Path) -> Result<Editor> {
     })?;
 
     // Sound
-    k.sound(1, "audio/musica_tutorial.m4a", Time::ZERO, Some(secs(total)), |c| {
-        c.audio.fade_in = secs(0.5);
+    // The music is shorter than the lesson: eight of its bars are heard twice, joined on the beat.
+    let bar = 240.0 / 88.0;
+    k.sound(1, "audio/musica_tutorial.m4a", Time::ZERO, Some(secs(20.0 * bar)), |c| {
+        c.audio.fade_in = secs(0.5)
+    })?;
+    k.sound(1, "audio/musica_tutorial.m4a", secs(20.0 * bar), Some(secs(total - 20.0 * bar)), |c| {
+        c.source_in = secs(12.0 * bar);
+        enter(c, TransitionKind::Dissolve, 0.1);
         c.audio.fade_out = secs(3.0);
     })?;
     k.ed.edit("Mezcla", |p| {
@@ -366,6 +375,123 @@ pub fn build(media: &Path) -> Result<Editor> {
         s.master.effects.push(fx("limiter", &[("ceiling", -1.0)]));
     });
     Ok(k.ed)
+}
+
+/// What is said about each effect of sound: recording, effect, subtitle.
+const SOUNDS: &[(&str, &str, &str)] = &[
+    ("efectos", "", "Cada sonido puede llevar efectos."),
+    ("eq", "eq", "Ecualizador: puedo sonar como un teléfono."),
+    ("compressor", "compressor", "Compresor: lo suave y lo fuerte, igualados."),
+    ("gate", "gate", "Con ruido de fondo… y ahora, con la puerta de ruido."),
+    ("reverb", "reverb", "Reverberación: una iglesia."),
+    ("delay", "delay", "Eco: una montaña."),
+    ("pitch_grave", "pitch", "Cambio de tono: más grave,"),
+    ("pitch_agudo", "pitch", "o más agudo."),
+    ("limiter", "limiter", "Y el limitador, para que nada sature."),
+];
+/// Silence between two of them.
+const REST: f64 = 0.25;
+fn sounds_length(k: &mut Kit) -> Result<f64> {
+    let mut d = 0.7;
+    for (file, ..) in SOUNDS {
+        let m = k.media(&format!("audio/voz/{file}.m4a"))?;
+        d += length(k, m) + REST;
+    }
+    Ok(d)
+}
+/// A card with the name of each effect, and the voice passing through them one by one. Returns when it ends.
+fn sounds(k: &mut Kit, from: f64) -> Result<f64> {
+    let to = from + sounds_length(k)?;
+    k.marker(from, "Efectos de sonido");
+    let title = TextSource {
+        text: "Efectos de sonido".into(),
+        weight: 800,
+        size: 92.0,
+        animation: TextAnimation::WordByWord,
+        animation_time: secs(0.5),
+        ..Default::default()
+    };
+    k.text(3, title, from + 0.1, to, |c| {
+        c.transform.position = vec2(0.0, -330.0).into();
+        leave(c, TransitionKind::Dissolve, 0.3)
+    })?;
+    let card = |id: &str, on: bool| TextSource {
+        text: ve_app::i18n::t(&format!("fx.{id}")).into(),
+        weight: 700,
+        size: 46.0,
+        color: if on { [0.1, 0.06, 0.06, 1.0] } else { [1.0, 1.0, 1.0, 0.75] },
+        box_color: if on { [1.0, 0.56, 0.42, 1.0] } else { [0.12, 0.13, 0.19, 0.9] },
+        box_padding: 30.0,
+        box_radius: 20.0,
+        animation: if on { TextAnimation::None } else { TextAnimation::Fade },
+        animation_time: secs(0.4),
+        ..Default::default()
+    };
+    let place = |i: usize| {
+        let (line, here) = if i < 4 { (0, 4.0) } else { (1, 3.0) };
+        let x = (i - line * 4) as f32 - (here - 1.0) / 2.0;
+        vec2(x * 440.0, -60.0 + line as f32 * 190.0)
+    };
+    let all: Vec<&str> = effects::audio_effects().map(|e| e.id).collect();
+    for (i, id) in all.iter().enumerate() {
+        k.text(8 + i, card(id, false), from + 0.3 + 0.06 * i as f64, to, |c| {
+            c.transform.position = place(i).into();
+            leave(c, TransitionKind::Dissolve, 0.3)
+        })?;
+    }
+    let mut t = from + 0.7;
+    for (file, id, line) in SOUNDS {
+        let rel = format!("audio/voz/{file}.m4a");
+        let m = k.media(&rel)?;
+        let len = length(k, m);
+        k.sound(0, &rel, secs(t), None, |c| {
+            let e = match *id {
+                "eq" => fx(
+                    id,
+                    &[("low_cut", 500.0), ("high_cut", 3000.0), ("mid2_freq", 1600.0), ("mid2_gain", 9.0)],
+                ),
+                "compressor" => fx(
+                    id,
+                    &[
+                        ("threshold", -32.0),
+                        ("ratio", 8.0),
+                        ("attack", 2.0),
+                        ("release", 80.0),
+                        ("makeup", 10.0),
+                    ],
+                ),
+                "gate" => {
+                    let mut e = fx(id, &[("hold", 120.0), ("release", 90.0)]);
+                    // Open for the first sentence, so that the noise is heard.
+                    e.set(
+                        "threshold",
+                        ParamValue::Float(keys(Interp::Hold, &[(0.0, -90.0), (len * 0.4, -30.0)])),
+                    );
+                    e
+                }
+                "reverb" => fx(id, &[("size", 0.9), ("mix", 0.5), ("damping", 0.25)]),
+                "delay" => fx(id, &[("time", 330.0), ("feedback", 0.5), ("mix", 0.5)]),
+                "pitch" => fx(id, &[("semitones", if file.ends_with("grave") { -5.0 } else { 6.0 })]),
+                "limiter" => fx(id, &[("ceiling", -6.0), ("gain", 6.0)]),
+                _ => return,
+            };
+            c.effects.push(e);
+        })?;
+        k.text(6, subtitle(line), t, t + len + REST * 0.5, |c| {
+            c.transform.position = vec2(0.0, 489.0).into()
+        })?;
+        if let Some(i) = all.iter().position(|a| a == id) {
+            k.text(16, card(id, true), t, t + len + REST, |c| {
+                c.transform.position = place(i).into();
+                c.transform.scale = keys(
+                    Interp::EaseOut,
+                    &[(0.0, Vec2::ONE), (0.2, Vec2::splat(1.14)), (len, Vec2::splat(1.14))],
+                );
+            })?;
+        }
+        t += len + REST;
+    }
+    Ok(to)
 }
 
 /// Narration `n` from `at`, with its subtitles at fractions of its length.

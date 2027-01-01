@@ -3,7 +3,7 @@
 //! The state lives in [`State`], which is taken out of [`App`] while the tab is drawn so that both can be used at once.
 mod animator;
 mod clock;
-mod looks;
+pub mod looks;
 mod motions;
 mod props;
 mod shots;

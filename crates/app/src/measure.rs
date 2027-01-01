@@ -2,7 +2,10 @@
 use anyhow::{Context, Result};
 use std::{
     path::Path,
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::{Duration, Instant},
 };
 use ve_core::{MediaKind, Project, Time};
@@ -37,7 +40,8 @@ fn finish(gpu: &Gpu) -> Result<()> {
     gpu.device.poll(wgpu::PollType::wait_indefinitely()).map(|_| ()).context("la gráfica no responde")
 }
 
-/// Plays `secs` seconds at the real speed and counts the frames that were complete before the next one.
+/// Plays `secs` seconds at the real speed and counts the frames that were complete in their moment. Like a window, it does
+/// not wait for the graphics card unless two frames are still being drawn.
 pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
     let s = p.seq();
     let (size, fps) = ((s.settings.width, s.settings.height), s.settings.fps);
@@ -47,6 +51,7 @@ pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
     settle(e, size, Duration::from_secs(20))?;
     let all = Time::from_secs(secs).to_frame(fps);
     let mut seen = vec![false; all as usize];
+    let drawing = Arc::new(AtomicUsize::new(0));
     e.play();
     let since = Instant::now();
     while since.elapsed().as_secs_f64() < secs * 3.0 + 5.0 {
@@ -54,21 +59,47 @@ pub fn playback(e: &mut Engine, p: &Project, secs: f64) -> Result<Playback> {
         if n >= all {
             break;
         }
-        if seen[n.max(0) as usize] {
-            std::thread::sleep(Duration::from_micros(500));
+        let _ = e.gpu().device.poll(wgpu::PollType::Poll);
+        if seen[n.max(0) as usize] || drawing.load(Ordering::SeqCst) >= 2 {
+            std::thread::sleep(Duration::from_micros(300));
             continue;
         }
         e.preview(size);
-        finish(e.gpu())?;
-        // One that is ready when the next one should be there is late.
-        if !e.preview_pending() && e.position().to_frame(fps) <= n + 1 {
-            seen[n.max(0) as usize] = true;
+        drawing.fetch_add(1, Ordering::SeqCst);
+        let done = drawing.clone();
+        e.gpu().queue.on_submitted_work_done(move || {
+            done.fetch_sub(1, Ordering::SeqCst);
+        });
+        if e.preview_pending() {
+            std::thread::sleep(Duration::from_micros(300));
         } else {
-            std::thread::sleep(Duration::from_micros(500));
+            seen[n.max(0) as usize] = true;
         }
     }
     e.pause();
+    finish(e.gpu())?;
     Ok(Playback { seen: seen.iter().filter(|x| **x).count(), all: seen.len() })
+}
+
+/// Milliseconds to draw a frame that is already read: preparing it, and until the graphics card has finished.
+pub fn drawing(e: &mut Engine, p: &Arc<Project>, at: Time) -> Result<(f64, f64)> {
+    let size = (p.seq().settings.width, p.seq().settings.height);
+    e.set_project(p.clone());
+    e.seek(at);
+    settle(e, size, Duration::from_secs(20))?;
+    let (mut cpu, mut all) = (vec![], vec![]);
+    for _ in 0..15 {
+        // Another copy of the same project: nothing can be reused except what was read.
+        e.set_project(Arc::new((**p).clone()));
+        let since = Instant::now();
+        e.preview(size);
+        cpu.push(since.elapsed().as_secs_f64() * 1000.0);
+        finish(e.gpu())?;
+        all.push(since.elapsed().as_secs_f64() * 1000.0);
+    }
+    cpu.sort_by(f64::total_cmp);
+    all.sort_by(f64::total_cmp);
+    Ok((cpu[7], all[7]))
 }
 
 /// Milliseconds from a jump to another place until its picture is complete, sorted.
@@ -127,6 +158,19 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
     let decodes = chip_decodes(&p);
     println!("El chip exporta: {}", if chip.is_empty() { "no".into() } else { chip.join(", ") });
     println!("El chip lee los videos: {}", if decodes { "sí" } else { "no" });
+    {
+        let mut e = Engine::new(gpu.clone())?;
+        let at = Time::from_secs(2.0).min(p.seq().duration());
+        let (cpu, all) = drawing(&mut e, &p, at)?;
+        println!("Dibujar un cuadro: {all:.1} ms, de ellos {cpu:.1} del procesador (meta: 33 ms)");
+        // What each row costs is seen by taking it away.
+        for (i, t) in p.seq().video.iter().enumerate().filter(|(_, t)| !t.clips.is_empty() && !t.muted) {
+            let mut less = (*p).clone();
+            less.seq_mut().video[i].muted = true;
+            let (_, without) = drawing(&mut e, &Arc::new(less), at)?;
+            println!("  {}: {:.1} ms", t.clips[0].name, all - without);
+        }
+    }
     for hardware in [false, true] {
         if hardware && !decodes {
             continue;

@@ -5,9 +5,29 @@ desde el archivo `.montaje` guardado, así que puedes abrirlos en el editor y ca
 
 | Video (en [`videos/`](videos)) | Proyecto | Qué enseña |
 |---|---|---|
-| **1. Un viaje** (1:13) | `proyectos/viaje.montaje` | Cortes al ritmo, fotos con movimiento, transiciones, corrección de color, LUT, máscaras animadas, clip compuesto, rampa de velocidad, reversa, cuadro congelado, modos de fusión, títulos animados, capa de ajuste, mezcla con fundidos |
-| **2. 3D sobre video** (1:01) | `proyectos/tres_d.montaje` | Título 3D, personaje animado con sombra sobre una foto, video dentro de la escena 3D, luces con puntos clave al ritmo, textura pintada por capas, pantalla verde, materiales realistas |
-| **3. Tutorial** (1:26) | `proyectos/tutorial.montaje` | La interfaz en uso, con narración, música que baja sola al hablar, acercamientos y rótulos |
+| **1. Un viaje** (1:47) | `proyectos/viaje.montaje` | Cortes al ritmo, fotos con movimiento, transiciones, corrección de color, LUT, máscaras animadas, clip compuesto, rampa de velocidad, reversa, cuadro congelado, modos de fusión, títulos animados, capa de ajuste, mezcla con fundidos. Al final, cuadrículas con todas las transiciones, efectos, modos de mezcla, animaciones de texto y máscaras |
+| **2. 3D sobre video** (1:09) | `proyectos/tres_d.montaje` | Título 3D, personaje animado con sombra sobre una foto, video dentro de la escena 3D, luces con puntos clave al ritmo, textura pintada por capas, pantalla verde, materiales realistas, los 12 materiales listos bajo los 4 ambientes |
+| **3. Tutorial** (1:58) | `proyectos/tutorial.montaje` | La interfaz en uso, con narración, música que baja sola al hablar, acercamientos y rótulos, y cada efecto de sonido aplicado a la propia voz |
+
+### Dónde se ve cada cosa
+
+| Capacidad | Dónde |
+|---|---|
+| Cortar, mover, añadir títulos, usar la interfaz entera | Tutorial, todo |
+| Las 14 transiciones | Un viaje, 1:02 |
+| Los 19 efectos de imagen, cada uno junto al original | Un viaje, 1:11 |
+| Los 12 modos de mezcla | Un viaje, 1:19 |
+| Las 7 animaciones de texto y las máscaras: rectángulo, elipse, forma libre, borde suave, al revés | Un viaje, 1:28 |
+| Cámara rápida, lenta, hacia atrás y congelada | Un viaje, 0:45–0:54 |
+| Clips compuestos, capa de ajuste, LUT, sonido repartido en buses | Un viaje, todo |
+| Título 3D, modelo con esqueleto, sombra sobre la foto, video en una pantalla 3D, luces animadas | 3D sobre video, 0:00–0:24 |
+| Textura pintada por capas, pantalla verde, productos | 3D sobre video, 0:24–0:49 |
+| 12 materiales y 4 ambientes | 3D sobre video, 0:49 |
+| Mezclador y música que baja sola al hablar | Tutorial, 0:42 |
+| Los 7 efectos de sonido | Tutorial, 0:51 |
+
+La prueba `the_films_show_everything` (en `crates/demos/src/cobertura.rs`) recorre las listas del programa y falla si algo de esto deja de
+salir en algún video, también cuando se añade una transición o un efecto nuevo.
 
 ## Volver a crearlos
 

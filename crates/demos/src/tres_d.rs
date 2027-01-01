@@ -414,9 +414,12 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
     }
     cap(&mut k, "Materiales realistas, reflejos y luces", 20.3, 23.8)?;
 
+    // The presets of the 3D tab
+    crate::catalogo::materials(&mut k, 1, 24.0, 28.0)?;
+
     // 7. Finale
-    k.marker(24.0, "Final");
-    k.photo(0, "fotos/fuji.jpg", 24.0, 30.0, |c| {
+    k.marker(28.0, "Final");
+    k.photo(0, "fotos/fuji.jpg", 28.0, 34.0, |c| {
         ken_burns(c, (1.0, vec2(0.0, 0.0)), (1.15, vec2(0.0, 30.0)));
         enter(c, TransitionKind::Circle, 0.5);
         leave(c, TransitionKind::FadeBlack, 1.3);
@@ -481,7 +484,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
             n.parent = Some(ring);
             s.add(n);
         }
-        add(&mut k, s, 1, 24.0, 30.0, &|c| {
+        add(&mut k, s, 1, 28.0, 34.0, &|c| {
             enter(c, TransitionKind::Dissolve, 0.3);
             leave(c, TransitionKind::Dissolve, 1.3);
             c.effects.push(fx("glow", &[("threshold", 0.95), ("intensity", 0.4), ("radius", 40.0)]));
@@ -491,16 +494,23 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
         text: "Modelos: Fox © PixelMannen, tomkranis, AsoboStudio, scurest (CC0 / CC BY 4.0) · Microsoft (CC0), glTF Sample Assets\nFotos (CC BY-SA): William Beckwith, sigisagi, Hajime Mizuno, amaral · Video: Big Buck Bunny © Blender Foundation (CC BY 3.0)".into(),
         weight: 500, size: 25.0, line_height: 1.5, shadow_color: [0.0, 0.0, 0.0, 0.8], shadow_blur: 8.0, animation: TextAnimation::Fade, animation_time: secs(0.8), ..Default::default()
     };
-    k.text(7, credits, 26.0, 29.9, |c| {
+    k.text(7, credits, 30.0, 33.9, |c| {
         c.transform.position = vec2(0.0, 440.0).into();
         leave(c, TransitionKind::Dissolve, 1.0)
     })?;
-    k.put(8, "Ajuste: viñeta", Source::Adjustment, 0.0, 30.0, |c| {
+    k.put(8, "Ajuste: viñeta", Source::Adjustment, 0.0, 34.0, |c| {
         c.effects.push(fx("vignette", &[("amount", 0.28), ("size", 0.9), ("softness", 0.7)]))
     })?;
 
-    k.sound(0, "audio/musica_3d.m4a", Time::ZERO, Some(k.bar(30.0)), |c| c.audio.fade_out = secs(2.5))?;
-    for b in [4.0, 8.0, 16.0, 20.0, 24.0] {
+    // Four bars more than the music has: they are heard twice, joined on the beat.
+    let (join, back) = (k.bar(24.0), k.bar(20.0));
+    k.sound(0, "audio/musica_3d.m4a", Time::ZERO, Some(join), |_| {})?;
+    k.sound(0, "audio/musica_3d.m4a", join, Some(k.bar(34.0) - join), |c| {
+        c.source_in = back;
+        enter(c, TransitionKind::Dissolve, 0.1);
+        c.audio.fade_out = secs(2.5);
+    })?;
+    for b in [4.0, 8.0, 16.0, 20.0, 24.0, 28.0] {
         let t = k.bar(b) - secs(0.4);
         k.sound(1, "audio/barrido.m4a", t, None, |c| c.audio.volume_db = (-10.0).into())?;
     }

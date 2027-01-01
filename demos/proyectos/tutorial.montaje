@@ -1,11 +1,209 @@
 {
-  "next_id": 110,
+  "next_id": 1425,
   "project": {
     "version": 1,
     "name": "Tutorial",
     "media": [
       {
-        "id": 8,
+        "id": 1258,
+        "name": "efectos.m4a",
+        "path": "../media/audio/voz/efectos.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 1976385600,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1259,
+        "name": "eq.m4a",
+        "path": "../media/audio/voz/eq.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 2581084800,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1260,
+        "name": "compressor.m4a",
+        "path": "../media/audio/voz/compressor.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 2730672000,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1261,
+        "name": "gate.m4a",
+        "path": "../media/audio/voz/gate.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 3447561600,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1262,
+        "name": "reverb.m4a",
+        "path": "../media/audio/voz/reverb.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 2677046400,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1263,
+        "name": "delay.m4a",
+        "path": "../media/audio/voz/delay.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 2255803200,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1264,
+        "name": "pitch_grave.m4a",
+        "path": "../media/audio/voz/pitch_grave.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 1719547200,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1265,
+        "name": "pitch_agudo.m4a",
+        "path": "../media/audio/voz/pitch_agudo.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 1018180800,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1266,
+        "name": "limiter.m4a",
+        "path": "../media/audio/voz/limiter.m4a",
+        "kind": "Audio",
+        "info": {
+          "duration": 2207116800,
+          "width": 0,
+          "height": 0,
+          "fps": {
+            "num": 30,
+            "den": 1
+          },
+          "has_video": false,
+          "has_audio": true,
+          "has_alpha": false,
+          "sample_rate": 48000,
+          "channels": 1,
+          "codec": "aac"
+        },
+        "proxy": null
+      },
+      {
+        "id": 1269,
         "name": "1.mp4",
         "path": "../media/video/tutorial/1.mp4",
         "kind": "Video",
@@ -27,12 +225,12 @@
         "proxy": null
       },
       {
-        "id": 21,
+        "id": 1282,
         "name": "1.m4a",
         "path": "../media/audio/voz/1.m4a",
         "kind": "Audio",
         "info": {
-          "duration": 5791564800,
+          "duration": 5427475200,
           "width": 0,
           "height": 0,
           "fps": {
@@ -49,7 +247,7 @@
         "proxy": null
       },
       {
-        "id": 27,
+        "id": 1288,
         "name": "2.mp4",
         "path": "../media/video/tutorial/2.mp4",
         "kind": "Video",
@@ -71,7 +269,7 @@
         "proxy": null
       },
       {
-        "id": 32,
+        "id": 1293,
         "name": "2.m4a",
         "path": "../media/audio/voz/2.m4a",
         "kind": "Audio",
@@ -93,7 +291,7 @@
         "proxy": null
       },
       {
-        "id": 36,
+        "id": 1297,
         "name": "3.mp4",
         "path": "../media/video/tutorial/3.mp4",
         "kind": "Video",
@@ -115,7 +313,7 @@
         "proxy": null
       },
       {
-        "id": 41,
+        "id": 1302,
         "name": "3.m4a",
         "path": "../media/audio/voz/3.m4a",
         "kind": "Audio",
@@ -137,7 +335,7 @@
         "proxy": null
       },
       {
-        "id": 45,
+        "id": 1306,
         "name": "4.mp4",
         "path": "../media/video/tutorial/4.mp4",
         "kind": "Video",
@@ -159,7 +357,7 @@
         "proxy": null
       },
       {
-        "id": 50,
+        "id": 1311,
         "name": "4.m4a",
         "path": "../media/audio/voz/4.m4a",
         "kind": "Audio",
@@ -181,7 +379,7 @@
         "proxy": null
       },
       {
-        "id": 54,
+        "id": 1315,
         "name": "5.mp4",
         "path": "../media/video/tutorial/5.mp4",
         "kind": "Video",
@@ -203,7 +401,7 @@
         "proxy": null
       },
       {
-        "id": 59,
+        "id": 1320,
         "name": "5.m4a",
         "path": "../media/audio/voz/5.m4a",
         "kind": "Audio",
@@ -225,7 +423,7 @@
         "proxy": null
       },
       {
-        "id": 63,
+        "id": 1324,
         "name": "6.mp4",
         "path": "../media/video/tutorial/6.mp4",
         "kind": "Video",
@@ -247,7 +445,7 @@
         "proxy": null
       },
       {
-        "id": 68,
+        "id": 1329,
         "name": "6.m4a",
         "path": "../media/audio/voz/6.m4a",
         "kind": "Audio",
@@ -269,7 +467,7 @@
         "proxy": null
       },
       {
-        "id": 72,
+        "id": 1386,
         "name": "7.mp4",
         "path": "../media/video/tutorial/7.mp4",
         "kind": "Video",
@@ -291,7 +489,7 @@
         "proxy": null
       },
       {
-        "id": 77,
+        "id": 1391,
         "name": "7.m4a",
         "path": "../media/audio/voz/7.m4a",
         "kind": "Audio",
@@ -313,7 +511,7 @@
         "proxy": null
       },
       {
-        "id": 81,
+        "id": 1395,
         "name": "8.mp4",
         "path": "../media/video/tutorial/8.mp4",
         "kind": "Video",
@@ -335,7 +533,7 @@
         "proxy": null
       },
       {
-        "id": 86,
+        "id": 1400,
         "name": "8.m4a",
         "path": "../media/audio/voz/8.m4a",
         "kind": "Audio",
@@ -357,7 +555,7 @@
         "proxy": null
       },
       {
-        "id": 90,
+        "id": 1404,
         "name": "9.mp4",
         "path": "../media/video/tutorial/9.mp4",
         "kind": "Video",
@@ -379,7 +577,7 @@
         "proxy": null
       },
       {
-        "id": 95,
+        "id": 1409,
         "name": "9.m4a",
         "path": "../media/audio/voz/9.m4a",
         "kind": "Audio",
@@ -401,7 +599,7 @@
         "proxy": null
       },
       {
-        "id": 104,
+        "id": 1418,
         "name": "musica_tutorial.m4a",
         "path": "../media/audio/musica_tutorial.m4a",
         "kind": "Audio",
@@ -425,7 +623,7 @@
     ],
     "sequences": [
       {
-        "id": 1,
+        "id": 1253,
         "name": "Secuencia 1",
         "settings": {
           "width": 1920,
@@ -443,12 +641,12 @@
         },
         "video": [
           {
-            "id": 2,
+            "id": 1254,
             "kind": "Video",
             "name": "V1",
             "clips": [
               {
-                "id": 6,
+                "id": 1267,
                 "name": "Fondo",
                 "source": {
                   "Gradient": {
@@ -468,7 +666,7 @@
                   }
                 },
                 "start": 0,
-                "duration": 60822720000,
+                "duration": 83519520000,
                 "source_in": 0,
                 "source_len": null,
                 "speed": {
@@ -549,15 +747,15 @@
             }
           },
           {
-            "id": 3,
+            "id": 1255,
             "kind": "Video",
             "name": "V2",
             "clips": [
               {
-                "id": 15,
+                "id": 1276,
                 "name": "Pantalla 3D",
                 "source": {
-                  "Scene": 11
+                  "Scene": 1272
                 },
                 "start": 0,
                 "duration": 6632640000,
@@ -622,10 +820,10 @@
                 "transition_out": null
               },
               {
-                "id": 29,
+                "id": 1290,
                 "name": "Parte 2",
                 "source": {
-                  "Media": 27
+                  "Media": 1288
                 },
                 "start": 6632640000,
                 "duration": 5221440000,
@@ -741,7 +939,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 30,
+                    "id": 1291,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -768,7 +966,7 @@
                     }
                   },
                   {
-                    "id": 31,
+                    "id": 1292,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -815,10 +1013,10 @@
                 "transition_out": null
               },
               {
-                "id": 38,
+                "id": 1299,
                 "name": "Parte 3",
                 "source": {
-                  "Media": 36
+                  "Media": 1297
                 },
                 "start": 11854080000,
                 "duration": 5644800000,
@@ -950,7 +1148,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 39,
+                    "id": 1300,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -977,7 +1175,7 @@
                     }
                   },
                   {
-                    "id": 40,
+                    "id": 1301,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1024,10 +1222,10 @@
                 "transition_out": null
               },
               {
-                "id": 47,
+                "id": 1308,
                 "name": "Parte 4",
                 "source": {
-                  "Media": 45
+                  "Media": 1306
                 },
                 "start": 17498880000,
                 "duration": 5080320000,
@@ -1159,7 +1357,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 48,
+                    "id": 1309,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1186,7 +1384,7 @@
                     }
                   },
                   {
-                    "id": 49,
+                    "id": 1310,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1236,10 +1434,10 @@
                 "transition_out": null
               },
               {
-                "id": 56,
+                "id": 1317,
                 "name": "Parte 5",
                 "source": {
-                  "Media": 54
+                  "Media": 1315
                 },
                 "start": 22579200000,
                 "duration": 6773760000,
@@ -1387,7 +1585,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 57,
+                    "id": 1318,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1414,7 +1612,7 @@
                     }
                   },
                   {
-                    "id": 58,
+                    "id": 1319,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1464,10 +1662,10 @@
                 "transition_out": null
               },
               {
-                "id": 65,
+                "id": 1326,
                 "name": "Parte 6",
                 "source": {
-                  "Media": 63
+                  "Media": 1324
                 },
                 "start": 29352960000,
                 "duration": 6632640000,
@@ -1583,7 +1781,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 66,
+                    "id": 1327,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1610,7 +1808,7 @@
                     }
                   },
                   {
-                    "id": 67,
+                    "id": 1328,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1660,12 +1858,12 @@
                 "transition_out": null
               },
               {
-                "id": 74,
+                "id": 1388,
                 "name": "Parte 7",
                 "source": {
-                  "Media": 72
+                  "Media": 1386
                 },
-                "start": 35985600000,
+                "start": 58682400000,
                 "duration": 6773760000,
                 "source_in": 0,
                 "source_len": 11830560000,
@@ -1779,7 +1977,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 75,
+                    "id": 1389,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -1806,7 +2004,7 @@
                     }
                   },
                   {
-                    "id": 76,
+                    "id": 1390,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -1856,12 +2054,12 @@
                 "transition_out": null
               },
               {
-                "id": 83,
+                "id": 1397,
                 "name": "Parte 8",
                 "source": {
-                  "Media": 81
+                  "Media": 1395
                 },
-                "start": 42759360000,
+                "start": 65456160000,
                 "duration": 6350400000,
                 "source_in": 0,
                 "source_len": 8890560000,
@@ -1975,7 +2173,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 84,
+                    "id": 1398,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -2002,7 +2200,7 @@
                     }
                   },
                   {
-                    "id": 85,
+                    "id": 1399,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -2052,12 +2250,12 @@
                 "transition_out": null
               },
               {
-                "id": 92,
+                "id": 1406,
                 "name": "Parte 9",
                 "source": {
-                  "Media": 90
+                  "Media": 1404
                 },
-                "start": 49109760000,
+                "start": 71806560000,
                 "duration": 7197120000,
                 "source_in": 0,
                 "source_len": 7079520000,
@@ -2139,7 +2337,7 @@
                 "blend": "Normal",
                 "effects": [
                   {
-                    "id": 93,
+                    "id": 1407,
                     "kind": "round_corners",
                     "enabled": true,
                     "params": {
@@ -2166,7 +2364,7 @@
                     }
                   },
                   {
-                    "id": 94,
+                    "id": 1408,
                     "kind": "drop_shadow",
                     "enabled": true,
                     "params": {
@@ -2235,7 +2433,7 @@
             }
           },
           {
-            "id": 17,
+            "id": 1278,
             "kind": "Video",
             "name": "V3",
             "clips": [],
@@ -2255,12 +2453,12 @@
             }
           },
           {
-            "id": 18,
+            "id": 1279,
             "kind": "Video",
             "name": "V4",
             "clips": [
               {
-                "id": 16,
+                "id": 1277,
                 "name": "Montaje",
                 "source": {
                   "Text": {
@@ -2373,7 +2571,120 @@
                 }
               },
               {
-                "id": 101,
+                "id": 1334,
+                "name": "Efectos de sonido",
+                "source": {
+                  "Text": {
+                    "text": "Efectos de sonido",
+                    "font": "Inter",
+                    "weight": 800,
+                    "italic": false,
+                    "size": 92.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "box_padding": 24.0,
+                    "box_radius": 12.0,
+                    "max_width": 0.0,
+                    "animation": "WordByWord",
+                    "animation_time": 352800000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36056160000,
+                "duration": 22626240000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      -330.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              },
+              {
+                "id": 1415,
                 "name": "Montaje",
                 "source": {
                   "Text": {
@@ -2423,7 +2734,7 @@
                     "animate_out": false
                   }
                 },
-                "start": 56377440000,
+                "start": 79074240000,
                 "duration": 4445280000,
                 "source_in": 0,
                 "source_len": null,
@@ -2502,12 +2813,12 @@
             }
           },
           {
-            "id": 20,
+            "id": 1281,
             "kind": "Video",
             "name": "V5",
             "clips": [
               {
-                "id": 19,
+                "id": 1280,
                 "name": "Editor de video libre,",
                 "source": {
                   "Text": {
@@ -2620,7 +2931,7 @@
                 }
               },
               {
-                "id": 102,
+                "id": 1416,
                 "name": "Video · Foto · Color · Audio · 3D · Texturas",
                 "source": {
                   "Text": {
@@ -2670,7 +2981,7 @@
                     "animate_out": false
                   }
                 },
-                "start": 56730240000,
+                "start": 79427040000,
                 "duration": 4092480000,
                 "source_in": 0,
                 "source_len": null,
@@ -2749,12 +3060,12 @@
             }
           },
           {
-            "id": 24,
+            "id": 1285,
             "kind": "Video",
             "name": "V6",
             "clips": [
               {
-                "id": 103,
+                "id": 1417,
                 "name": "Fotos (CC BY-SA): William Beckwith, kcpru, Gregor, sigisagi · Video: Big Buck Bunny © Blender Foundation (CC BY 3.0)",
                 "source": {
                   "Text": {
@@ -2804,7 +3115,7 @@
                     "animate_out": false
                   }
                 },
-                "start": 57083040000,
+                "start": 79779840000,
                 "duration": 3739680000,
                 "source_in": 0,
                 "source_len": null,
@@ -2883,12 +3194,12 @@
             }
           },
           {
-            "id": 25,
+            "id": 1286,
             "kind": "Video",
             "name": "V7",
             "clips": [
               {
-                "id": 23,
+                "id": 1284,
                 "name": "Hola. Esto es Montaje, un editor de video escrito en Rust.",
                 "source": {
                   "Text": {
@@ -2939,7 +3250,7 @@
                   }
                 },
                 "start": 564480000,
-                "duration": 3292800000,
+                "duration": 3104640000,
                 "source_in": 0,
                 "source_len": null,
                 "speed": {
@@ -2998,11 +3309,11 @@
                 "transition_out": null
               },
               {
-                "id": 26,
-                "name": "Te lo enseño en poco más de un minuto.",
+                "id": 1287,
+                "name": "Te lo enseño en dos minutos.",
                 "source": {
                   "Text": {
-                    "text": "Te lo enseño en poco más de un minuto.",
+                    "text": "Te lo enseño en dos minutos.",
                     "font": "Inter",
                     "weight": 600,
                     "italic": false,
@@ -3048,8 +3359,8 @@
                     "animate_out": true
                   }
                 },
-                "start": 3857280000,
-                "duration": 2704800000,
+                "start": 3669120000,
+                "duration": 2540160000,
                 "source_in": 0,
                 "source_len": null,
                 "speed": {
@@ -3108,7 +3419,7 @@
                 "transition_out": null
               },
               {
-                "id": 34,
+                "id": 1295,
                 "name": "Arrastra tus videos, tus fotos o tu música,",
                 "source": {
                   "Text": {
@@ -3218,7 +3529,7 @@
                 "transition_out": null
               },
               {
-                "id": 35,
+                "id": 1296,
                 "name": "y suéltalos en la línea de tiempo.",
                 "source": {
                   "Text": {
@@ -3328,7 +3639,7 @@
                 "transition_out": null
               },
               {
-                "id": 43,
+                "id": 1304,
                 "name": "Para cortar, pulsa la tecla S.",
                 "source": {
                   "Text": {
@@ -3438,7 +3749,7 @@
                 "transition_out": null
               },
               {
-                "id": 44,
+                "id": 1305,
                 "name": "Para quitar un trozo, selecciónalo y bórralo.",
                 "source": {
                   "Text": {
@@ -3548,7 +3859,7 @@
                 "transition_out": null
               },
               {
-                "id": 52,
+                "id": 1313,
                 "name": "Añade un título con un clic,",
                 "source": {
                   "Text": {
@@ -3658,7 +3969,7 @@
                 "transition_out": null
               },
               {
-                "id": 53,
+                "id": 1314,
                 "name": "y escribe directamente sobre la imagen.",
                 "source": {
                   "Text": {
@@ -3768,7 +4079,7 @@
                 "transition_out": null
               },
               {
-                "id": 61,
+                "id": 1322,
                 "name": "En Color, ajusta la exposición, el contraste o la saturación.",
                 "source": {
                   "Text": {
@@ -3878,7 +4189,7 @@
                 "transition_out": null
               },
               {
-                "id": 62,
+                "id": 1323,
                 "name": "El resultado se ve al instante.",
                 "source": {
                   "Text": {
@@ -3988,7 +4299,7 @@
                 "transition_out": null
               },
               {
-                "id": 70,
+                "id": 1331,
                 "name": "En Audio tienes un mezclador completo.",
                 "source": {
                   "Text": {
@@ -4098,7 +4409,7 @@
                 "transition_out": null
               },
               {
-                "id": 71,
+                "id": 1332,
                 "name": "Fíjate: la música baja sola cuando hablo.",
                 "source": {
                   "Text": {
@@ -4208,11 +4519,11 @@
                 "transition_out": null
               },
               {
-                "id": 79,
-                "name": "En 3D, importa un modelo, ilumínalo,",
+                "id": 1351,
+                "name": "Cada sonido puede llevar efectos.",
                 "source": {
                   "Text": {
-                    "text": "En 3D, importa un modelo, ilumínalo,",
+                    "text": "Cada sonido puede llevar efectos.",
                     "font": "Inter",
                     "weight": 600,
                     "italic": false,
@@ -4258,8 +4569,8 @@
                     "animate_out": true
                   }
                 },
-                "start": 36408960000,
-                "duration": 2422560000,
+                "start": 36479520000,
+                "duration": 2069760000,
                 "source_in": 0,
                 "source_len": null,
                 "speed": {
@@ -4318,11 +4629,11 @@
                 "transition_out": null
               },
               {
-                "id": 80,
-                "name": "y anímalo encima de tu video.",
+                "id": 1354,
+                "name": "Ecualizador: puedo sonar como un teléfono.",
                 "source": {
                   "Text": {
-                    "text": "y anímalo encima de tu video.",
+                    "text": "Ecualizador: puedo sonar como un teléfono.",
                     "font": "Inter",
                     "weight": 600,
                     "italic": false,
@@ -4368,8 +4679,8 @@
                     "animate_out": true
                   }
                 },
-                "start": 38831520000,
-                "duration": 1952160000,
+                "start": 38643360000,
+                "duration": 2657760000,
                 "source_in": 0,
                 "source_len": null,
                 "speed": {
@@ -4428,11 +4739,11 @@
                 "transition_out": null
               },
               {
-                "id": 88,
-                "name": "En Texturas, pinta por capas,",
+                "id": 1360,
+                "name": "Compresor: lo suave y lo fuerte, igualados.",
                 "source": {
                   "Text": {
-                    "text": "En Texturas, pinta por capas,",
+                    "text": "Compresor: lo suave y lo fuerte, igualados.",
                     "font": "Inter",
                     "weight": 600,
                     "italic": false,
@@ -4478,7 +4789,447 @@
                     "animate_out": true
                   }
                 },
-                "start": 43182720000,
+                "start": 41395200000,
+                "duration": 2822400000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1364,
+                "name": "Con ruido de fondo… y ahora, con la puerta de ruido.",
+                "source": {
+                  "Text": {
+                    "text": "Con ruido de fondo… y ahora, con la puerta de ruido.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 44288160000,
+                "duration": 3551520000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1368,
+                "name": "Reverberación: una iglesia.",
+                "source": {
+                  "Text": {
+                    "text": "Reverberación: una iglesia.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 47910240000,
+                "duration": 2775360000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1372,
+                "name": "Eco: una montaña.",
+                "source": {
+                  "Text": {
+                    "text": "Eco: una montaña.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 50779680000,
+                "duration": 2328480000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1376,
+                "name": "Cambio de tono: más grave,",
+                "source": {
+                  "Text": {
+                    "text": "Cambio de tono: más grave,",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 53202240000,
                 "duration": 1811040000,
                 "source_in": 0,
                 "source_len": null,
@@ -4538,7 +5289,557 @@
                 "transition_out": null
               },
               {
-                "id": 89,
+                "id": 1380,
+                "name": "o más agudo.",
+                "source": {
+                  "Text": {
+                    "text": "o más agudo.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 55107360000,
+                "duration": 1105440000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1384,
+                "name": "Y el limitador, para que nada sature.",
+                "source": {
+                  "Text": {
+                    "text": "Y el limitador, para que nada sature.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 56306880000,
+                "duration": 2281440000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1393,
+                "name": "En 3D, importa un modelo, ilumínalo,",
+                "source": {
+                  "Text": {
+                    "text": "En 3D, importa un modelo, ilumínalo,",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 59105760000,
+                "duration": 2422560000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1394,
+                "name": "y anímalo encima de tu video.",
+                "source": {
+                  "Text": {
+                    "text": "y anímalo encima de tu video.",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 61528320000,
+                "duration": 1952160000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1402,
+                "name": "En Texturas, pinta por capas,",
+                "source": {
+                  "Text": {
+                    "text": "En Texturas, pinta por capas,",
+                    "font": "Inter",
+                    "weight": 600,
+                    "italic": false,
+                    "size": 38.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.04,
+                      0.05,
+                      0.08,
+                      0.86
+                    ],
+                    "box_padding": 16.0,
+                    "box_radius": 14.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 141120000,
+                    "animate_out": true
+                  }
+                },
+                "start": 65879520000,
+                "duration": 1811040000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      489.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1403,
                 "name": "directamente sobre el modelo.",
                 "source": {
                   "Text": {
@@ -4588,7 +5889,7 @@
                     "animate_out": true
                   }
                 },
-                "start": 44993760000,
+                "start": 67690560000,
                 "duration": 2022720000,
                 "source_in": 0,
                 "source_len": null,
@@ -4648,7 +5949,7 @@
                 "transition_out": null
               },
               {
-                "id": 97,
+                "id": 1411,
                 "name": "Y cuando termines, pulsa Exportar.",
                 "source": {
                   "Text": {
@@ -4698,7 +5999,7 @@
                     "animate_out": true
                   }
                 },
-                "start": 49533120000,
+                "start": 72229920000,
                 "duration": 2304960000,
                 "source_in": 0,
                 "source_len": null,
@@ -4758,7 +6059,7 @@
                 "transition_out": null
               },
               {
-                "id": 98,
+                "id": 1412,
                 "name": "Este video se ha montado con el propio editor.",
                 "source": {
                   "Text": {
@@ -4808,7 +6109,7 @@
                     "animate_out": true
                   }
                 },
-                "start": 51838080000,
+                "start": 74534880000,
                 "duration": 2751840000,
                 "source_in": 0,
                 "source_len": null,
@@ -4868,7 +6169,7 @@
                 "transition_out": null
               },
               {
-                "id": 99,
+                "id": 1413,
                 "name": "¡Gracias por verlo!",
                 "source": {
                   "Text": {
@@ -4918,7 +6219,7 @@
                     "animate_out": true
                   }
                 },
-                "start": 54589920000,
+                "start": 77286720000,
                 "duration": 1552320000,
                 "source_in": 0,
                 "source_len": null,
@@ -4992,24 +6293,2111 @@
               "output": null,
               "sends": []
             }
+          },
+          {
+            "id": 1336,
+            "kind": "Video",
+            "name": "V8",
+            "clips": [],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1337,
+            "kind": "Video",
+            "name": "V9",
+            "clips": [
+              {
+                "id": 1335,
+                "name": "Ecualizador",
+                "source": {
+                  "Text": {
+                    "text": "Ecualizador",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36197280000,
+                "duration": 22485120000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -660.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1339,
+            "kind": "Video",
+            "name": "V10",
+            "clips": [
+              {
+                "id": 1338,
+                "name": "Compresor",
+                "source": {
+                  "Text": {
+                    "text": "Compresor",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36244320000,
+                "duration": 22438080000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -220.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1341,
+            "kind": "Video",
+            "name": "V11",
+            "clips": [
+              {
+                "id": 1340,
+                "name": "Puerta de ruido",
+                "source": {
+                  "Text": {
+                    "text": "Puerta de ruido",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36291360000,
+                "duration": 22391040000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      220.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1343,
+            "kind": "Video",
+            "name": "V12",
+            "clips": [
+              {
+                "id": 1342,
+                "name": "Limitador",
+                "source": {
+                  "Text": {
+                    "text": "Limitador",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36314880000,
+                "duration": 22367520000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      660.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1345,
+            "kind": "Video",
+            "name": "V13",
+            "clips": [
+              {
+                "id": 1344,
+                "name": "Reverberación",
+                "source": {
+                  "Text": {
+                    "text": "Reverberación",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36361920000,
+                "duration": 22320480000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -440.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1347,
+            "kind": "Video",
+            "name": "V14",
+            "clips": [
+              {
+                "id": 1346,
+                "name": "Eco",
+                "source": {
+                  "Text": {
+                    "text": "Eco",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36408960000,
+                "duration": 22273440000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1349,
+            "kind": "Video",
+            "name": "V15",
+            "clips": [
+              {
+                "id": 1348,
+                "name": "Cambio de tono",
+                "source": {
+                  "Text": {
+                    "text": "Cambio de tono",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      0.75
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      0.12,
+                      0.13,
+                      0.19,
+                      0.9
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "Fade",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 36456000000,
+                "duration": 22226400000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      440.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": {
+                  "kind": "Dissolve",
+                  "duration": 211680000
+                }
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1356,
+            "kind": "Video",
+            "name": "V16",
+            "clips": [],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
+          },
+          {
+            "id": 1357,
+            "kind": "Video",
+            "name": "V17",
+            "clips": [
+              {
+                "id": 1355,
+                "name": "Ecualizador",
+                "source": {
+                  "Text": {
+                    "text": "Ecualizador",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 38643360000,
+                "duration": 2751840000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -660.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 2581084800,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1361,
+                "name": "Compresor",
+                "source": {
+                  "Text": {
+                    "text": "Compresor",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 41395200000,
+                "duration": 2892960000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -220.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 2730672000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1365,
+                "name": "Puerta de ruido",
+                "source": {
+                  "Text": {
+                    "text": "Puerta de ruido",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 44288160000,
+                "duration": 3622080000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      220.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 3447561600,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1369,
+                "name": "Reverberación",
+                "source": {
+                  "Text": {
+                    "text": "Reverberación",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 47910240000,
+                "duration": 2869440000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      -440.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 2677046400,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1373,
+                "name": "Eco",
+                "source": {
+                  "Text": {
+                    "text": "Eco",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 50779680000,
+                "duration": 2422560000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 2255803200,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1377,
+                "name": "Cambio de tono",
+                "source": {
+                  "Text": {
+                    "text": "Cambio de tono",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 53202240000,
+                "duration": 1905120000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      440.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 1719547200,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1381,
+                "name": "Cambio de tono",
+                "source": {
+                  "Text": {
+                    "text": "Cambio de tono",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 55107360000,
+                "duration": 1199520000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      440.0,
+                      130.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 1018180800,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1385,
+                "name": "Limitador",
+                "source": {
+                  "Text": {
+                    "text": "Limitador",
+                    "font": "Inter",
+                    "weight": 700,
+                    "italic": false,
+                    "size": 46.0,
+                    "color": [
+                      0.1,
+                      0.06,
+                      0.06,
+                      1.0
+                    ],
+                    "align": "Center",
+                    "line_height": 1.2,
+                    "letter_spacing": 0.0,
+                    "outline_width": 0.0,
+                    "outline_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ],
+                    "shadow_color": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "shadow_offset": [
+                      0.0,
+                      4.0
+                    ],
+                    "shadow_blur": 8.0,
+                    "box_color": [
+                      1.0,
+                      0.56,
+                      0.42,
+                      1.0
+                    ],
+                    "box_padding": 30.0,
+                    "box_radius": 20.0,
+                    "max_width": 0.0,
+                    "animation": "None",
+                    "animation_time": 282240000,
+                    "animate_out": false
+                  }
+                },
+                "start": 56306880000,
+                "duration": 2375520000,
+                "source_in": 0,
+                "source_len": null,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      660.0,
+                      -60.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ],
+                    "keys": [
+                      {
+                        "t": 0,
+                        "value": [
+                          1.0,
+                          1.0
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 141120000,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      },
+                      {
+                        "t": 2207116800,
+                        "value": [
+                          1.14,
+                          1.14
+                        ],
+                        "interp": "EaseOut"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              }
+            ],
+            "locked": false,
+            "muted": false,
+            "solo": false,
+            "mix": {
+              "volume_db": {
+                "base": 0.0
+              },
+              "pan": {
+                "base": 0.0
+              },
+              "effects": [],
+              "output": null,
+              "sends": []
+            }
           }
         ],
         "audio": [
           {
-            "id": 4,
+            "id": 1256,
             "kind": "Audio",
             "name": "Voz",
             "clips": [
               {
-                "id": 22,
+                "id": 1283,
                 "name": "1.m4a",
                 "source": {
-                  "Media": 21
+                  "Media": 1282
                 },
                 "start": 564480000,
-                "duration": 5785920000,
+                "duration": 5433120000,
                 "source_in": 0,
-                "source_len": 5791564800,
+                "source_len": 5433120000,
                 "speed": {
                   "base": 1.0
                 },
@@ -5066,10 +8454,10 @@
                 "transition_out": null
               },
               {
-                "id": 33,
+                "id": 1294,
                 "name": "2.m4a",
                 "source": {
-                  "Media": 32
+                  "Media": 1293
                 },
                 "start": 6985440000,
                 "duration": 4210080000,
@@ -5131,10 +8519,10 @@
                 "transition_out": null
               },
               {
-                "id": 42,
+                "id": 1303,
                 "name": "3.m4a",
                 "source": {
-                  "Media": 41
+                  "Media": 1302
                 },
                 "start": 12206880000,
                 "duration": 4680480000,
@@ -5196,10 +8584,10 @@
                 "transition_out": null
               },
               {
-                "id": 51,
+                "id": 1312,
                 "name": "4.m4a",
                 "source": {
-                  "Media": 50
+                  "Media": 1311
                 },
                 "start": 17922240000,
                 "duration": 3763200000,
@@ -5261,10 +8649,10 @@
                 "transition_out": null
               },
               {
-                "id": 60,
+                "id": 1321,
                 "name": "5.m4a",
                 "source": {
-                  "Media": 59
+                  "Media": 1320
                 },
                 "start": 23002560000,
                 "duration": 5456640000,
@@ -5326,10 +8714,10 @@
                 "transition_out": null
               },
               {
-                "id": 69,
+                "id": 1330,
                 "name": "6.m4a",
                 "source": {
-                  "Media": 68
+                  "Media": 1329
                 },
                 "start": 30199680000,
                 "duration": 4798080000,
@@ -5391,12 +8779,864 @@
                 "transition_out": null
               },
               {
-                "id": 78,
+                "id": 1350,
+                "name": "efectos.m4a",
+                "source": {
+                  "Media": 1258
+                },
+                "start": 36479520000,
+                "duration": 1975680000,
+                "source_in": 0,
+                "source_len": 1976385600,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1352,
+                "name": "eq.m4a",
+                "source": {
+                  "Media": 1259
+                },
+                "start": 38643360000,
+                "duration": 2587200000,
+                "source_in": 0,
+                "source_len": 2587200000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1353,
+                    "kind": "eq",
+                    "enabled": true,
+                    "params": {
+                      "high_cut": {
+                        "Float": {
+                          "base": 3000.0
+                        }
+                      },
+                      "high_freq": {
+                        "Float": {
+                          "base": 8000.0
+                        }
+                      },
+                      "high_gain": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "low_cut": {
+                        "Float": {
+                          "base": 500.0
+                        }
+                      },
+                      "low_freq": {
+                        "Float": {
+                          "base": 100.0
+                        }
+                      },
+                      "low_gain": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "mid1_freq": {
+                        "Float": {
+                          "base": 400.0
+                        }
+                      },
+                      "mid1_gain": {
+                        "Float": {
+                          "base": 0.0
+                        }
+                      },
+                      "mid1_q": {
+                        "Float": {
+                          "base": 1.0
+                        }
+                      },
+                      "mid2_freq": {
+                        "Float": {
+                          "base": 1600.0
+                        }
+                      },
+                      "mid2_gain": {
+                        "Float": {
+                          "base": 9.0
+                        }
+                      },
+                      "mid2_q": {
+                        "Float": {
+                          "base": 1.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1358,
+                "name": "compressor.m4a",
+                "source": {
+                  "Media": 1260
+                },
+                "start": 41395200000,
+                "duration": 2728320000,
+                "source_in": 0,
+                "source_len": 2730672000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1359,
+                    "kind": "compressor",
+                    "enabled": true,
+                    "params": {
+                      "attack": {
+                        "Float": {
+                          "base": 2.0
+                        }
+                      },
+                      "knee": {
+                        "Float": {
+                          "base": 6.0
+                        }
+                      },
+                      "makeup": {
+                        "Float": {
+                          "base": 10.0
+                        }
+                      },
+                      "ratio": {
+                        "Float": {
+                          "base": 8.0
+                        }
+                      },
+                      "release": {
+                        "Float": {
+                          "base": 80.0
+                        }
+                      },
+                      "sidechain": {
+                        "Track": null
+                      },
+                      "threshold": {
+                        "Float": {
+                          "base": -32.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1362,
+                "name": "gate.m4a",
+                "source": {
+                  "Media": 1261
+                },
+                "start": 44288160000,
+                "duration": 3457440000,
+                "source_in": 0,
+                "source_len": 3457440000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1363,
+                    "kind": "gate",
+                    "enabled": true,
+                    "params": {
+                      "attack": {
+                        "Float": {
+                          "base": 2.0
+                        }
+                      },
+                      "hold": {
+                        "Float": {
+                          "base": 120.0
+                        }
+                      },
+                      "range": {
+                        "Float": {
+                          "base": -60.0
+                        }
+                      },
+                      "release": {
+                        "Float": {
+                          "base": 90.0
+                        }
+                      },
+                      "threshold": {
+                        "Float": {
+                          "base": -90.0,
+                          "keys": [
+                            {
+                              "t": 0,
+                              "value": -90.0,
+                              "interp": "Hold"
+                            },
+                            {
+                              "t": 1379024640,
+                              "value": -30.0,
+                              "interp": "Hold"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1366,
+                "name": "reverb.m4a",
+                "source": {
+                  "Media": 1262
+                },
+                "start": 47910240000,
+                "duration": 2681280000,
+                "source_in": 0,
+                "source_len": 2681280000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1367,
+                    "kind": "reverb",
+                    "enabled": true,
+                    "params": {
+                      "damping": {
+                        "Float": {
+                          "base": 0.25
+                        }
+                      },
+                      "mix": {
+                        "Float": {
+                          "base": 0.5
+                        }
+                      },
+                      "predelay": {
+                        "Float": {
+                          "base": 15.0
+                        }
+                      },
+                      "size": {
+                        "Float": {
+                          "base": 0.9
+                        }
+                      },
+                      "width": {
+                        "Float": {
+                          "base": 1.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1370,
+                "name": "delay.m4a",
+                "source": {
+                  "Media": 1263
+                },
+                "start": 50779680000,
+                "duration": 2257920000,
+                "source_in": 0,
+                "source_len": 2257920000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1371,
+                    "kind": "delay",
+                    "enabled": true,
+                    "params": {
+                      "feedback": {
+                        "Float": {
+                          "base": 0.5
+                        }
+                      },
+                      "mix": {
+                        "Float": {
+                          "base": 0.5
+                        }
+                      },
+                      "ping_pong": {
+                        "Bool": false
+                      },
+                      "time": {
+                        "Float": {
+                          "base": 330.0
+                        }
+                      },
+                      "tone": {
+                        "Float": {
+                          "base": 0.5
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1374,
+                "name": "pitch_grave.m4a",
+                "source": {
+                  "Media": 1264
+                },
+                "start": 53202240000,
+                "duration": 1716960000,
+                "source_in": 0,
+                "source_len": 1719547200,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1375,
+                    "kind": "pitch",
+                    "enabled": true,
+                    "params": {
+                      "semitones": {
+                        "Float": {
+                          "base": -5.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1378,
+                "name": "pitch_agudo.m4a",
+                "source": {
+                  "Media": 1265
+                },
+                "start": 55107360000,
+                "duration": 1011360000,
+                "source_in": 0,
+                "source_len": 1018180800,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1379,
+                    "kind": "pitch",
+                    "enabled": true,
+                    "params": {
+                      "semitones": {
+                        "Float": {
+                          "base": 6.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1382,
+                "name": "limiter.m4a",
+                "source": {
+                  "Media": 1266
+                },
+                "start": 56306880000,
+                "duration": 2210880000,
+                "source_in": 0,
+                "source_len": 2210880000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [
+                  {
+                    "id": 1383,
+                    "kind": "limiter",
+                    "enabled": true,
+                    "params": {
+                      "ceiling": {
+                        "Float": {
+                          "base": -6.0
+                        }
+                      },
+                      "gain": {
+                        "Float": {
+                          "base": 6.0
+                        }
+                      },
+                      "release": {
+                        "Float": {
+                          "base": 80.0
+                        }
+                      }
+                    }
+                  }
+                ],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 0
+                },
+                "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1392,
                 "name": "7.m4a",
                 "source": {
-                  "Media": 77
+                  "Media": 1391
                 },
-                "start": 36408960000,
+                "start": 59105760000,
                 "duration": 4163040000,
                 "source_in": 0,
                 "source_len": 4167273600,
@@ -5456,12 +9696,12 @@
                 "transition_out": null
               },
               {
-                "id": 87,
+                "id": 1401,
                 "name": "8.m4a",
                 "source": {
-                  "Media": 86
+                  "Media": 1400
                 },
-                "start": 43182720000,
+                "start": 65879520000,
                 "duration": 3622080000,
                 "source_in": 0,
                 "source_len": 3622080000,
@@ -5521,12 +9761,12 @@
                 "transition_out": null
               },
               {
-                "id": 96,
+                "id": 1410,
                 "name": "9.m4a",
                 "source": {
-                  "Media": 95
+                  "Media": 1409
                 },
-                "start": 49533120000,
+                "start": 72229920000,
                 "duration": 6397440000,
                 "source_in": 0,
                 "source_len": 6397675200,
@@ -5598,7 +9838,7 @@
               },
               "effects": [
                 {
-                  "id": 106,
+                  "id": 1421,
                   "kind": "eq",
                   "enabled": true,
                   "params": {
@@ -5665,7 +9905,7 @@
                   }
                 },
                 {
-                  "id": 107,
+                  "id": 1422,
                   "kind": "compressor",
                   "enabled": true,
                   "params": {
@@ -5710,18 +9950,18 @@
             }
           },
           {
-            "id": 5,
+            "id": 1257,
             "kind": "Audio",
             "name": "Música",
             "clips": [
               {
-                "id": 105,
+                "id": 1419,
                 "name": "musica_tutorial.m4a",
                 "source": {
-                  "Media": 104
+                  "Media": 1418
                 },
                 "start": 0,
-                "duration": 60822720000,
+                "duration": 38478720000,
                 "source_in": 0,
                 "source_len": 73156608000,
                 "speed": {
@@ -5774,9 +10014,77 @@
                     "base": 0.0
                   },
                   "fade_in": 352800000,
-                  "fade_out": 2116800000
+                  "fade_out": 0
                 },
                 "transition_in": null,
+                "transition_out": null
+              },
+              {
+                "id": 1420,
+                "name": "musica_tutorial.m4a",
+                "source": {
+                  "Media": 1418
+                },
+                "start": 38478720000,
+                "duration": 45040800000,
+                "source_in": 23092363636,
+                "source_len": 73156608000,
+                "speed": {
+                  "base": 1.0
+                },
+                "keep_pitch": true,
+                "link": null,
+                "enabled": true,
+                "transform": {
+                  "position": {
+                    "base": [
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "scale": {
+                    "base": [
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rotation": {
+                    "base": 0.0
+                  },
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "crop": {
+                    "base": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "opacity": {
+                    "base": 1.0
+                  },
+                  "fit": "Fit"
+                },
+                "blend": "Normal",
+                "effects": [],
+                "masks": [],
+                "audio": {
+                  "volume_db": {
+                    "base": 0.0
+                  },
+                  "pan": {
+                    "base": 0.0
+                  },
+                  "fade_in": 0,
+                  "fade_out": 2116800000
+                },
+                "transition_in": {
+                  "kind": "Dissolve",
+                  "duration": 70560000
+                },
                 "transition_out": null
               }
             ],
@@ -5792,7 +10100,7 @@
               },
               "effects": [
                 {
-                  "id": 108,
+                  "id": 1423,
                   "kind": "compressor",
                   "enabled": true,
                   "params": {
@@ -5822,7 +10130,7 @@
                       }
                     },
                     "sidechain": {
-                      "Track": 4
+                      "Track": 1256
                     },
                     "threshold": {
                       "Float": {
@@ -5844,7 +10152,7 @@
           },
           "effects": [
             {
-              "id": 109,
+              "id": 1424,
               "kind": "limiter",
               "enabled": true,
               "params": {
@@ -5869,7 +10177,7 @@
         },
         "markers": [
           {
-            "id": 7,
+            "id": 1268,
             "t": 0,
             "name": "Hola",
             "color": [
@@ -5879,7 +10187,7 @@
             ]
           },
           {
-            "id": 28,
+            "id": 1289,
             "t": 6632640000,
             "name": "Arrastra tus videos, tus fotos o tu música,",
             "color": [
@@ -5889,7 +10197,7 @@
             ]
           },
           {
-            "id": 37,
+            "id": 1298,
             "t": 11854080000,
             "name": "Para cortar, pulsa la tecla S.",
             "color": [
@@ -5899,7 +10207,7 @@
             ]
           },
           {
-            "id": 46,
+            "id": 1307,
             "t": 17498880000,
             "name": "Añade un título con un clic,",
             "color": [
@@ -5909,7 +10217,7 @@
             ]
           },
           {
-            "id": 55,
+            "id": 1316,
             "t": 22579200000,
             "name": "En Color, ajusta la exposición, el contraste o la saturación.",
             "color": [
@@ -5919,7 +10227,7 @@
             ]
           },
           {
-            "id": 64,
+            "id": 1325,
             "t": 29352960000,
             "name": "En Audio tienes un mezclador completo.",
             "color": [
@@ -5929,8 +10237,18 @@
             ]
           },
           {
-            "id": 73,
+            "id": 1333,
             "t": 35985600000,
+            "name": "Efectos de sonido",
+            "color": [
+              1.0,
+              0.7,
+              0.3
+            ]
+          },
+          {
+            "id": 1387,
+            "t": 58682400000,
             "name": "En 3D, importa un modelo, ilumínalo,",
             "color": [
               1.0,
@@ -5939,8 +10257,8 @@
             ]
           },
           {
-            "id": 82,
-            "t": 42759360000,
+            "id": 1396,
+            "t": 65456160000,
             "name": "En Texturas, pinta por capas,",
             "color": [
               1.0,
@@ -5949,8 +10267,8 @@
             ]
           },
           {
-            "id": 91,
-            "t": 49109760000,
+            "id": 1405,
+            "t": 71806560000,
             "name": "Y cuando termines, pulsa Exportar.",
             "color": [
               1.0,
@@ -5959,8 +10277,8 @@
             ]
           },
           {
-            "id": 100,
-            "t": 56306880000,
+            "id": 1414,
+            "t": 79003680000,
             "name": "Cierre",
             "color": [
               1.0,
@@ -5973,12 +10291,12 @@
     ],
     "scenes": [
       {
-        "id": 11,
+        "id": 1272,
         "name": "Pantalla",
         "duration": 6914880000,
         "nodes": [
           {
-            "id": 9,
+            "id": 1270,
             "name": "Cámara",
             "parent": null,
             "position": {
@@ -6039,12 +10357,12 @@
                 },
                 "near": 0.05,
                 "far": 200.0,
-                "look_at": 12
+                "look_at": 1273
               }
             }
           },
           {
-            "id": 10,
+            "id": 1271,
             "name": "Sol",
             "parent": null,
             "position": {
@@ -6089,7 +10407,7 @@
             }
           },
           {
-            "id": 12,
+            "id": 1273,
             "name": "Objetivo",
             "parent": null,
             "position": {
@@ -6146,7 +10464,7 @@
             "kind": "Empty"
           },
           {
-            "id": 13,
+            "id": 1274,
             "name": "Pantalla",
             "parent": null,
             "position": {
@@ -6202,7 +10520,7 @@
                   },
                   "base_texture": {
                     "Video": {
-                      "media": 8,
+                      "media": 1269,
                       "offset": 0
                     }
                   },
@@ -6218,7 +10536,7 @@
             }
           },
           {
-            "id": 14,
+            "id": 1275,
             "name": "Marco",
             "parent": null,
             "position": {
@@ -6285,7 +10603,7 @@
             }
           }
         ],
-        "camera": 9,
+        "camera": 1270,
         "environment": {
           "hdri": null,
           "intensity": {
@@ -6302,6 +10620,6 @@
       }
     ],
     "textures": [],
-    "active": 1
+    "active": 1253
   }
 }

@@ -1,5 +1,5 @@
 //! Demo 1: a travel film. Cuts to music, photos, colour, masks, collage, speed changes, titles and the mixer.
-use crate::kit::*;
+use crate::{catalogo, kit::*};
 use anyhow::Result;
 use std::path::Path;
 use ve_core::{glam::vec2, *};
@@ -285,9 +285,15 @@ pub fn build(media: &Path) -> Result<Editor> {
     })?;
     cap(&mut k, "Modos de fusión: la misma foto sumada y girando", 20.4, 21.65)?;
 
+    // Everything there is, side by side
+    catalogo::transitions(&mut k, 7, 21.75, 24.75)?;
+    catalogo::filters(&mut k, 7, 24.75, 27.75)?;
+    catalogo::blends(&mut k, 7, 27.75, 30.75)?;
+    catalogo::texts_and_masks(&mut k, 7, 30.75, 33.75)?;
+
     // Ending
-    k.marker(21.75, "Cierre");
-    k.photo(0, "fotos/arbol.jpg", 21.75, 25.6, |c| {
+    k.marker(33.75, "Cierre");
+    k.photo(0, "fotos/arbol.jpg", 33.75, 37.6, |c| {
         ken_burns(c, (1.0, vec2(0.0, 0.0)), (1.2, vec2(-120.0, 20.0)));
         enter(c, TransitionKind::Dissolve, 1.0);
         leave(c, TransitionKind::FadeBlack, 1.6);
@@ -302,7 +308,7 @@ pub fn build(media: &Path) -> Result<Editor> {
         animation_time: secs(0.7),
         ..Default::default()
     };
-    k.text(4, end, 22.1, 25.5, |c| {
+    k.text(4, end, 34.1, 37.5, |c| {
         c.transform.position = vec2(-340.0, -170.0).into();
         leave(c, TransitionKind::Dissolve, 0.8)
     })?;
@@ -310,20 +316,24 @@ pub fn build(media: &Path) -> Result<Editor> {
         text: "Fotos (CC BY-SA): sigisagi, Gregor, Jacob, William Beckwith, Aabhas Lall, marxpresso,\nRahul Pandit, kcpru, amaral, Hajime Mizuno · Ryan Stone (CC0)\nVideo: Big Buck Bunny © Blender Foundation (CC BY 3.0) · Música: original".into(),
         weight: 500, size: 27.0, line_height: 1.5, align: TextAlign::Left, box_color: [0.05, 0.04, 0.06, 0.55], box_padding: 22.0, box_radius: 14.0, shadow_color: [0.0, 0.0, 0.0, 0.7], shadow_blur: 8.0, animation: TextAnimation::Fade, animation_time: secs(0.8), ..Default::default()
     };
-    k.text(5, credits, 22.6, 25.5, |c| {
+    k.text(5, credits, 34.6, 37.5, |c| {
         c.transform.position = vec2(-300.0, 20.0).into();
         leave(c, TransitionKind::Dissolve, 0.8)
     })?;
 
     // One look for the whole film
-    k.put(8, "Ajuste: acabado", Source::Adjustment, 0.0, 25.6, |c| {
+    k.put(8, "Ajuste: acabado", Source::Adjustment, 0.0, 37.6, |c| {
         c.effects.push(fx("vignette", &[("amount", 0.32), ("size", 0.85), ("softness", 0.7)]));
         c.effects.push(fx("grain", &[("amount", 0.07), ("size", 1.4)]));
     })?;
 
     // Sound
-    k.sound(0, "audio/musica_viaje.m4a", Time::ZERO, Some(k.bar(25.6)), |c| {
-        c.audio.fade_in = secs(0.4);
+    // The music is shorter than the film: its loudest part is heard twice, joined on the beat.
+    let (join, back) = (k.bar(20.0), k.bar(8.0));
+    k.sound(0, "audio/musica_viaje.m4a", Time::ZERO, Some(join), |c| c.audio.fade_in = secs(0.4))?;
+    k.sound(0, "audio/musica_viaje.m4a", join, Some(k.bar(37.6) - join), |c| {
+        c.source_in = back;
+        enter(c, TransitionKind::Dissolve, 0.12);
         c.audio.fade_out = secs(2.5);
     })?;
     let (sea, sea_end) = (k.bar(11.8), k.bar(16.2));
@@ -332,7 +342,7 @@ pub fn build(media: &Path) -> Result<Editor> {
         c.audio.fade_out = secs(1.5);
         c.audio.volume_db = (-9.0).into();
     })?;
-    for b in [4.0, 5.0, 10.0, 16.0, 19.0] {
+    for b in [4.0, 5.0, 10.0, 16.0, 19.0, 21.75, 24.75, 27.75, 30.75] {
         let t = k.bar(b) - secs(0.35);
         k.sound(2, "audio/barrido.m4a", t, None, |c| {
             c.audio.volume_db = (-14.0).into();

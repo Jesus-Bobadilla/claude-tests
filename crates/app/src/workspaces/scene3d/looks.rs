@@ -305,10 +305,12 @@ pub fn write_picture(dir: &Path, name: &str) -> Result<PathBuf> {
         _ => {
             let a =
                 Ambient::ALL.into_iter().find(|a| a.file() == Some(name)).context("imagen desconocida")?;
-            let img = sky(a, 1024, 512);
+            // Stars need more detail than clouds.
+            let (w, h) = if a == Ambient::Night { (3072, 1536) } else { (1024, 512) };
+            let img = sky(a, w, h);
             let px: Vec<image::Rgb<f32>> = img.pixels().copied().collect();
             image::codecs::hdr::HdrEncoder::new(std::io::BufWriter::new(std::fs::File::create(&tmp)?))
-                .encode(&px, 1024, 512)?;
+                .encode(&px, w as usize, h as usize)?;
         }
     }
     std::fs::rename(&tmp, &path)?;

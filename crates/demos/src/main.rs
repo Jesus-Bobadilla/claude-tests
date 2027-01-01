@@ -1,6 +1,9 @@
 //! Builds the demo projects with the editor's own operations, and exports them with its own exporter.
 //!
 //! `montaje-demos <demos folder> [viaje|tres_d|tutorial|velocidad]... [--frames 1.5,20] [--draft] [--projects]`
+mod catalogo;
+#[cfg(test)]
+mod cobertura;
 mod kit;
 mod pintura;
 mod tres_d;

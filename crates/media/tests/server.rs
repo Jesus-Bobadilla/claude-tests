@@ -265,3 +265,42 @@ fn speed() {
         );
     }
 }
+
+/// On the way to a distant frame those that no other needs are not decoded. That must never change what is shown.
+#[test]
+fn jumps_leave_out_only_what_is_not_seen() {
+    let Some(d) = Files::new() else { return };
+    // Regular, except for six frames that stay for two seconds.
+    let pause =
+        |n: i64| Time::from_secs((n + (1..=6).filter(|k| n > k * 18).count() as i64 * 60) as f64 / 30.0);
+    let even = |n: i64| Time::from_frame(n, FrameRate::FPS_30);
+    let x264 = "-c:v libx264 -preset veryfast -bf 3 -g 60";
+    let x265 = "-c:v libx265 -preset ultrafast -bf 3 -g 60 -x265-params log-level=none";
+    let uneven = "-vf settb=1/90000,setpts=(N+60*floor(min(max(N-1\\,0)/18\\,6)))/30/TB -fps_mode passthrough -enc_time_base 1/90000 -video_track_timescale 90000";
+    let cases: [(&str, String, &dyn Fn(i64) -> Time); 5] = [
+        ("a.mp4", x264.into(), &even),
+        ("b.ts", format!("{x264} -output_ts_offset 50"), &even),
+        ("c.mp4", x265.into(), &even),
+        ("d.mp4", format!("{x264} -x264-params open-gop=1"), &even),
+        ("e.mp4", format!("{uneven} {x264} -x264-params b-adapt=0:b-pyramid=none:scenecut=0"), &pause),
+    ];
+    for (name, codec, start) in cases {
+        let p = d.counter(name, "320x180", "30", 120, &codec);
+        let mut dice = Dice(11);
+        for round in 0..12 {
+            let (s, m) = (server(if round % 2 == 0 { 1 } else { 64 }), item(p.clone(), MediaKind::Video));
+            s.set_media(std::slice::from_ref(&m), false);
+            for _ in 0..6 {
+                let n = dice.below(119) as i64;
+                let t = start(n) + Time(dice.below((start(n + 1) - start(n)).0 as u64) as i64);
+                // Sometimes the jump is given up half way for another one.
+                if dice.below(3) == 0 {
+                    s.request(m.id, start(dice.below(119) as i64), 0.0);
+                    s.request(m.id, t, if dice.below(2) == 0 { -1.0 } else { 0.0 });
+                }
+                let f = s.frame_blocking(m.id, t).unwrap();
+                assert_eq!(number(&f) as i64, n, "{name} round {round}");
+            }
+        }
+    }
+}

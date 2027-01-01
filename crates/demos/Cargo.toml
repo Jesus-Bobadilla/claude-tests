@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 env_logger.workspace = true
+ve-app.path = "../app"
 ve-core.workspace = true
 ve-media.workspace = true
 ve-paint.workspace = true
