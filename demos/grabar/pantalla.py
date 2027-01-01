@@ -10,12 +10,12 @@ W, H, FPS = 1920, 1080, 30
 
 
 def torn(path):
-    """Frames captured while the window was half drawn: unlike both neighbours, which are like each other."""
+    """Frames captured while the window was half drawn. It is drawn from top to bottom, so the panel in the bottom right
+    corner is missing: only the colour of the window is there, which is darker than any panel."""
     import numpy as np
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=192:108:flags=area,format=gray", "-f", "rawvideo", "-"], check=True, capture_output=True).stdout
-    f = np.frombuffer(raw, np.uint8).reshape(-1, 108 * 192).astype(np.int16)
-    far = lambda a, b: np.abs(f[a] - f[b]).mean()
-    return [i for i in range(1, len(f) - 1) if min(far(i, i - 1), far(i, i + 1)) > 2.0 + 2.5 * far(i - 1, i + 1)]
+    f = np.frombuffer(raw, np.uint8).reshape(-1, 108, 192)
+    return np.flatnonzero(f[:, 103:106, 160:189].mean(axis=(1, 2)) < 16.5).tolist()
 
 
 class Screen:
@@ -83,12 +83,13 @@ class Screen:
     def shot(self, path): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "x11grab", "-video_size", f"{W}x{H}", "-draw_mouse", "1", "-i", self.env["DISPLAY"], "-frames:v", "1", str(path)], check=True)
     def start(self, path):
         self.out = Path(path)
-        self.rec = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "x11grab", "-framerate", f"{FPS / self.slow}", "-video_size", f"{W}x{H}", "-draw_mouse", "1", "-i", self.env["DISPLAY"], "-c:v", "libx264", "-preset", "ultrafast", "-qp", "6", "/tmp/grabar.mkv"], stdin=subprocess.PIPE)
+        self.rec = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "x11grab", "-framerate", f"{3 * FPS / self.slow}", "-video_size", f"{W}x{H}", "-draw_mouse", "1", "-i", self.env["DISPLAY"], "-c:v", "libx264", "-preset", "ultrafast", "-qp", "6", "/tmp/grabar.mkv"], stdin=subprocess.PIPE)
         time.sleep(1.0)
     def stop(self):
         self.rec.communicate(b"q"); self.rec = None
         self.out.parent.mkdir(parents=True, exist_ok=True)
         bad = torn("/tmp/grabar.mkv")
+        print(f"{len(bad)} cuadros incompletos descartados", flush=True)
         keep = "select='not(" + "+".join(f"eq(n,{i})" for i in bad) + ")'," if bad else ""
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/grabar.mkv", "-vf", f"{keep}setpts=PTS/{self.slow},fps={FPS},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-g", "15", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", str(self.out)], check=True)
     def close(self):

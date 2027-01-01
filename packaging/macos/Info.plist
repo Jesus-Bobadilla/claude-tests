@@ -9,7 +9,7 @@
   <key>CFBundleExecutable</key><string>montaje</string>
   <key>CFBundleIconFile</key><string>montaje</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSMinimumSystemVersion</key><string>@SYSTEM@</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>CFBundleDocumentTypes</key><array><dict>
     <key>CFBundleTypeName</key><string>Proyecto de Montaje</string>

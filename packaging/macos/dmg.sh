@@ -9,7 +9,8 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 app=$work/Montaje.app/Contents
 mkdir -p "$app/MacOS" "$app/Resources" dist
 cp target/release/montaje "$app/MacOS/"
-sed "s/@VERSION@/$v/" packaging/macos/Info.plist > "$app/Info.plist"
+# The libraries of Homebrew are made for the system that installs them.
+sed -e "s/@VERSION@/$v/" -e "s/@SYSTEM@/$(sw_vers -productVersion | cut -d. -f1).0/" packaging/macos/Info.plist > "$app/Info.plist"
 set=$work/montaje.iconset; mkdir "$set"
 for s in 16 32 128 256 512; do
   sips -z $s $s assets/montaje.png --out "$set/icon_${s}x$s.png" >/dev/null
