@@ -455,3 +455,30 @@ fn our_lost_pictures_come_back_when_opening() {
     restore_pictures_of(&mut p, &file, c.path());
     assert!(well(&p));
 }
+
+/// A texture whose file is lost cannot be painted and stops the export, so there has to be a way to leave it.
+#[test]
+fn the_paint_of_an_object_can_be_taken_off() {
+    let (mut h, _d) = with(templates::Template::Title);
+    let id = TextureId::new();
+    let (sc, node) = (h.state().scene3d.scene.unwrap(), h.state().scene3d.selected.unwrap());
+    let painted = |h: &H| match &scene(h).node(node).unwrap().kind {
+        NodeKind::Shape { material, .. } => material.painted,
+        _ => panic!("a title is a shape"),
+    };
+    h.state_mut().edit("undo.place", |p| {
+        let path = "/no/textura.pintura".into();
+        p.textures.push(TextureItem { id, name: "Texto".into(), size: 256, path });
+        if let NodeKind::Shape { material, .. } = &mut p.scene_mut(sc).unwrap().node_mut(node).unwrap().kind {
+            material.painted = Some(id);
+        }
+    });
+    h.run_steps(2);
+    assert_eq!(painted(&h), Some(id));
+    h.get_by_label_contains(s("material.unpaint")).click();
+    h.run_steps(3);
+    assert_eq!(painted(&h), None);
+    h.key_press_modifiers(Modifiers::COMMAND, Key::Z);
+    h.run_steps(3);
+    assert_eq!(painted(&h), Some(id));
+}

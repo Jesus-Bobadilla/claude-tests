@@ -463,3 +463,17 @@ fn panels_keep_their_size_in_another_session() {
     let h = window(again, size);
     assert!((edge(&h) - wide).abs() < 3.0, "{wide} → {}", edge(&h));
 }
+
+/// Errors carry the path of a file, which can be longer than the window.
+#[test]
+fn long_messages_are_read_whole() {
+    let (app, _dir, _) = app();
+    let mut h = window(app, vec2(1000.0, 700.0));
+    let text =
+        format!("No se pudo leer el archivo {}: está dañado", "/una carpeta/con otra dentro".repeat(12));
+    h.state_mut().toasts.error(text.clone());
+    h.run_steps(3);
+    let r = h.get_by_label(&text).rect();
+    assert!(r.left() >= 0.0 && r.right() <= 1000.0, "{r}");
+    assert!(r.height() > 30.0, "in several lines: {r}");
+}

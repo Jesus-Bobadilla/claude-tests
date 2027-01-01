@@ -607,6 +607,13 @@ fn material_of(
             }
             if m.painted.is_some() {
                 note(ui, s("material.painted"));
+                if wide(ui, icon::ERASER, s("material.unpaint"), s("material.unpaint.tip")).clicked() {
+                    edit_once(cx.app, cx.sc.id, "unpaint", |x| {
+                        if let Some(m) = x.node_mut(cx.id).and_then(|n| material_mut(n, i, base)) {
+                            m.painted = None;
+                        }
+                    });
+                }
             }
             let can = file.is_none_or(|f| f.has_uv);
             ui.add_enabled_ui(can, |ui| {

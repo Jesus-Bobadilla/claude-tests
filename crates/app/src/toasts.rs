@@ -82,7 +82,9 @@ impl Toasts {
                                 ui.set_max_width(520.0);
                                 ui.horizontal(|ui| {
                                     ui.label(RichText::new(ic).size(18.0).color(col));
-                                    ui.label(RichText::new(&t.text).color(theme::TEXT));
+                                    ui.add(
+                                        egui::Label::new(RichText::new(&t.text).color(theme::TEXT)).wrap(),
+                                    );
                                 });
                             })
                             .response;
