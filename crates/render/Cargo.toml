@@ -10,10 +10,14 @@ workspace = true
 [dependencies]
 ve-core.workspace = true
 ve-gpu.workspace = true
-anyhow.workspace = true
 wgpu.workspace = true
 glam.workspace = true
 bytemuck.workspace = true
 cosmic-text.workspace = true
-image.workspace = true
+# Same version cosmic-text uses. Needed directly to stroke letters.
+swash = "0.2.11"
 log.workspace = true
+
+[dev-dependencies]
+image.workspace = true
+tempfile.workspace = true
