@@ -8,7 +8,7 @@ mod stage;
 
 use anyhow::Result;
 use jobs::Jobs;
-use std::{path::PathBuf, sync::Arc, time::{Duration, Instant}};
+use std::{collections::HashMap, path::PathBuf, sync::Arc, time::{Duration, Instant}};
 use ve_core::*;
 use ve_gpu::{Gpu, GpuImage};
 use ve_media::{AudioServer, FrameServer, FrameServerOptions, RealtimeFrames};
@@ -36,6 +36,9 @@ pub enum EngineEvent {
 #[derive(PartialEq, Clone)]
 struct ShownKey { project: u64, paint: u64, frame: i64, size: (u32, u32), seq: SequenceId }
 
+/// A picture kept for one use of the interface. Holding the project keeps its address from being used again.
+struct Side { project: Arc<Project>, paint: u64, frame: i64, opts: RenderOptions, img: GpuImage, pending: bool }
+
 pub struct Engine {
     stage: Stage,
     project: Arc<Project>,
@@ -51,6 +54,7 @@ pub struct Engine {
     pending: bool,
     waiting_since: Option<Instant>,
     scene_shown: Option<(String, GpuImage)>,
+    sides: HashMap<&'static str, Side>,
     scopes: Option<(ShownKey, Instant, Arc<Scopes>)>,
     small: wgpu::RenderPipeline,
 }
@@ -65,7 +69,7 @@ impl Engine {
         Ok(Self {
             stage: Stage::new(&gpu), project: Arc::new(Project::default()), version: 0, frames: Arc::new(FrameServer::new(FrameServerOptions::default())),
             player: ve_audio::Player::new(Box::new(audio.clone())), audio, rate: 1.0, jobs: Jobs::new(), proxies: true, shown: None, pending: false, waiting_since: None,
-            scene_shown: None, scopes: None, small,
+            scene_shown: None, sides: HashMap::new(), scopes: None, small,
         })
     }
     pub fn gpu(&self) -> &Gpu { self.stage.gpu() }
@@ -85,6 +89,7 @@ impl Engine {
         self.stage.clear();
         self.shown = None;
         self.scene_shown = None;
+        self.sides.clear();
         self.version += 1;
     }
     /// Preview from light copies when they exist. Exports always read the originals.
@@ -139,6 +144,27 @@ impl Engine {
     }
     /// True while the picture shown is not the final one yet: ask for another repaint soon.
     pub fn preview_pending(&self) -> bool { self.pending }
+
+    /// Picture of another version of the project (without a correction, with only one clip...) at the current position.
+    /// Same rules as `preview`. `slot` names the use; each one keeps its last picture.
+    pub fn picture(&mut self, slot: &'static str, project: &Arc<Project>, opts: &RenderOptions) -> Option<GpuImage> {
+        let seq = project.seq();
+        let frame = self.position().to_frame(seq.settings.fps);
+        let paint = self.stage.paint_revision();
+        let same = |s: &Side| s.frame == frame && s.paint == paint && s.opts == *opts && Arc::ptr_eq(&s.project, project);
+        if let Some(s) = self.sides.get(slot) && !s.pending && same(s) { return Some(s.img.clone()); }
+        let rate = if self.is_playing() { self.rate } else { 0.0 };
+        let (mut a, mut b) = (RealtimeFrames::new(self.frames.clone(), rate), RealtimeFrames::new(self.frames.clone(), rate));
+        let img = self.stage.render(project, seq.id, Time::from_frame(frame, seq.settings.fps), opts, &mut a, &mut b);
+        let holes = self.stage.is_incomplete();
+        let pending = a.pending || b.pending || holes;
+        if holes && let Some(s) = self.sides.get_mut(slot) && s.opts.size == opts.size { s.pending = true; return Some(s.img.clone()); }
+        let img = self.stage.gpu().encode_srgb(&img);
+        self.sides.insert(slot, Side { project: project.clone(), paint, frame, opts: opts.clone(), img: img.clone(), pending });
+        Some(img)
+    }
+    /// The last picture of this slot is not the final one yet.
+    pub fn picture_pending(&self, slot: &'static str) -> bool { self.sides.get(slot).is_some_and(|s| s.pending) }
 
     /// Scopes of the picture on screen, renewed up to ten times per second.
     pub fn scopes(&mut self) -> Option<Arc<Scopes>> {

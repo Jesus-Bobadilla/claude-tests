@@ -4801,6 +4801,7 @@ dependencies = [
  "anyhow",
  "log",
  "parking_lot",
+ "tempfile",
  "ve-audio",
  "ve-core",
  "ve-engine",

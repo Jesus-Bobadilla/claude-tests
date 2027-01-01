@@ -253,6 +253,7 @@ impl State {
 pub struct FrameServer { shared: Arc<Shared>, threads: Vec<JoinHandle<()>> }
 
 impl FrameServer {
+    /// Starts the decoding threads, which sleep until something is asked for.
     pub fn new(options: FrameServerOptions) -> Self {
         let shared = Arc::new(Shared { state: Mutex::default(), work: Condvar::new(), done: Condvar::new(), options });
         let threads = (0..options.workers.max(1))
@@ -465,6 +466,7 @@ impl FrameSource for BlockingFrames {
 
 /// Pictures for the preview: gives the best one available and orders what is missing.
 pub struct RealtimeFrames {
+    /// Where they come from.
     pub server: Arc<FrameServer>,
     /// Speed of playback, see [`FrameServer::request`].
     pub rate: f64,
@@ -472,6 +474,7 @@ pub struct RealtimeFrames {
     pub pending: bool,
 }
 impl RealtimeFrames {
+    /// Nothing pending yet.
     pub fn new(server: Arc<FrameServer>, rate: f64) -> Self { Self { server, rate, pending: false } }
 }
 impl FrameSource for RealtimeFrames {

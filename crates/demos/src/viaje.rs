@@ -14,8 +14,8 @@ pub fn build(media: &Path) -> Result<Editor> {
     k.marker(0.0, "Apertura");
     k.photo(0, "fotos/campo.jpg", 0.0, 2.0, |c| {
         ken_burns(c, (1.0, vec2(0.0, 0.0)), (1.16, vec2(-60.0, 30.0)));
-        enter(c, TransitionKind::FadeBlack, 1.4);
-        c.effects.push(fx("basic", &[("contrast", 0.12), ("temperature", 0.12), ("vibrance", 0.25)]));
+        enter(c, TransitionKind::FadeBlack, 0.8);
+        c.effects.push(fx("basic", &[("exposure", -0.35), ("highlights", -0.35), ("contrast", 0.12), ("temperature", 0.12), ("vibrance", 0.25)]));
         c.effects.push(fx("glow", &[("threshold", 0.75), ("intensity", 0.45), ("radius", 70.0)]));
     })?;
     let title = TextSource { text: "UN VIAJE".into(), weight: 900, size: 210.0, letter_spacing: 14.0, shadow_color: [0.0, 0.0, 0.0, 0.55], shadow_offset: vec2(0.0, 8.0), shadow_blur: 30.0, animation: TextAnimation::LetterRise, animation_time: secs(1.2), animate_out: false, ..Default::default() };
@@ -65,14 +65,14 @@ pub fn build(media: &Path) -> Result<Editor> {
     let move_ = |c: &mut Clip| ken_burns(c, (1.06, vec2(0.0, 0.0)), (1.14, vec2(-30.0, 0.0)));
     k.photo(0, "fotos/molinos.jpg", 8.0, 10.0, |c| {
         move_(c);
-        c.effects.push(fx("basic", &[("exposure", -0.15), ("contrast", 0.25), ("saturation", 1.25), ("temperature", 0.28), ("shadows", 0.25), ("highlights", -0.45)]));
+        c.effects.push(fx("basic", &[("exposure", -0.15), ("contrast", 0.25), ("saturation", 1.25), ("temperature", 0.16), ("shadows", 0.25), ("highlights", -0.6)]));
         let mut curves = fx("curves", &[]);
         curves.set("master", ParamValue::Curve(vec![[0.0, 0.03], [0.25, 0.2], [0.75, 0.82], [1.0, 0.98]]));
-        curves.set("blue", ParamValue::Curve(vec![[0.0, 0.08], [0.5, 0.48], [1.0, 0.88]]));
+        curves.set("blue", ParamValue::Curve(vec![[0.0, 0.08], [0.5, 0.48], [1.0, 0.93]]));
         c.effects.push(curves);
         let mut w = fx("wheels", &[]);
         w.set("shadows", ParamValue::Color([-0.03, 0.01, 0.07, 0.0].into()));
-        w.set("highlights", ParamValue::Color([0.08, 0.03, -0.06, 0.0].into()));
+        w.set("highlights", ParamValue::Color([0.05, 0.02, -0.03, 0.0].into()));
         c.effects.push(w);
     })?;
     let secs_ = d.secs();
@@ -113,7 +113,7 @@ pub fn build(media: &Path) -> Result<Editor> {
         c.effects.push(fx("basic", &[("exposure", -0.6)]));
     })?;
     let mut parts = vec![];
-    for (i, (p, x, y, r)) in [("barco", -560.0, -215.0, -4.0), ("faro", 10.0, -240.0, 2.5), ("playa", 575.0, -195.0, 5.0), ("piedras", -300.0, 200.0, 3.0), ("fuji", 320.0, 225.0, -3.0)].into_iter().enumerate() {
+    for (i, (p, x, y, r)) in [("barco", -560.0, -265.0, -4.0), ("faro", 10.0, -285.0, 2.5), ("playa", 560.0, -250.0, 4.0), ("piedras", -300.0, 125.0, 3.0), ("fuji", 320.0, 140.0, -3.0)].into_iter().enumerate() {
         let start = 12.0 + 0.5 * i as f64;
         parts.push(k.photo(1 + i, &format!("fotos/{p}.jpg"), start, 16.0, |c| {
             let from = vec2(x * 2.2, if y < 0.0 { -1100.0 } else { 1100.0 });
@@ -189,12 +189,12 @@ pub fn build(media: &Path) -> Result<Editor> {
         leave(c, TransitionKind::FadeBlack, 1.6);
     })?;
     let end = TextSource { text: "Hecho con Montaje".into(), weight: 800, size: 120.0, shadow_color: [0.0, 0.0, 0.0, 0.5], shadow_blur: 24.0, animation: TextAnimation::Pop, animation_time: secs(0.7), ..Default::default() };
-    k.text(4, end, 22.1, 25.5, |c| { c.transform.position = vec2(-300.0, -170.0).into(); leave(c, TransitionKind::Dissolve, 0.8) })?;
+    k.text(4, end, 22.1, 25.5, |c| { c.transform.position = vec2(-340.0, -170.0).into(); leave(c, TransitionKind::Dissolve, 0.8) })?;
     let credits = TextSource {
         text: "Fotos (CC BY-SA): sigisagi, Gregor, Jacob, William Beckwith, Aabhas Lall, marxpresso,\nRahul Pandit, kcpru, amaral, Hajime Mizuno · Ryan Stone (CC0)\nVideo: Big Buck Bunny © Blender Foundation (CC BY 3.0) · Música: original".into(),
-        weight: 500, size: 27.0, line_height: 1.5, align: TextAlign::Left, shadow_color: [0.0, 0.0, 0.0, 0.7], shadow_blur: 8.0, animation: TextAnimation::Fade, animation_time: secs(0.8), ..Default::default()
+        weight: 500, size: 27.0, line_height: 1.5, align: TextAlign::Left, box_color: [0.05, 0.04, 0.06, 0.55], box_padding: 22.0, box_radius: 14.0, shadow_color: [0.0, 0.0, 0.0, 0.7], shadow_blur: 8.0, animation: TextAnimation::Fade, animation_time: secs(0.8), ..Default::default()
     };
-    k.text(5, credits, 22.6, 25.5, |c| { c.transform.position = vec2(-260.0, 20.0).into(); leave(c, TransitionKind::Dissolve, 0.8) })?;
+    k.text(5, credits, 22.6, 25.5, |c| { c.transform.position = vec2(-300.0, 20.0).into(); leave(c, TransitionKind::Dissolve, 0.8) })?;
 
     // One look for the whole film
     k.put(8, "Ajuste: acabado", Source::Adjustment, 0.0, 25.6, |c| { c.effects.push(fx("vignette", &[("amount", 0.32), ("size", 0.85), ("softness", 0.7)])); c.effects.push(fx("grain", &[("amount", 0.07), ("size", 1.4)])); })?;

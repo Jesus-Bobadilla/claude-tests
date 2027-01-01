@@ -41,6 +41,7 @@ pub enum VideoCodec {
     PngSequence,
 }
 impl VideoCodec {
+    /// All of them, in the order to offer them. See [`available_encoders`].
     pub const ALL: [Self; 8] = [Self::H264, Self::H264VideoToolbox, Self::H264Vaapi, Self::H265, Self::H265VideoToolbox, Self::ProRes4444, Self::Gif, Self::PngSequence];
     /// Name in FFmpeg. GIF and PNG are written without it.
     fn ffmpeg(self) -> Option<&'static CStr> {
@@ -63,16 +64,21 @@ impl VideoCodec {
 /// Kinds of sound that can be written.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum AudioCodec {
+    /// The usual one in `.mp4`, `.mov` and `.m4a`.
     Aac,
+    /// For `.mp3`.
     Mp3,
     /// Uncompressed, for `.wav` and `.mov`.
     Pcm16,
+    /// The same with 24 bits.
     Pcm24,
+    /// The same with 32 bit floats, which do not clip.
     PcmFloat,
     /// Compressed without loss, 24 bits.
     Flac,
 }
 impl AudioCodec {
+    /// All of them, in the order to offer them.
     pub const ALL: [Self; 6] = [Self::Aac, Self::Mp3, Self::Pcm16, Self::Pcm24, Self::PcmFloat, Self::Flac];
     fn ffmpeg(self) -> (&'static CStr, AVSampleFormat) {
         match self {
@@ -91,8 +97,11 @@ impl AudioCodec {
 pub struct VideoSettings {
     /// Size of the frames that will be given. Odd sizes lose their last row or column, which video does not admit.
     pub width: u32,
+    /// See `width`.
     pub height: u32,
+    /// Exact rate: frame `n` starts at `n / fps`.
     pub fps: FrameRate,
+    /// Kind of video.
     pub codec: VideoCodec,
     /// Constant quality (CRF): 0 is perfect, 18 cannot be told from the original, 23 is normal, 51 is the worst.
     /// Hardware encoders turn it into a similar bit rate.
@@ -105,26 +114,40 @@ pub struct VideoSettings {
     pub ten_bit: bool,
 }
 impl VideoSettings {
+    /// Very high quality at normal speed.
     pub fn new(width: u32, height: u32, fps: FrameRate, codec: VideoCodec) -> Self { Self { width, height, fps, codec, quality: 18, preset: "medium".into(), bitrate: None, ten_bit: false } }
 }
 /// Sound part of an export.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct AudioSettings {
+    /// Kind of sound.
     pub codec: AudioCodec,
+    /// Samples per second of what will be given.
     pub sample_rate: u32,
     /// Bits per second, for AAC and MP3.
     pub bitrate: u64,
 }
 impl AudioSettings {
+    /// 256 kbit/s where it applies.
     pub fn new(codec: AudioCodec, sample_rate: u32) -> Self { Self { codec, sample_rate, bitrate: 256_000 } }
 }
 /// What to write. Without video, a file with only sound.
 #[derive(Clone, PartialEq, Debug, Default)]
-pub struct EncoderSettings { pub video: Option<VideoSettings>, pub audio: Option<AudioSettings> }
+pub struct EncoderSettings {
+    /// Picture, if any.
+    pub video: Option<VideoSettings>,
+    /// Sound, if any.
+    pub audio: Option<AudioSettings>,
+}
 
 /// Packed frame with sRGB values and straight alpha, without spaces between rows.
 #[derive(Clone, Copy, Debug)]
-pub enum FramePixels<'a> { Rgba8(&'a [u8]), Rgba16(&'a [u16]) }
+pub enum FramePixels<'a> {
+    /// 8 bits per channel.
+    Rgba8(&'a [u8]),
+    /// 16 bits per channel.
+    Rgba16(&'a [u16]),
+}
 
 /// What this computer can write. Hardware encoders are tried for real, once.
 pub fn available_encoders() -> &'static (Vec<VideoCodec>, Vec<AudioCodec>) {
@@ -562,7 +585,7 @@ mod tests {
     /// Compared with the formula in floating point, for every depth.
     #[test]
     fn rgb_to_video_levels_is_exact() {
-        let colours: Vec<[u8; 4]> = (0..4096u32).map(|i| [(i * 37) as u8, (i * 101 >> 2) as u8, (i * 59 >> 4) as u8, 255]).chain([[255; 4], [0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]]).collect();
+        let colours: Vec<[u8; 4]> = (0..4096u32).map(|i| [(i * 37) as u8, ((i * 101) >> 2) as u8, ((i * 59) >> 4) as u8, 255]).chain([[255; 4], [0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]]).collect();
         for c in colours {
             let [r, g, b] = [c[0], c[1], c[2]].map(|v| v as f64 / 255.0);
             let y = 0.2126 * r + 0.7152 * g + 0.0722 * b;

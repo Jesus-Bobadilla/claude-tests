@@ -25,6 +25,8 @@ impl ModelCache {
     }
     /// Reads a model if it is not there yet, and describes it.
     pub fn load(&self, path: &Path) -> Result<Arc<ModelInfo>> { Ok(self.get(path)?.info.clone()) }
+    /// Pixels of `TextureRef::Embedded(index)` of a model, at their own size.
+    pub fn texture(&self, path: &Path, index: usize) -> Result<image::RgbaImage> { import::decode(&self.get(path)?.images, index, u32::MAX) }
 }
 
 pub struct Item<'a> {

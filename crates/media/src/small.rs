@@ -15,7 +15,14 @@ use ve_core::{MediaKind, Time, VideoFrame};
 
 /// Small picture: sRGB, straight alpha, already upright.
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct Thumb { pub width: u32, pub height: u32, pub rgba: Vec<u8> }
+pub struct Thumb {
+    /// Width in pixels.
+    pub width: u32,
+    /// Height in pixels.
+    pub height: u32,
+    /// Four bytes per pixel, row by row without spaces.
+    pub rgba: Vec<u8>,
+}
 
 /// Peaks per second of the waveforms.
 const PEAK_RATE: u32 = 200;
@@ -118,7 +125,7 @@ fn peaks(path: &Path) -> Result<Vec<u8>> {
     let (mut out, mut n, mut cur) = (vec![], 0u64, [f32::MAX, f32::MIN]);
     let mut flush = |m: [f32; 2]| m.iter().for_each(|v| out.extend(((v.clamp(-1.0, 1.0) * 32767.0).round() as i16).to_le_bytes()));
     r.each(&mut |samples| {
-        for s in samples.chunks_exact(2) {
+        for s in samples.as_chunks::<2>().0 {
             // Peak `i` covers the samples from `i * rate / 200` on, without drifting in rates that do not divide exactly.
             cur = [cur[0].min(s[0]).min(s[1]), cur[1].max(s[0]).max(s[1])];
             n += 1;
@@ -131,7 +138,7 @@ fn peaks(path: &Path) -> Result<Vec<u8>> {
 }
 fn unpack(b: &[u8]) -> Waveform {
     let v = |a: u8, b: u8| i16::from_le_bytes([a, b]) as f32 / 32767.0;
-    Waveform { rate: PEAK_RATE, peaks: b.chunks_exact(4).map(|c| (v(c[0], c[1]), v(c[2], c[3]))).collect() }
+    Waveform { rate: PEAK_RATE, peaks: b.as_chunks::<4>().0.iter().map(|c| (v(c[0], c[1]), v(c[2], c[3]))).collect() }
 }
 
 /// Writes aside and renames, so nobody reads half a file. Not being able to remember something is not an error.

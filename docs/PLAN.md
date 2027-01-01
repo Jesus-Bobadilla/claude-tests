@@ -1,7 +1,14 @@
 # Plan: editor de video en Rust
 
-Estado: **plan cerrado, sin código todavía**. Las decisiones están en la [sección 11](#11-decisiones-tomadas) y las tareas
-de cada fase en la [sección 12](#12-tareas-por-fase).
+Estado: **ejecutado**. Este es el plan con el que se construyó el programa y se conserva por sus razones. Lo que hay de verdad está en
+[ARQUITECTURA.md](ARQUITECTURA.md). Cambió durante la construcción:
+
+| Plan | Lo que se hizo | Motivo |
+|---|---|---|
+| Deshacer con órdenes inversas | Copias inmutables del proyecto (`Arc<Project>`) | Más simple y exacto por construcción |
+| Paneles acoplables con `egui_dock` | Áreas fijas con paneles que cambian de tamaño | Más fácil de entender para quien empieza |
+| `rubato` para remuestrear | El remuestreador de FFmpeg (archivos) y uno propio (velocidad variable) | Una dependencia menos |
+| 8 crates | 11: se añadieron `gpu`, `engine` y `demos` | Separar lo común, lo que une y los ejemplos |
 
 ## 1. Qué vamos a construir
 

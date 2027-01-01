@@ -46,7 +46,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
     k.photo(0, "fotos/lago.jpg", 0.0, 4.0, |c| { ken_burns(c, (1.02, vec2(0.0, 0.0)), (1.14, vec2(0.0, 20.0))); enter(c, TransitionKind::FadeBlack, 0.9); c.effects.push(fx("basic", &[("exposure", -0.35), ("contrast", 0.1)])); })?;
     {
         let d = 4.0 * bar;
-        let mut s = scene("Título 3D", d, k3(Interp::EaseOut, &[(0.0, [-4.5, 0.5, 5.0]), (d * 0.7, [0.5, 0.35, 7.2]), (d, [0.9, 0.3, 7.0])]), vec3(0.0, 0.35, 0.0).into(), 38.0);
+        let mut s = scene("Título 3D", d, k3(Interp::EaseOut, &[(0.0, [-3.6, 0.5, 6.0]), (d * 0.7, [0.5, 0.35, 7.3]), (d, [0.9, 0.3, 7.0])]), vec3(0.0, 0.35, 0.0).into(), 38.0);
         sun(&mut s, [-38.0, 30.0, 0.0], 1.6, [1.0, 0.95, 0.86]);
         let mut t = shape("MONTAJE", Shape::Text { text: "MONTAJE".into(), depth: 0.35 }, mat([1.0, 0.74, 0.32], 1.0, 0.22));
         t.position = vec3(0.0, 0.75, 0.0).into();
@@ -88,14 +88,14 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
         let d = 4.0 * bar;
         let mut s = scene("Sala de cine", d, k3(Interp::Smooth, &[(0.0, [-3.2, 1.5, 4.2]), (d, [2.2, 1.0, 3.6])]), k3(Interp::Smooth, &[(0.0, [0.0, 0.75, 0.0]), (d, [0.1, 0.7, 0.0])]), 42.0);
         s.environment.background = Some([0.035, 0.035, 0.06]);
-        s.environment.intensity = 0.25.into();
+        s.environment.intensity = 0.6.into();
         sun(&mut s, [-60.0, 20.0, 0.0], 0.12, [0.7, 0.8, 1.0]);
         let screen = Material { base_color: [1.0; 4].into(), base_texture: Some(TextureRef::Video { media: rabbit, offset: Time::ZERO }), unlit: true, ..Default::default() };
         s.add(shape("Pantalla", Shape::Screen, screen).at(vec3(0.0, 0.95, 0.045)).scaled(Vec3::splat(1.5)));
         s.add(shape("Marco", Shape::Cube, mat([0.06, 0.06, 0.07], 0.6, 0.35)).at(vec3(0.0, 0.95, 0.0)).scaled(vec3(2.8, 1.62, 0.08)));
         s.add(shape("Mueble", Shape::Cube, mat([0.42, 0.2, 0.1], 0.0, 0.45)).at(vec3(0.0, -0.05, 0.1)).scaled(vec3(3.6, 0.36, 0.9)));
         s.add(shape("Suelo", Shape::Plane, mat([0.16, 0.16, 0.2], 0.0, 0.28)).at(vec3(0.0, -0.23, 0.0)).scaled(Vec3::splat(18.0)));
-        s.add(shape("Pared", Shape::Cube, mat([0.3, 0.28, 0.4], 0.0, 0.8)).at(vec3(0.0, 2.2, -0.9)).scaled(vec3(18.0, 5.0, 0.1)));
+        s.add(shape("Pared", Shape::Cube, mat([0.62, 0.6, 0.72], 0.0, 0.8)).at(vec3(0.0, 2.2, -0.9)).scaled(vec3(18.0, 5.0, 0.1)));
         let mut r = Node::new("Radio", NodeKind::Model(ModelNode { media: radio, animation: None, materials: Default::default() })).at(vec3(1.32, 0.34, 0.35)).scaled(Vec3::splat(20.0));
         let beat = bar / 4.0;
         r.scale = keys(Interp::EaseOut, &(0..16).flat_map(|i| [(i as f64 * beat, Vec3::splat(21.5)), (i as f64 * beat + beat * 0.6, Vec3::splat(19.5))]).collect::<Vec<_>>());
@@ -103,7 +103,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
         s.add(r);
         for (i, (x, c)) in [(-2.3, [[1.0, 0.15, 0.45], [0.2, 0.4, 1.0]]), (2.3, [[0.1, 0.75, 1.0], [1.0, 0.45, 0.1]])].into_iter().enumerate() {
             let col = keys(Interp::Hold, &(0..8).map(|b| (b as f64 * beat * 2.0, c[(b + i) % 2])).collect::<Vec<_>>());
-            s.add(light(&format!("Foco {}", i + 1), Light { kind: LightKind::Spot, color: col, intensity: 14.0.into(), angle: 58.0, softness: 0.8, shadows: true }).at(vec3(x, 3.2, 2.4)).rotated(vec3(-52.0, -x * 17.0, 0.0)));
+            s.add(light(&format!("Foco {}", i + 1), Light { kind: LightKind::Spot, color: col, intensity: 34.0.into(), angle: 64.0, softness: 0.8, shadows: true }).at(vec3(x, 3.2, 2.4)).rotated(vec3(-52.0, -x * 17.0, 0.0)));
         }
         add(&mut k, s, 1, 8.0, 12.0, &|c| { enter(c, TransitionKind::Dissolve, 0.35); c.effects.push(fx("glow", &[("threshold", 0.7), ("intensity", 0.6), ("radius", 45.0)])); })?;
     }
@@ -120,10 +120,10 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
         sun(&mut s, [-45.0, -35.0, 0.0], 1.3, [1.0, 0.97, 0.92]);
         let painted_mat = || Material { painted: Some(tex.id), base_color: [1.0; 4].into(), roughness: 0.55.into(), ..Default::default() };
         let spin = |from: f32| k3(Interp::Linear, &[(0.0, [18.0, from, 0.0]), (d, [18.0, from + 250.0, 0.0])]);
-        let mut cube = shape("Cubo", Shape::Cube, painted_mat()).at(vec3(-0.15, 0.25, 0.0)).scaled(Vec3::splat(1.25));
+        let mut cube = shape("Cubo", Shape::Cube, painted_mat()).at(vec3(0.08, 0.25, 0.0)).scaled(Vec3::splat(1.1));
         cube.rotation = spin(-20.0);
         s.add(cube);
-        let mut ball = shape("Esfera", Shape::Sphere, painted_mat()).at(vec3(1.75, 0.2, 0.0)).scaled(Vec3::splat(1.4));
+        let mut ball = shape("Esfera", Shape::Sphere, painted_mat()).at(vec3(1.8, 0.2, 0.0)).scaled(Vec3::splat(1.35));
         ball.rotation = spin(60.0);
         s.add(ball);
         s.add(catcher(14.0, 0.5).at(vec3(0.0, -0.75, 0.0)));
@@ -167,7 +167,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
     k.photo(0, "fotos/cafe.jpg", 20.0, 22.0, |c| { ken_burns(c, (1.5, vec2(-380.0, 0.0)), (1.6, vec2(-430.0, 0.0))); enter(c, TransitionKind::Zoom, 0.35); c.effects.push(fx("blur", &[("radius", 26.0)])); })?;
     {
         let d = 2.0 * bar;
-        let mut s = scene("Botella", d, k3(Interp::EaseOut, &[(0.0, [-1.2, 1.5, 3.4]), (d, [0.5, 1.35, 3.0])]), vec3(0.0, 1.05, 0.0).into(), 40.0);
+        let mut s = scene("Botella", d, k3(Interp::EaseOut, &[(0.0, [-1.3, 1.5, 4.3]), (d, [0.5, 1.35, 3.9])]), vec3(0.0, 0.85, 0.0).into(), 40.0);
         sun(&mut s, [-50.0, -50.0, 0.0], 1.4, [1.0, 0.93, 0.82]);
         let mut b = Node::new("Botella", NodeKind::Model(ModelNode { media: bottle, animation: None, materials: Default::default() })).at(vec3(0.0, 1.04, 0.0)).scaled(Vec3::splat(8.0));
         b.rotation = k3(Interp::EaseOut, &[(0.0, [0.0, -200.0, 0.0]), (d, [0.0, 15.0, 0.0])]);
@@ -193,7 +193,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
     k.photo(0, "fotos/fuji.jpg", 24.0, 30.0, |c| { ken_burns(c, (1.0, vec2(0.0, 0.0)), (1.15, vec2(0.0, 30.0))); enter(c, TransitionKind::Circle, 0.5); leave(c, TransitionKind::FadeBlack, 1.3); c.effects.push(fx("basic", &[("exposure", -0.3)])); })?;
     {
         let d = 6.0 * bar;
-        let mut s = scene("Final", d, k3(Interp::Smooth, &[(0.0, [0.0, 2.4, 9.0]), (d * 0.5, [0.0, 0.9, 7.6]), (d, [0.0, 0.7, 7.2])]), vec3(0.0, 0.1, 0.0).into(), 40.0);
+        let mut s = scene("Final", d, k3(Interp::Smooth, &[(0.0, [0.0, 2.4, 9.0]), (d * 0.5, [0.0, 1.3, 9.6]), (d, [0.0, 1.1, 9.9])]), vec3(0.0, 0.1, 0.0).into(), 40.0);
         sun(&mut s, [-35.0, 35.0, 0.0], 1.6, [1.0, 0.85, 0.7]);
         let mut t = shape("Todo en capas", Shape::Text { text: "TODO EN CAPAS".into(), depth: 0.3 }, mat([1.0, 0.95, 0.9], 0.2, 0.25));
         t.scale = keys(Interp::EaseOut, &[(0.0, Vec3::splat(0.01)), (0.7, Vec3::splat(0.78)), (d, Vec3::splat(0.84))]);
@@ -204,7 +204,7 @@ pub fn build(media: &Path, painted: &Painted) -> Result<Editor> {
         let colors = [[1.0, 0.35, 0.3], [1.0, 0.75, 0.25], [0.3, 0.85, 0.55], [0.3, 0.6, 1.0], [0.65, 0.45, 1.0], [0.95, 0.95, 1.0], [1.0, 0.5, 0.8], [0.3, 0.9, 0.9]];
         for (i, (f, c)) in forms.into_iter().zip(colors).enumerate() {
             let a = i as f32 / 8.0 * std::f32::consts::TAU;
-            let mut n = shape(&format!("Forma {}", i + 1), f, mat(c, if i % 2 == 0 { 1.0 } else { 0.0 }, 0.12 + 0.1 * (i % 4) as f32)).at(vec3(a.cos() * 4.1, 0.0, a.sin() * 4.1)).scaled(Vec3::splat(0.8));
+            let mut n = shape(&format!("Forma {}", i + 1), f, mat(c, if i % 2 == 0 { 1.0 } else { 0.0 }, 0.12 + 0.1 * (i % 4) as f32)).at(vec3(a.cos() * 4.3, 0.0, a.sin() * 3.6)).scaled(Vec3::splat(0.62));
             n.rotation = k3(Interp::Linear, &[(0.0, [0.0, 0.0, 0.0]), (d, [360.0, 540.0, 0.0])]);
             n.parent = Some(ring);
             s.add(n);

@@ -209,3 +209,19 @@ fn waveforms_have_200_peaks_per_second_and_are_remembered() {
     assert_eq!(c.waveform(&p).unwrap().peaks, [(1.0, 1.0)]);
     assert!(c.waveform(&d.path("none.wav")).is_err());
 }
+
+/// Not a check, a measure: `cargo test -p ve-media --test audio speed -- --ignored --nocapture`.
+#[test]
+#[ignore = "measure"]
+fn speed() {
+    let Some(d) = Files::new() else { return };
+    let p = d.make("long.m4a", "-f lavfi -i anoisesrc=d=900:r=44100 -ac 2 -c:a aac -b:a 192k");
+    let t = std::time::Instant::now();
+    MediaCache::at(d.path("cache")).waveform(&p).unwrap();
+    eprintln!("waveform of 15 minutes of AAC: {:?}", t.elapsed());
+    let mut r = AudioReader::open(&p).unwrap();
+    let t = std::time::Instant::now();
+    let mut out = [0.0; 2048];
+    for i in 0..48_000 * 60 / 1024 { r.read(i * 1024, 48_000, &mut out).unwrap(); }
+    eprintln!("a minute of sound at another rate: {:?}", t.elapsed());
+}

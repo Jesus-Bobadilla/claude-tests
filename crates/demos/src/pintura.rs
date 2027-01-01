@@ -31,7 +31,7 @@ pub fn paint(dir: &Path) -> Result<Painted> {
         stages.push(TextureItem { id: TextureId::new(), name: name.into(), size: SIZE, path });
         Ok(())
     };
-    d.set_height_scale(1.0)?;
+    d.set_height_scale(0.045)?;
 
     // 1. Wooden base: a fill and two patterns.
     d.add_fill_layer(PaintMaterial { color: Some([0.50, 0.29, 0.16, 1.0]), roughness: Some(0.72), metallic: Some(0.0), height: Some(0.5), emission: None });

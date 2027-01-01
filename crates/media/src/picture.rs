@@ -86,7 +86,7 @@ impl Converter {
             for y in 0..height as usize { data.extend_from_slice(out.row(0, y, stride)); }
             if i.flags & av::PIX_ALPHA == 0 {
                 // Some formats carry an unused fourth byte.
-                if i.depth > 8 { data.chunks_exact_mut(8).for_each(|p| p[6..].fill(255)) } else { data.chunks_exact_mut(4).for_each(|p| p[3] = 255) }
+                if i.depth > 8 { data.as_chunks_mut::<8>().0.iter_mut().for_each(|p| p[6..].fill(255)) } else { data.as_chunks_mut::<4>().0.iter_mut().for_each(|p| p[3] = 255) }
             }
             let p = Plane { data, stride, width, height };
             if i.depth > 8 { Pixels::Rgba16(p) } else { Pixels::Rgba8(p) }
@@ -136,7 +136,7 @@ pub fn layout(f: &VideoFrame) -> Result<(Vec<(&[u8], usize)>, Layout)> {
 /// Turns a packed picture clockwise. `px` is the size of a pixel in bytes.
 pub fn turn(data: Vec<u8>, w: usize, h: usize, px: usize, turns: u8) -> (Vec<u8>, usize, usize) {
     let (nw, nh) = if turns % 2 == 1 { (h, w) } else { (w, h) };
-    if turns % 4 == 0 { return (data, w, h); }
+    if turns.is_multiple_of(4) { return (data, w, h); }
     let mut out = Vec::with_capacity(data.len());
     for y in 0..nh {
         for x in 0..nw {
@@ -157,10 +157,10 @@ fn preview_curve(t: Transfer) -> Option<[u8; 256]> {
         // Relative to a white of 203 cd/m².
         Transfer::Pq => |v| {
             let p = v.powf(1.0 / 78.84375);
-            ((p - 0.8359375).max(0.0) / (18.8515625 - 18.6875 * p)).powf(1.0 / 0.1593017578125) * 10000.0 / 203.0
+            ((p - 0.8359375).max(0.0) / (18.851_563 - 18.6875 * p)).powf(1.0 / 0.159_301_76) * 10000.0 / 203.0
         },
         Transfer::Hlg => |v| {
-            let e = if v <= 0.5 { v * v / 3.0 } else { (((v - 0.55991073) / 0.17883277).exp() + 0.28466892) / 12.0 };
+            let e = if v <= 0.5 { v * v / 3.0 } else { (((v - 0.559_910_7) / 0.17883277).exp() + 0.28466892) / 12.0 };
             e.powf(1.2) * 1000.0 / 203.0
         },
     };
@@ -184,7 +184,7 @@ pub fn small(f: &VideoFrame, height: u32, scaler: &mut Scaler) -> Result<(u32, u
     let mut out = vec![0; stride * h as usize];
     scaler.planes(&planes, from, &mut out, stride, Layout { format: Format::RGBA, width: w, height: h, matrix: 1, full_range: true })?;
     if let Some(c) = preview_curve(f.transfer) {
-        out.chunks_exact_mut(4).for_each(|p| p[..3].iter_mut().for_each(|v| *v = c[*v as usize]));
+        out.as_chunks_mut::<4>().0.iter_mut().for_each(|p| p[..3].iter_mut().for_each(|v| *v = c[*v as usize]));
     }
     let (out, w, h) = turn(out, w as usize, h as usize, 4, f.quarter_turns);
     Ok((w as u32, h as u32, out))

@@ -284,7 +284,7 @@ impl AudioReader {
         let (a, b) = (kernel.place(start).0 - kernel.half + 1, kernel.place(start + n - 1).0 + kernel.half);
         let mut source = vec![0.0; (b - a + 1) as usize * 2];
         self.copy(a, &mut source)?;
-        for (i, o) in out.chunks_exact_mut(2).enumerate() {
+        for (i, o) in out.as_chunks_mut::<2>().0.iter_mut().enumerate() {
             let (base, phase) = kernel.place(start + i as i64);
             let at = (base - kernel.half + 1 - a) as usize * 2;
             let taps = kernel.half as usize * 2;
@@ -369,7 +369,7 @@ fn stereo(f: &Frame) -> Vec<f32> {
 fn w_len(f: &Frame) -> usize { f.ch_layout.nb_channels.max(1) as usize }
 fn add<const N: usize>(out: &mut [f32], w: [f32; 2], data: &[u8], skip: usize, step: usize, get: impl Fn([u8; N]) -> f32) {
     let samples = data.as_chunks::<N>().0;
-    for (o, s) in out.chunks_exact_mut(2).zip(samples.iter().skip(skip).step_by(step)) {
+    for (o, s) in out.as_chunks_mut::<2>().0.iter_mut().zip(samples.iter().skip(skip).step_by(step)) {
         let v = get(*s);
         // Broken files may hold NaN, which would spread through the whole mix.
         let v = if v.is_finite() { v } else { 0.0 };
@@ -435,6 +435,7 @@ pub struct AudioServer { shared: Arc<Shared>, readers: HashMap<PathBuf, (AudioRe
 impl Clone for AudioServer { fn clone(&self) -> Self { Self { shared: self.shared.clone(), ..Self::default() } } }
 
 impl AudioServer {
+    /// A server with no files yet.
     pub fn new() -> Self { Self::default() }
     /// Files that can be asked for. Never waits for a reading in progress.
     pub fn set_media(&self, items: &[MediaItem]) {
