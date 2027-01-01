@@ -2,28 +2,46 @@
 
 El plan fijó tres metas. Esta página dice qué se ha medido, en qué máquina y qué no se ha podido comprobar.
 
-| Meta ([PLAN.md](PLAN.md)) | Resultado en el Mac medido | ¿Cumplida? |
+| Meta ([PLAN.md](PLAN.md)) | Resultado en un MacBook Pro M3 Max | ¿Cumplida? |
 |---|---|---|
-| 1080p a 30 cuadros/s con 3 capas, color y 3D, sin perder cuadros | Con copias ligeras, del 99 al 99,7 % de los cuadros a tiempo. Leyendo los originales, del 83 al 98 % | Casi: con copias ligeras se pierden de 1 a 3 cuadros de 300 |
-| Saltar a otro punto en menos de 150 ms | Con copias ligeras, de 50 a 60 ms. Con los originales, de 149 a 191 ms | Con copias ligeras, sí |
-| 4K mediante copias ligeras; exportar siempre desde los originales | Con copias ligeras, el 100 % a tiempo y saltos de 41 a 72 ms | Sí |
+| 1080p a 30 cuadros/s con 3 capas, color y 3D, sin perder cuadros | El 100 % a tiempo, con o sin copias ligeras. Dibujar un cuadro cuesta de 2,2 a 2,6 ms de los 33 que hay | Sí |
+| Saltar a otro punto en menos de 150 ms | Con copias ligeras, de 7 a 8 ms. Con los originales 1080p, de 46 a 49 ms | Sí |
+| 4K mediante copias ligeras; exportar siempre desde los originales | El 100 % a tiempo y saltos de 7 a 8 ms | Sí |
 
-Los saltos son el valor normal (la mediana de 25). El peor de cada serie tarda más: unos 300–400 ms con copias ligeras, y hasta 600 ms con
-originales 1080p o 2 s con originales 4K.
+Lo único que pasa de 150 ms es saltar por un original 4K sin copia ligera: unos 224 ms con el procesador. Para eso están las copias.
+
+Los saltos son el valor normal (la mediana de 25). El peor de cada serie tarda más: en el M3 Max, de 30 a 36 ms con copias ligeras, 114 ms con
+originales 1080p y 539 ms con originales 4K.
 
 ## Con qué se midió
 
-- **Máquina:** el Mac que presta GitHub, un Apple M1 *virtual* con 3 núcleos y 7 GB. Tiene menos de la mitad de los núcleos de un M1 normal y
-  comparte la máquina con otros, así que el resultado cambia bastante de una vez a otra. Por eso se mide tres veces seguidas.
+- **MacBook Pro (Mac15,10):** Apple M3 Max con 14 núcleos y 36 GB, macOS 27.2.1, enchufado y sin programas pesados abiertos. Enero de 2027.
+- **El Mac que presta GitHub:** un Apple M1 *virtual* con 3 núcleos y 7 GB. Tiene menos de la mitad de los núcleos de un M1 normal y comparte
+  la máquina con otros, así que el resultado cambia bastante de una vez a otra. Sirve de caso difícil.
 - **Proyecto:** `demos/proyectos/velocidad.montaje`. Un video 1080p con corrección de color y curvas, dos videos más encima, un zorro 3D
   animado con su sombra, un texto y sonido. Es más de lo que pedía la meta.
 - **Qué cuenta como «a tiempo»:** que en el momento exacto de un cuadro se dibuje ese cuadro, con todos sus videos al día. Si falta uno, la
-  imagen sigue moviéndose con el más cercano y el sonido sigue a su ritmo, pero aquí cuenta como perdido. (En
-  una de las tandas el Mac avisó además de un corte de sonido.)
+  imagen sigue moviéndose con el más cercano y el sonido sigue a su ritmo, pero aquí cuenta como perdido.
 
-## Mediciones
+Siempre son tres repeticiones seguidas de `montaje medir`, con la vista previa a 1920×1080. A la derecha, lo mismo con el video de fondo en 4K.
 
-Tres repeticiones seguidas de `montaje medir`, con la vista previa a 1920×1080. A la derecha, lo mismo con el video de fondo en 4K.
+## MacBook Pro M3 Max
+
+| | 1080p | | | 4K | | |
+|---|---:|---:|---:|---:|---:|---:|
+| Dibujar un cuadro (hay 33 ms) | 2,6 ms | 2,2 | 2,2 | 2,2 | 2,3 | 2,4 |
+| A tiempo, con copias ligeras | 100 % | 100 | 100 | 100 | 100 | 100 |
+| A tiempo, leyendo con el procesador | 100 % | 100 | 100 | 100 | 100 | 100 |
+| A tiempo, leyendo con el chip | 100 % | 100 | 100 | 100 | 100 | 100 |
+| Saltar, con copias ligeras | 8 ms | 7 | 8 | 8 | 7 | 7 |
+| Saltar, leyendo con el procesador | 46 ms | 48 | 49 | 224 | 222 | 224 |
+| Saltar, leyendo con el chip | 120 ms | 121 | 117 | 565 | 568 | 545 |
+| Exportar con el procesador (cuadros/s) | 116 | 116 | 117 | 106 | 106 | 106 |
+| Exportar con el chip (cuadros/s) | 255 | 259 | 251 | 196 | 198 | 198 |
+
+Las demos, a 1080p con el procesador: `viaje` tarda 31 s, `tres_d` 14 s y `tutorial` 16 s. Duran entre 1 y 2 minutos.
+
+## M1 virtual de GitHub
 
 | | 1080p | | | 4K | | |
 |---|---:|---:|---:|---:|---:|---:|
@@ -37,6 +55,9 @@ Tres repeticiones seguidas de `montaje medir`, con la vista previa a 1920×1080.
 | Exportar con el procesador (cuadros/s) | 13,3 | 13,0 | 11,7 | 10,9 | 12,9 | 13,9 |
 | Exportar con el chip (cuadros/s) | 17,0 | 28,7 | 22,8 | 26,2 | 25,5 | 23,6 |
 
+En esta máquina se cumplían las metas con copias ligeras, salvo de 1 a 3 cuadros perdidos de cada 300 en 1080p, y una tanda avisó de un corte
+de sonido. Los peores saltos llegaban a 400 ms con copias ligeras, 600 ms con originales 1080p y 2 s con originales 4K.
+
 Los cuadros que no llegan a tiempo leyendo con el procesador se ven como mucho 0,03 s tarde. Leyendo con el chip el retraso llegó a 0,1 s en
 1080p y a 0,8 s en 4K.
 
@@ -45,15 +66,15 @@ vez, leyendo con el chip, solo el 7,7 %. Con copias ligeras, nunca menos del 94,
 
 ## El chip gráfico
 
-**Exportar.** En Mac (VideoToolbox) fue entre 1,2 y 2,7 veces más rápido. Una prueba automática escribe H.264 y H.265 con el chip, los vuelve
-a leer y comprueba que cada cuadro está en su sitio y con su color. Viene apagado porque, al mismo tamaño de archivo, el procesador da
-mejor imagen.
+**Exportar.** En Mac (VideoToolbox) fue unas 2 veces más rápido en el M3 Max, y entre 1,2 y 2,7 en el M1 virtual. Una
+prueba automática escribe H.264 y H.265 con el chip, los vuelve a leer y comprueba que cada cuadro está en su sitio y con su color. Viene
+apagado porque, al mismo tamaño de archivo, el procesador da mejor imagen.
 
 **Leer.** Es una preferencia, *Leer los videos con el chip gráfico*, y viene apagada por tres motivos medidos:
 
 - saltar de un punto a otro es más lento;
-- en la máquina medida reproduce de forma menos regular, y con 4K claramente peor que el procesador;
-- el Mac medido filtra un poco el color al entregarlo: la luz es idéntica, y el color difiere 0,5 de 255 de media y hasta 27 en bordes muy
+- en el M1 virtual reproduce de forma menos regular, y con 4K claramente peor que el procesador. En el M3 Max va igual de bien;
+- el Mac filtra un poco el color al entregarlo: la luz es idéntica, y el color difiere 0,5 de 255 de media y hasta 27 en bordes muy
   marcados. Le pasa igual a la orden `ffmpeg`, sin este programa.
 
 Nada de esto toca el archivo final: al exportar, los videos originales siempre se leen con el procesador.
@@ -82,7 +103,7 @@ prueba la lectura con el chip.
 
 ## Lo que falta por comprobar
 
-- Ningún equipo físico: ni un portátil Mac, ni uno con Linux y gráfica Intel, AMD o NVIDIA. Un M1 de verdad debería dar mejores números que
-  el virtual, pero es una suposición.
+- Un Mac más modesto que el M3 Max. Un M1 o M2 normal debería quedar entre las dos tablas, pero es una suposición.
+- Un equipo físico con Linux y gráfica Intel, AMD o NVIDIA.
 - Videos 4K grabados con una cámara: el de la prueba es una ampliación de `viaje.mp4`.
 - El chip en Linux (VAAPI).

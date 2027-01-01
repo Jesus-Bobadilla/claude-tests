@@ -47,6 +47,9 @@ Las pistas de arriba tapan a las de abajo. Las azules son de imagen y las verdes
 | Acercar o alejar | <kbd>Ctrl</kbd> y la rueda. <kbd>Mayús</kbd>+<kbd>Z</kbd> lo muestra todo |
 | Poner un marcador | <kbd>M</kbd> |
 
+Si al cerrar un hueco se descolocaría lo que suena o se ve debajo (por ejemplo, la música), el hueco se queda y un aviso lo explica. Arrastra los
+clips para juntarlos.
+
 El **imán** hace que los clips se peguen a los bordes, a los marcadores y a la línea roja. Se quita con <kbd>N</kbd>.
 
 Con el botón derecho sobre un clip están además la velocidad, **Invertir**, **Congelar fotograma**, **Separar audio y video** y
@@ -145,7 +148,7 @@ Si el modelo trae sus propios movimientos (andar, correr…), se eligen en **Mov
 ### Materiales y pantallas
 
 Cada parte tiene color, metal, rugosidad y brillo, y hay materiales listos: oro, vidrio, madera, neón… En **Imagen** puedes poner una foto o un
-**video** de tu proyecto sobre el objeto. **Pintar textura** lo abre en la pestaña Texturas.
+**video** de tu proyecto sobre el objeto. **Pintar textura** lo abre en la pestaña Texturas, y **Quitar la pintura** deja solo el material.
 
 ## Texturas
 
@@ -197,6 +200,8 @@ movimiento es suave, constante o termina lento. Funciona igual para la posición
 
 - El proyecto es un archivo `.montaje`. Guarda *cómo* está montado, no los videos: no borres los originales.
 - Las texturas pintadas van en una carpeta junto al proyecto, llamada `<nombre>_archivos`. Muévela con él.
+- Al cerrar con cambios sin guardar, pregunta antes. En Mac, también con <kbd>⌘</kbd>+<kbd>Q</kbd>.
+- En Mac, un doble clic en el archivo `.montaje` lo abre.
 - Cada minuto se guarda una copia de seguridad. Si el programa se cierra de golpe, al abrirlo te ofrecerá recuperarla.
 - Si mueves los originales, aparecerá **Faltan archivos**: pulsa **Buscarlos** y elige la carpeta donde están ahora.
 

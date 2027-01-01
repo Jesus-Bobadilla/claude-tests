@@ -291,7 +291,8 @@ Una prueba desechable, fuera del repositorio, confirmó en Linux que:
   CoreAudio. Las que incluyen C o C++ (FFmpeg, `ufbx`, `signalsmith-stretch`) necesitan un Mac para comprobarse.
 - Las licencias declaradas por todas las dependencias de la prueba son compatibles con GPL-3.0.
 
-No se ha probado aún: ejecutar nada en un Mac, la reproducción de audio, ni la interfaz en pantalla.
+Entonces no se había probado a ejecutar nada en un Mac. Lo que se comprobó después está en [PROBAR_EN_MAC.md](PROBAR_EN_MAC.md) y
+[RENDIMIENTO.md](RENDIMIENTO.md).
 
 ## 11. Decisiones tomadas
 
