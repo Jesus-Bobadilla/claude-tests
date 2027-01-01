@@ -50,7 +50,7 @@ Los proyectos están en [`demos/`](demos/README.md): ábrelos en el editor y mir
 
 - [Manual de uso](docs/MANUAL.md)
 - [Atajos de teclado](docs/ATAJOS.md) · [Efectos, transiciones y mezclas](docs/EFECTOS.md)
-- [Compilar e instalar](docs/COMPILAR.md)
+- [Compilar e instalar](docs/COMPILAR.md) · [Rendimiento medido](docs/RENDIMIENTO.md)
 - Para programar: [Arquitectura](docs/ARQUITECTURA.md) · [Formato de los proyectos](docs/FORMATO.md) · [Plan original](docs/PLAN.md)
 
 ## Desde la terminal
@@ -58,6 +58,7 @@ Los proyectos están en [`demos/`](demos/README.md): ábrelos en el editor y mir
 ```bash
 montaje exportar boda.montaje boda.mp4 --altura 1080 --calidad alta --volumen -14
 montaje cuadro boda.montaje 12.5 portada.png
+montaje medir boda.montaje            # cómo de rápido va este equipo
 ```
 
 ## Licencia

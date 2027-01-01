@@ -22,8 +22,9 @@ pub struct Playback {
     /// Frames seen in their moment, and how many there were.
     pub seen: usize,
     pub all: usize,
-    /// Most frames lost together.
+    /// Most frames lost together, and the second where it happened.
     pub gap: usize,
+    pub gap_at: f64,
 }
 
 fn settle(e: &mut Engine, size: (u32, u32), limit: Duration) -> Result<()> {
@@ -80,8 +81,19 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
     }
     e.pause();
     finish(e.gpu())?;
-    let gap = seen.split(|x| *x).map(<[bool]>::len).max().unwrap_or(0);
-    Ok(Playback { seen: seen.iter().filter(|x| **x).count(), all: seen.len(), gap })
+    let (mut gap, mut gap_at, mut run) = (0, 0, 0);
+    for (i, ok) in seen.iter().enumerate() {
+        run = if *ok { 0 } else { run + 1 };
+        if run > gap {
+            (gap, gap_at) = (run, i + 1 - run);
+        }
+    }
+    Ok(Playback {
+        seen: seen.iter().filter(|x| **x).count(),
+        all: seen.len(),
+        gap,
+        gap_at: gap_at as f64 / fps.as_f64(),
+    })
 }
 
 /// Milliseconds to draw a frame that is already read: preparing it, and until the graphics card has finished.
@@ -187,13 +199,14 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
             let size = (s.width / part, s.height / part);
             let r = playback(&mut e, &p, size, secs)?;
             println!(
-                "Reproducir a {}×{}, {way}: {} de {} cuadros a tiempo ({:.1} %), {} seguidos perdidos como mucho",
+                "Reproducir a {}×{}, {way}: {} de {} cuadros a tiempo ({:.1} %); parón más largo, {} cuadros en el segundo {:.1}",
                 size.0,
                 size.1,
                 r.seen,
                 r.all,
                 100.0 * r.seen as f64 / r.all.max(1) as f64,
-                r.gap
+                r.gap,
+                r.gap_at
             );
         }
         let j = jumps(&mut e, &p, 25)?;

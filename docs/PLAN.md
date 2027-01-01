@@ -253,7 +253,7 @@ saberlo antes de construir encima.
 - Saltar a otro punto: menos de 150 ms hasta ver el cuadro.
 - 4K mediante proxies; exportación siempre desde los originales.
 
-Son metas, no mediciones. Se medirán desde la fase 0.
+Son metas. Las mediciones están en [RENDIMIENTO.md](RENDIMIENTO.md).
 
 ## 10. Riesgos y pruebas
 
