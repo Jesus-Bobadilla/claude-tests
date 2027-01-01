@@ -19,6 +19,16 @@ use ve_gpu::{linear_to_srgb, srgb_to_linear};
 
 /// Family bundled with the program, and the one used when a font is missing.
 pub const DEFAULT_FONT: &str = "Inter";
+/// Fixed width fonts that come with Linux, macOS and Windows. Any of them stands in for another.
+const FIXED_WIDTH: [&str; 7] = [
+    "DejaVu Sans Mono",
+    "Menlo",
+    "Consolas",
+    "Liberation Mono",
+    "Noto Sans Mono",
+    "Ubuntu Mono",
+    "Courier New",
+];
 /// Longest side of a text picture. Bigger text is drawn at this size and enlarged.
 const MAX_SIDE: f32 = 8192.0;
 
@@ -150,8 +160,7 @@ impl Fonts {
         leading: f32,
     ) -> Layout {
         let fs = &mut self.system;
-        let known = fs.db_mut().faces().any(|f| f.families.iter().any(|n| n.0 == t.font));
-        let family = if known { t.font.as_str() } else { DEFAULT_FONT };
+        let family = installed(fs, &t.font);
         let weight = Weight(t.weight.clamp(1, 1000));
         let style = if t.italic { Style::Italic } else { Style::Normal };
         let attrs = Attrs::new()
@@ -293,6 +302,17 @@ fn word_starts(s: &str) -> Vec<usize> {
         })
         .map(|(i, _)| i)
         .collect()
+}
+/// The family itself, or what takes its place in this computer: a project can come from another one with other fonts.
+fn installed<'a>(fs: &mut FontSystem, family: &'a str) -> &'a str {
+    let db = fs.db_mut();
+    let has = |name: &str| db.faces().any(|f| f.families.iter().any(|n| n.0 == name));
+    if has(family) {
+        return family;
+    }
+    let fixed = FIXED_WIDTH.contains(&family)
+        || family.split(' ').any(|w| ["Mono", "Monaco", "Code", "Console", "Courier"].contains(&w));
+    FIXED_WIDTH.into_iter().find(|f| fixed && has(f)).unwrap_or(DEFAULT_FONT)
 }
 /// The weight of this family that comes closest. Without an exact one, cosmic-text takes any other family of the system that has it.
 fn nearest_weight(fs: &mut FontSystem, family: &str, weight: Weight, style: Style) -> Weight {
@@ -842,6 +862,28 @@ mod tests {
             )
             .is_finite()
         );
+    }
+    /// The "typewriter" title asks for a font that only Linux brings. Elsewhere it came in Inter, where letters have different widths.
+    #[test]
+    fn a_missing_fixed_width_font_is_replaced_by_another_one() {
+        if !font_families().iter().any(|f| FIXED_WIDTH.contains(&f.as_str())) {
+            return;
+        }
+        for font in ["DejaVu Sans Mono", "Menlo", "Consolas", "Courier New", "Cualquiera Mono"] {
+            let wide = |s: &str| {
+                text_size(&TextSource { text: s.into(), font: font.into(), ..Default::default() }, 1920.0).x
+            };
+            // What is measured goes from the first letter to the last one: with the same width, only the count matters.
+            assert!(
+                (wide("iiiii") - wide("MMMMM")).abs() < 0.5,
+                "{font}: {} {}",
+                wide("iiiii"),
+                wide("MMMMM")
+            );
+        }
+        // Any other missing font is still the one of the program.
+        let of = |font: &str| text_size(&TextSource { font: font.into(), ..Default::default() }, 1920.0);
+        assert_eq!(of("Una que no existe"), of(DEFAULT_FONT));
     }
     /// Inter has five weights. The ones in between came from whatever font of the system had them, different in each computer.
     #[test]
