@@ -142,3 +142,18 @@ fn files_of_3d_scenes_are_not_removed_without_asking() {
     app.ask_remove_media(vec![m[1]]);
     assert!(app.dialog.is_none() && app.editor.project().media(m[1]).is_none());
 }
+
+#[test]
+fn decoding_with_the_chip_is_a_preference_that_stays() {
+    let (mut app, dir, _) = app();
+    app.dialog = Some(Dialog::Settings(Default::default()));
+    let config = app.config.clone();
+    let mut h = window(app, vec2(1280.0, 720.0));
+    h.run_steps(3);
+    assert!(!h.state().settings.chip_decoding, "off until someone wants it");
+    h.get_by_label(crate::i18n::t("settings.chip")).click();
+    h.run_steps(3);
+    assert!(h.state().settings.chip_decoding);
+    assert!(crate::settings::Settings::load(&config).chip_decoding);
+    drop(dir);
+}

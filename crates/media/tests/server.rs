@@ -304,3 +304,58 @@ fn jumps_leave_out_only_what_is_not_seen() {
         }
     }
 }
+
+/// A real film, without colour labels and with a single key frame: the same pictures whoever decodes and however they are asked.
+#[test]
+fn the_chip_gives_the_frames_of_the_processor() {
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../demos/media/video/conejo.mp4");
+    let planes = |f: &ve_core::VideoFrame| match &f.pixels {
+        ve_core::frame::Pixels::Yuv { planes, bits, matrix, full_range } => {
+            let rows = |p: &ve_core::frame::Plane| {
+                p.data
+                    .chunks(p.stride)
+                    .take(p.height as usize)
+                    .flat_map(|r| &r[..p.width as usize])
+                    .copied()
+                    .collect()
+            };
+            (format!("{bits} {matrix:?} {full_range}"), planes.iter().map(rows).collect::<Vec<Vec<u8>>>())
+        }
+        _ => panic!("not a video picture"),
+    };
+    let mut soft = VideoReader::open(&p, ReaderOptions::default()).unwrap();
+    let mut chip = VideoReader::open(&p, ReaderOptions { hardware: true }).unwrap();
+    if !chip.uses_hardware() {
+        return eprintln!("skipped: no chip here");
+    }
+    let m = item(p.clone(), MediaKind::Video);
+    let served = FrameServer::new(FrameServerOptions { hardware: true, ..Default::default() });
+    served.set_media(std::slice::from_ref(&m), false);
+    let mut wrong = vec![];
+    for t in [3.1, 0.4, 4.8, 2.0, 2.04, 2.08, 0.0] {
+        let t = Time::from_secs(t);
+        let want = soft.frame_at(t).unwrap();
+        for (how, got) in [("reader", chip.frame_at(t)), ("server", served.frame_blocking(m.id, t))] {
+            let got = got.unwrap();
+            let ((a, x), (b, y)) = (planes(&want), planes(&got));
+            let worst: Vec<u8> = x
+                .iter()
+                .zip(&y)
+                .map(|(x, y)| x.iter().zip(y).map(|(a, b)| a.abs_diff(*b)).max().unwrap_or(0))
+                .collect();
+            if want.pts != got.pts || a != b || worst.iter().any(|w| *w > 1) {
+                wrong.push(format!(
+                    "{how} at {}: pts {} and {}, {a} and {b}, sizes {}x{} and {}x{}, planes differ {worst:?}",
+                    t.secs(),
+                    want.pts.secs(),
+                    got.pts.secs(),
+                    want.width,
+                    want.height,
+                    got.width,
+                    got.height
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
