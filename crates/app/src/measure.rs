@@ -43,7 +43,7 @@ fn finish(gpu: &Gpu) -> Result<()> {
     gpu.device.poll(wgpu::PollType::wait_indefinitely()).map(|_| ()).context("la gráfica no responde")
 }
 
-/// Plays `secs` seconds at the real speed and counts the frames that were complete in their moment. Like a window, it does
+/// Starts after a moment of pause, as a person does. Plays `secs` seconds at the real speed and counts the frames that were complete in their moment. Like a window, it does
 /// not wait for the graphics card unless two frames are still being drawn.
 pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Result<Playback> {
     let s = p.seq();
@@ -52,6 +52,7 @@ pub fn playback(e: &mut Engine, p: &Project, size: (u32, u32), secs: f64) -> Res
     e.pause();
     e.seek(Time::ZERO);
     settle(e, size, Duration::from_secs(20))?;
+    std::thread::sleep(Duration::from_millis(500));
     let all = Time::from_secs(secs).to_frame(fps);
     let mut seen = vec![false; all as usize];
     let drawing = Arc::new(AtomicUsize::new(0));
@@ -191,11 +192,15 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
             continue;
         }
         let way = if hardware { "leyendo con el chip" } else { "leyendo con el procesador" };
-        let mut e = Engine::new(gpu.clone())?;
-        e.use_hardware(hardware);
-        e.set_project(p.clone());
-        // Whole, and half as wide, which is about what the picture takes in the window of a laptop.
+        let start = || -> Result<Engine> {
+            let mut e = Engine::new(gpu.clone())?;
+            e.use_hardware(hardware);
+            e.set_project(p.clone());
+            Ok(e)
+        };
+        // Whole, and half as wide, which is about what the picture takes in the window of a laptop. Nothing read before helps.
         for part in [1, 2] {
+            let mut e = start()?;
             let size = (s.width / part, s.height / part);
             let r = playback(&mut e, &p, size, secs)?;
             println!(
@@ -209,7 +214,7 @@ pub fn run(gpu: Gpu, p: Arc<Project>, secs: f64) -> Result<()> {
                 r.gap_at
             );
         }
-        let j = jumps(&mut e, &p, 25)?;
+        let j = jumps(&mut start()?, &p, 25)?;
         println!(
             "Saltar a otro punto, {way}: {:.0} ms normalmente, {:.0} ms el peor (meta: {JUMP_GOAL:.0} ms)",
             j[j.len() / 2],

@@ -607,7 +607,7 @@ impl Compositor {
                 self.sequence(
                     job.project,
                     inner,
-                    clip.picture_time(job.t),
+                    clip.inner_time(inner, job.t),
                     &opts,
                     &t,
                     &mut *job.frames,
@@ -1133,7 +1133,11 @@ impl Compositor {
                         Source::Media(m) => {
                             out.insert((m, c.picture_time(t)));
                         }
-                        Source::Sequence(q) => walk(p, q, c.picture_time(t), stack, out),
+                        Source::Sequence(q) => {
+                            if let Some(s) = p.sequence(q) {
+                                walk(p, q, c.inner_time(s, t), stack, out)
+                            }
+                        }
                         _ => {}
                     }
                 }

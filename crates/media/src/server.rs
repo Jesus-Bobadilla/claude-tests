@@ -283,7 +283,8 @@ impl State {
                 let ahead = match l.rate {
                     r if r > 0.0 => ((0.4 * r / length.secs()) as usize).clamp(4, 32).min(fits),
                     r if r < 0.0 => (fits / 2).min(60),
-                    _ => 2.min(fits),
+                    // Still: enough to begin to play without a stop.
+                    _ => 10.min(fits),
                 };
                 let (mut t, mut missing) = (l.t, None);
                 for i in 0..=if recent(l) { ahead } else { 0 } {

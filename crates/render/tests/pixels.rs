@@ -1106,6 +1106,32 @@ fn nested_sequences() {
     let need = Compositor::needed_frames(&r.project, outer, secs(1.0));
     assert!(need.is_empty());
 }
+/// Pushed out by the next clip, a compound one is still there, although its inner timeline is over.
+#[test]
+fn a_compound_clip_stays_on_its_last_frame_while_it_leaves() {
+    let mut r = Rig::new(100, 50);
+    let mut inner = Sequence::new("in", SequenceSettings { width: 100, height: 50, ..Default::default() });
+    for (at, c) in [(0.0, [0, 255, 0]), (1.0, [255, 0, 0])] {
+        let mut c = solid(c);
+        (c.start, c.duration) = (secs(at), secs(1.0));
+        inner.video[0].clips.push(c);
+    }
+    let mut a = clip(Source::Sequence(inner.id));
+    a.duration = secs(2.0);
+    a.source_len = Some(secs(2.0));
+    r.project.sequences.push(inner);
+    let mut b = solid([0, 0, 255]);
+    b.start = secs(2.0);
+    b.transition_in = Some(Transition { kind: TransitionKind::WipeLeft, duration: secs(1.0) });
+    r.put(0, a);
+    r.put(0, b);
+    for t in [1.6, 1.99, 2.01, 2.3] {
+        let p = r.rgba(t);
+        let seen = p.iter().filter(|c| **c == [255, 0, 0, 255] || **c == [0, 0, 255, 255]).count();
+        assert!(seen > 98 * 50, "{t}: {seen}");
+        assert!(p.iter().any(|c| *c == [255, 0, 0, 255]), "{t}");
+    }
+}
 #[test]
 fn scenes_are_asked_with_their_size_and_time() {
     struct Red(Vec<((u32, u32), Time)>);

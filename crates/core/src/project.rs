@@ -524,6 +524,15 @@ impl Clip {
         let s = self.source_time(t);
         if self.speed.at(self.local(t)) < 0.0 { s - Time(1) } else { s }
     }
+    /// The same inside a compound clip. While a transition stretches the clip beyond its ends the inner timeline stays on its
+    /// first or last frame, as a video does, instead of showing nothing.
+    pub fn inner_time(&self, inner: &Sequence, t: Time) -> Time {
+        let s = self.picture_time(t);
+        if self.contains(t) {
+            return s;
+        }
+        s.min(inner.duration() - inner.settings.fps.frame_duration()).max(Time::ZERO)
+    }
     /// Source time consumed during the first `local` of the clip. Negative `local` extrapolates.
     pub fn source_advance(&self, local: Time) -> Time {
         if self.speed.keys.is_empty() {

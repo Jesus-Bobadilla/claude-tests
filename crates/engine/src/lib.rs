@@ -85,6 +85,8 @@ pub struct Engine {
     shown: Option<(ShownKey, GpuImage)>,
     pending: bool,
     waiting_since: Option<Instant>,
+    /// Since when a jump waits for its frames without drawing.
+    jumped: Option<Instant>,
     /// Last drawing with frames missing: what it was, when, and which ones.
     missing: Option<(ShownKey, Instant, Vec<(MediaId, Time)>)>,
     scene_shown: Option<(String, GpuImage)>,
@@ -116,6 +118,7 @@ impl Engine {
             shown: None,
             pending: false,
             waiting_since: None,
+            jumped: None,
             missing: None,
             scene_shown: None,
             sides: HashMap::new(),
@@ -231,6 +234,25 @@ impl Engine {
         }
         let t = Time::from_frame(frame, fps);
         let rate = if self.is_playing() { self.rate } else { 0.0 };
+        // After a jump the right frames usually arrive at once: drawing first the old ones would only delay them.
+        // When they take longer, or while the position keeps moving, something is drawn with what there is.
+        if rate == 0.0
+            && let Some((k, img)) = &self.shown
+            && (k.size, k.seq, k.project) == (key.size, key.seq, key.project)
+            && k.frame != key.frame
+            && ve_render::Compositor::needed_frames(&project, seq.id, t)
+                .into_iter()
+                .filter(|(m, t)| self.frames.is_coming(*m, *t, 0.0))
+                .count()
+                > 0
+        {
+            let since = *self.jumped.get_or_insert_with(Instant::now);
+            if since.elapsed() < Duration::from_millis(120) {
+                self.pending = true;
+                return Some(img.clone());
+            }
+        }
+        self.jumped = None;
         // Drawing again what is already known to have holes would only delay the frames that fill them.
         if let Some((k, at, list)) = &self.missing
             && *k == key
