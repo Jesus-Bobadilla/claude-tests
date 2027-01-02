@@ -161,6 +161,9 @@ pub fn show_audio(app: &mut App, ui: &mut Ui) {
 
 fn draw(app: &mut App, ui: &mut Ui) {
     let full = ui.available_rect_before_wrap();
+    // Tracks half out of sight stick out, and a panel grows to hold what is drawn in it: on its own it would get taller
+    // in every frame of a scroll. Here nobody tells it.
+    let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(full));
     let bar = Rect::from_min_size(full.min, vec2(full.width(), TOOLBAR));
     ui.scope_builder(egui::UiBuilder::new().max_rect(bar.shrink2(vec2(10.0, 0.0))), |ui| toolbar(app, ui));
     let mut rest = Rect::from_min_max(pos2(full.left(), bar.bottom()), full.max - vec2(0.0, 4.0));

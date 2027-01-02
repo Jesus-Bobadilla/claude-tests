@@ -310,7 +310,8 @@ fn strip(app: &mut App, ui: &mut Ui, s: &Sequence, c: Channel, r: Rect, rows: us
         bottom = b.top() - 4.0;
         let b =
             Rect::from_min_max(pos2(inner.left() + 4.0, bottom - 23.0), pos2(inner.right() - 4.0, bottom));
-        number(app, ui, c, b, &vol);
+        let label = format!("{}: {name}", t("prop.volume"));
+        number(app, ui, c, b, &vol, &label);
         bottom = b.top() - 2.0;
 
         // Fader and meter.
@@ -333,7 +334,7 @@ fn strip(app: &mut App, ui: &mut Ui, s: &Sequence, c: Channel, r: Rect, rows: us
             Rect::from_min_max(pos2(x - 21.0, zone.top()), pos2(x + 17.0, zone.bottom())),
             ui.scope_id().with("fader"),
             vol.at(now),
-            &format!("{}: {name}", t("prop.volume")),
+            &label,
             t("audio.fader.tip"),
         );
         turn(app, c, Knob::Volume, out, &vol);
@@ -574,7 +575,7 @@ fn buttons(
 }
 
 /// Volume that can be typed.
-fn number(app: &mut App, ui: &mut Ui, c: Channel, r: Rect, vol: &Animated<f32>) {
+fn number(app: &mut App, ui: &mut Ui, c: Channel, r: Rect, vol: &Animated<f32>, label: &str) {
     let now = app.playhead;
     let mut v = vol.at(now);
     let d = egui::DragValue::new(&mut v)
@@ -593,6 +594,7 @@ fn number(app: &mut App, ui: &mut Ui, c: Channel, r: Rect, vol: &Animated<f32>) 
             ui.put(r, d)
         })
         .inner;
+    resp.widget_info(|| WidgetInfo::labeled(Role::SpinButton, true, label));
     if resp.changed() {
         turn(app, c, Knob::Volume, fader::Moved { value: Some(v), held: false }, vol);
     }

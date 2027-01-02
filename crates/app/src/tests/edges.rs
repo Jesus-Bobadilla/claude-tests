@@ -157,3 +157,46 @@ fn decoding_with_the_chip_is_a_preference_that_stays() {
     assert!(crate::settings::Settings::load(&config).chip_decoding);
     drop(dir);
 }
+
+/// Moves the wheel or two fingers over a point, and says how tall the lowest panel is after each frame.
+fn heights_while_scrolling(h: &mut H, by: f32) -> Vec<f32> {
+    let area = h.state().timeline.view.area;
+    h.hover_at(area.center());
+    h.step();
+    (0..60)
+        .map(|_| {
+            h.event(Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                source: egui::MouseWheelSource::Trackpad,
+                delta: vec2(0.0, by),
+                phase: egui::TouchPhase::Move,
+                modifiers: Modifiers::NONE,
+            });
+            h.step();
+            h.state().timeline.view.area.height()
+        })
+        .collect()
+}
+
+#[test]
+fn the_timeline_keeps_its_height_while_scrolling_through_many_tracks() {
+    for ws in [Workspace::Edit, Workspace::Audio] {
+        let (mut app, _dir, m) = app();
+        app.edit("undo.place", |p| {
+            let (_, a) = p.clips_for(m[0], s(0.0));
+            let t = p.seq().audio[0].id;
+            p.seq_mut().place(t, a.unwrap(), PlaceMode::Overwrite).unwrap();
+            for _ in 0..25 {
+                p.seq_mut().add_track(TrackKind::Video);
+                p.seq_mut().add_track(TrackKind::Audio);
+            }
+        });
+        app.workspace = ws;
+        let mut h = window(app, vec2(1512.0, 944.0));
+        let first = h.state().timeline.view.area.height();
+        for by in [-7.0, 7.0] {
+            let all = heights_while_scrolling(&mut h, by);
+            assert!(all.iter().all(|x| *x == first), "{ws:?}: it was {first} high and then {all:?}");
+        }
+    }
+}
